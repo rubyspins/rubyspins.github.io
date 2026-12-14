@@ -2,7 +2,6 @@
 # Pairs with heroBeam.civet for full-bleed volumetric laser + dispersion rendering.
 {
   ACESFilmicToneMapping
-  BackSide
   BoxGeometry
   Color
   DirectionalLight
@@ -13,7 +12,6 @@
   Mesh
   MeshBasicMaterial
   MeshPhysicalMaterial
-  MeshStandardMaterial
   OctahedronGeometry
   PerspectiveCamera
   PMREMGenerator
@@ -105,18 +103,18 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     renderer = new WebGLRenderer
       antialias: true
       alpha: true
-      powerPreference: "high-performance"
+      powerPreference: "default"
   catch
     onFallback()
     return null
 
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.24
+  renderer.toneMappingExposure = 1.15
   renderer.outputColorSpace = SRGBColorSpace
 
   updatePixelRatio := =>
     isMobile := typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
-    cap := isMobile ? 1.5 : 2
+    cap := isMobile ? 1.25 : 1.5
     renderer.setPixelRatio Math.min(window.devicePixelRatio or 1, cap)
 
   updatePixelRatio()
@@ -189,45 +187,30 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   catch
     rubyGeom = buildFallbackRubyGeometry()
 
-  # Physically-based corundum ruby (IOR 1.77, crisp flat facets)
+  # Single-pass glossy corundum ruby (avoids MeshPhysicalMaterial transmission's extra
+  # full-scene render target + mipmap blur pass every frame while keeping deep crimson facet contrast)
   rubyMat := new MeshPhysicalMaterial
-    color: 0xff1640
-    emissive: 0x6e061d
-    emissiveIntensity: 0.68
-    roughness: 0.02
-    metalness: 0.04
+    color: 0x9c041c
+    emissive: 0x1e0106
+    emissiveIntensity: 0.18
+    roughness: 0.022
+    metalness: 0.28
     ior: 1.77
-    transmission: 0.90
-    thickness: 1.85
-    attenuationColor: new Color 0xb80828
-    attenuationDistance: 0.92
+    reflectivity: 1.0
     clearcoat: 1.0
-    clearcoatRoughness: 0.012
-    envMapIntensity: 4.4
+    clearcoatRoughness: 0.01
+    envMapIntensity: 4.5
     flatShading: true
 
   rubyMesh := new Mesh rubyGeom, rubyMat
   spinGroup.add rubyMesh
-
-  # Inner deep-garnet refraction core preserves multi-facet internal fire at every angle
-  innerCoreMat := new MeshStandardMaterial
-    color: 0x800620
-    emissive: 0xb00c2d
-    emissiveIntensity: 0.86
-    roughness: 0.12
-    metalness: 0.36
-    side: BackSide
-    flatShading: true
-  innerCore := new Mesh rubyGeom, innerCoreMat
-  innerCore.scale.setScalar 0.945
-  spinGroup.add innerCore
 
   # Hairline dark-garnet facet ridge for crisp silhouette on both dark and light themes
   edgesGeom := new EdgesGeometry rubyGeom, 16
   edgesMat := new LineBasicMaterial
     color: 0x4a0414
     transparent: true
-    opacity: 0.16
+    opacity: 0.18
   edgesLines := new LineSegments edgesGeom, edgesMat
   edgesLines.scale.setScalar 1.003
   spinGroup.add edgesLines
@@ -260,9 +243,8 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     energy := Math.min 1.5, spinState.burstEnergy * 0.95 + speedNorm * 0.65
 
     # Modulate internal ruby glow and overhead laser reflection dynamically with spin & boost
-    laserCrownLight.intensity = 24 + energy * 18 + 3 * Math.sin spinState.angle * 8
-    rubyMat.emissiveIntensity = 0.68 + energy * 0.38
-    innerCoreMat.emissiveIntensity = 0.86 + energy * 0.45
+    laserCrownLight.intensity = 22 + energy * 16 + 3 * Math.sin spinState.angle * 8
+    rubyMat.emissiveIntensity = 0.18 + energy * 0.32
 
     onFrame? spinState.angle, energy
     renderer.render scene, camera
@@ -275,14 +257,17 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
 
   shouldAnimate := => playing and inView and tabVisible and not disposed
 
+  # Cap Three.js render loop to 60fps (avoids unnecessary 120fps spin on ProMotion displays)
   tick := (ts: number) =>
     return unless shouldAnimate()
+    rafId = requestAnimationFrame tick
     if lastTimestamp?
-      dt := (ts - lastTimestamp) / 1000
+      deltaMs := ts - lastTimestamp
+      return if deltaMs < 15.5
+      dt := deltaMs / 1000
       spinState = stepSpin spinState, dt
     lastTimestamp = ts
     renderFrame()
-    rafId = requestAnimationFrame tick
 
   syncLoop := =>
     if shouldAnimate()
@@ -357,7 +342,6 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     canvas.removeEventListener "webglcontextlost", onContextLost
     rubyGeom.dispose()
     rubyMat.dispose()
-    innerCoreMat.dispose()
     edgesGeom.dispose()
     edgesMat.dispose()
     hitGeom.dispose()

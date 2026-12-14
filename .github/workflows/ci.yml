@@ -55,9 +55,11 @@ jobs:
       - name: Build pinned Spinel if not cached
         if: steps.spinel-cache.outputs.cache-hit != 'true'
         run: |
-          git clone https://github.com/matz/spinel.git ~/spinel-pin
+          mkdir -p ~/spinel-pin
           cd ~/spinel-pin
-          git checkout "$SPINEL_SHA"
+          git init -q
+          git fetch --depth 1 https://github.com/matz/spinel.git "$SPINEL_SHA"
+          git checkout --detach FETCH_HEAD
           rake
       - name: Verify extracted EN/JA homepage snippets on CRuby and Spinel
         env:

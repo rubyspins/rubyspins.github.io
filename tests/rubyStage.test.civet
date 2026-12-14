@@ -2,12 +2,10 @@
 { cleanup, fireEvent, render } from @solidjs/testing-library
 { RubyStage } from ../src/features/rubyStage/RubyStage.civet
 { EN } from ../src/i18n/en.civet
-{ MOTION_STORAGE_KEY } from ../src/domain/rubyPhysics.civet
 
 afterEach =>
   cleanup()
   vi.restoreAllMocks()
-  window.localStorage.removeItem MOTION_STORAGE_KEY
 
 describe "RubyStage", =>
   it "does not mount a static fallback image during normal 3D load and provides a visually-hidden keyboard motion toggle", async =>
@@ -20,7 +18,6 @@ describe "RubyStage", =>
     expect(btn.className).toContain "visually-hidden"
     fireEvent.click btn
     await Promise.resolve()
-    expect(window.localStorage.getItem MOTION_STORAGE_KEY).toBe "paused"
     expect(onMotionChange).toHaveBeenCalledWith false
     expect(getByRole "button", { name: EN.hero.resumeAnimation }).toBeInTheDocument()
 

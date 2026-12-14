@@ -188,13 +188,10 @@ try {
   const motionBtnSizeUnfocused = await recPage.locator('[data-testid="motion-toggle"]').boundingBox()
   assert(motionBtnSizeUnfocused && motionBtnSizeUnfocused.width <= 2 && motionBtnSizeUnfocused.height <= 2, "Motion toggle should remain visually hidden until keyboard focus")
 
-  // Keyboard pause/resume persistence via focus + Enter
+  // Keyboard pause/resume via focus + Enter (session-scoped so users are never trapped paused on reload)
   await recPage.locator('[data-testid="motion-toggle"]').focus()
   await recPage.keyboard.press("Enter")
   await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="paused"]')
-  await recPage.reload({ waitUntil: "networkidle" })
-  const pausedAfterReload = await recPage.locator('[data-testid="ruby-stage"]').getAttribute("data-motion-state")
-  assert(pausedAfterReload === "paused", `Expected paused state to persist across reload, got ${pausedAfterReload}`)
   await recPage.locator('[data-testid="motion-toggle"]').focus()
   await recPage.keyboard.press("Enter")
   await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
