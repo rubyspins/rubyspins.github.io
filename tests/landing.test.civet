@@ -8,16 +8,18 @@ afterEach =>
 describe "Bilingual minimalist landing page", =>
   it "renders concise English hero, Road & Spinoff code/cards, mission, and contribute links", =>
     { getByRole, getByText } := render => <App locale="en">
-    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Write Ruby. Ship native binaries."
     expect(getByRole "heading", { name: "Road", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Spinoff", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
-    expect(getByText /WebAssembly and graphics/i).toBeInTheDocument()
+    expect(getByText /Run them on CRuby or compile them with Spinel/i).toBeInTheDocument()
+    expect(getByText /WebAssembly and native graphics/i).toBeInTheDocument()
     expect(getByRole "link", { name: "Spinel" }).toHaveAttribute "href", "https://github.com/matz/spinel"
     expect(getByRole "link", { name: "spin-index" }).toHaveAttribute "href", "https://github.com/matz/spin-index"
 
   it "renders concise Japanese hero, projects, mission, and contribute links on locale ja", =>
     { getByRole, getByText } := render => <App locale="ja">
-    expect(getByRole "heading", { level: 1 }).toHaveTextContent "さあ、Ruby をスピンアップ！"
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Ruby で書く。ネイティブバイナリで届ける。"
     expect(getByRole "heading", { name: "少ないほど、いい。", level: 2 }).toBeInTheDocument()
-    expect(getByText /WebAssembly やグラフィックス/).toBeInTheDocument()
+    expect(getByText /CRuby で動かし、Spinel でネイティブにコンパイル/).toBeInTheDocument()
+    expect(getByText /WebAssembly やネイティブグラフィックス/).toBeInTheDocument()

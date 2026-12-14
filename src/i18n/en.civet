@@ -8,8 +8,8 @@ export EN :=
   switchAriaLabel: "Switch to Japanese"
   switchPath: "/ja/"
   meta:
-    title: "Ruby Spins — Let's spin up Ruby!"
-    description: "A high-performance Ruby web stack — and beyond to WebAssembly and graphics — with simple APIs built for Rubyists and agents."
+    title: "Ruby Spins — Write Ruby. Ship native binaries."
+    description: "Build fast web applications with familiar Ruby APIs. Run them on CRuby or compile them with Spinel."
   nav:
     skipToMain: "Skip to main content"
     primaryAria: "Primary"
@@ -25,8 +25,8 @@ export EN :=
     themeLightShort: "Light"
     themeDarkShort: "Dark"
   hero:
-    headline: "Let's spin up Ruby!"
-    lead: "A high-performance Ruby web stack — and beyond to WebAssembly and graphics — with simple APIs built for Rubyists and agents."
+    headline: "Write Ruby. Ship native binaries."
+    lead: "Build fast web applications with familiar Ruby APIs. Run them on CRuby or compile them with Spinel."
     primaryCta: "Explore projects"
     secondaryCta: "GitHub"
     roadSnippetCaption: "app.rb"
@@ -61,7 +61,7 @@ export EN :=
       }
       {
         title: "Web first, then beyond"
-        body: "Starting with a high-performance web stack, paving the way toward WebAssembly and native graphics engines in Ruby."
+        body: "Focused on a solid Ruby web stack today, with future ambitions toward WebAssembly and native graphics."
       }
     ]
   contribute:

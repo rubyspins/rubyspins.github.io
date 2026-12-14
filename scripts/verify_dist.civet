@@ -56,8 +56,8 @@ verifyHtmlPage := (rel: string, expectedLang: "en" | "ja", expectedHeading: stri
     assetRel := m[1]!.replace /^\//, ""
     assert existsSync(join DIST, assetRel), `${rel}: missing referenced local asset ${m[1]}`
 
-verifyHtmlPage "index.html", "en", "Let's spin up Ruby!"
-verifyHtmlPage "ja/index.html", "ja", "さあ、Ruby をスピンアップ！"
+verifyHtmlPage "index.html", "en", "Write Ruby. Ship native binaries."
+verifyHtmlPage "ja/index.html", "ja", "Ruby で書く。ネイティブバイナリで届ける。"
 
 # Scan built files for private/local path leaks and Safari 15 lookbehind syntax hazards
 forbiddenPatterns := [

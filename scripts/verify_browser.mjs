@@ -203,13 +203,13 @@ try {
     const codeBlocks = document.querySelectorAll("pre code").length
     return { h1, imgHeight: imgRect?.height ?? 0, codeBlocks }
   })
-  assert(noJsCheck.h1.includes("Let's spin up Ruby!"), "No-JS EN page missing headline")
+  assert(noJsCheck.h1.includes("Write Ruby. Ship native binaries."), "No-JS EN page missing headline")
   assert(noJsCheck.imgHeight > 200, `No-JS fallback still collapsed (height=${noJsCheck.imgHeight})`)
   assert(noJsCheck.codeBlocks === 2, `Expected 2 code blocks visible without JS, got ${noJsCheck.codeBlocks}`)
   await noJsPage.locator('header a[lang="ja"]').click()
   await noJsPage.waitForLoadState("domcontentloaded")
   const jaNoJsH1 = await noJsPage.locator("h1").textContent()
-  assert(jaNoJsH1?.includes("さあ、Ruby をスピンアップ！"), "No-JS language switch to /ja/ failed")
+  assert(jaNoJsH1?.includes("Ruby で書く。ネイティブバイナリで届ける。"), "No-JS language switch to /ja/ failed")
   await noJsCtx.close()
   console.log("PASS no-JS full content, 1:1 Blender still fallback, both Ruby examples, and EN->JA navigation")
 

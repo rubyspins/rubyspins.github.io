@@ -15,7 +15,7 @@ describe "Page chrome (Header, Footer, theme, locale)", =>
   it "renders English navigation, skip link, language switch, and compact footer note", =>
     { getByRole, getByText } := render => <App locale="en">
     expect(getByText "Skip to main content").toHaveAttribute "href", "#main-content"
-    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Write Ruby. Ship native binaries."
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/"
     expect(getByText /Independent Ruby maintainers/i).toBeInTheDocument()
 

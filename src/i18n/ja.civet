@@ -9,8 +9,8 @@ export JA: SiteCopy :=
   switchAriaLabel: "英語ページへ切り替え"
   switchPath: "/"
   meta:
-    title: "Ruby Spins — さあ、Ruby をスピンアップ！"
-    description: "高速な Ruby Web スタックから WebAssembly やグラフィックスまで。Ruby プログラマーとエージェントが心地よく使えるシンプルな API を作っています。"
+    title: "Ruby Spins — Ruby で書く。ネイティブバイナリで届ける。"
+    description: "なじみのある Ruby API で高速な Web アプリを構築。CRuby で動かし、Spinel でネイティブにコンパイルできます。"
   nav:
     skipToMain: "本文へスキップ"
     primaryAria: "メインナビゲーション"
@@ -26,8 +26,8 @@ export JA: SiteCopy :=
     themeLightShort: "ライト"
     themeDarkShort: "ダーク"
   hero:
-    headline: "さあ、Ruby をスピンアップ！"
-    lead: "高速な Ruby Web スタックから WebAssembly やグラフィックスまで。Ruby プログラマーとエージェントが心地よく使えるシンプルな API を作っています。"
+    headline: "Ruby で書く。ネイティブバイナリで届ける。"
+    lead: "なじみのある Ruby API で高速な Web アプリを構築。CRuby で動かし、Spinel でネイティブにコンパイルできます。"
     primaryCta: "ライブラリを見る"
     secondaryCta: "GitHub"
     roadSnippetCaption: "app.rb"
@@ -62,7 +62,7 @@ export JA: SiteCopy :=
       }
       {
         title: "Web から、その先へ"
-        body: "高速な Web スタックを起点に、将来の WebAssembly やネイティブグラフィックスエンジンへと広げていきます。"
+        body: "まずは確かな Ruby Web スタックに注力し、将来的には WebAssembly やネイティブグラフィックスも視野に入れています。"
       }
     ]
   contribute:
