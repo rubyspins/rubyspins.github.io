@@ -1,0 +1,527 @@
+# Full-bleed WebGL volumetric laser beam, ruby-prism optical dispersion, and
+# code-window SDF impact spill shader in the openbot.run studio-glow style.
+
+export interface BeamLayout
+  rubyX: number
+  rubyY: number
+  rubyRadius: number
+  codeCx: number
+  codeCy: number
+  codeHalfW: number
+  codeHalfH: number
+  codeRadius: number
+  copyCx: number
+  copyCy: number
+  copyHalfW: number
+  copyHalfH: number
+  stacked: boolean
+
+export interface HeroBeamController
+  updateLayout: (layout: BeamLayout) => void
+  updateRubyState: (angle: number, boost: number) => void
+  setLightMode: (light: boolean) => void
+  setPlaying: (playing: boolean) => void
+  dispose: => void
+
+export interface HeroBeamOptions
+  container: HTMLElement
+  initialPlaying: boolean
+  initialLightMode: boolean
+  initialLayout: BeamLayout
+
+VERT_SRC := """
+  attribute vec2 aPos;
+  void main() {
+    gl_Position = vec4(aPos, 0.0, 1.0);
+  }
+"""
+
+FRAG_SRC := """
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+  #else
+    precision mediump float;
+  #endif
+
+  uniform vec2 uResolution;
+  uniform float uDpr;
+  uniform float uTime;
+  uniform vec2 uRubyCenter;
+  uniform float uRubyRadius;
+  uniform vec4 uCodeRect;
+  uniform float uCodeRadius;
+  uniform vec4 uCopyRect;
+  uniform float uStacked;
+  uniform float uSpinAngle;
+  uniform float uBoost;
+  uniform float uLightMode;
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    float a = hash12(i);
+    float b = hash12(i + vec2(1.0, 0.0));
+    float c = hash12(i + vec2(0.0, 1.0));
+    float d = hash12(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int i = 0; i < 4; i++) {
+      v += a * vnoise(p);
+      p = rot * p * 2.04 + vec2(13.7, 7.3);
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  float sdRoundBox(vec2 p, vec2 b, float r) {
+    vec2 q = abs(p) - b + vec2(r);
+    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+  }
+
+  // Cohesive Ruby-Prism HDR palette inspired by openbot.run's studio beam aesthetic:
+  // white-hot core -> pigeon-blood crimson -> electric rose-magenta -> violet -> cool indigo/ice outer haze
+  vec3 rubyPrismColor(float t) {
+    vec3 ember   = vec3(1.00, 0.24, 0.34);
+    vec3 crimson = vec3(0.96, 0.10, 0.36);
+    vec3 magenta = vec3(0.86, 0.22, 0.72);
+    vec3 violet  = vec3(0.54, 0.28, 0.98);
+    vec3 iceBlue = vec3(0.32, 0.56, 1.00);
+    float s = clamp(t, 0.0, 1.0) * 4.0;
+    if (s < 1.0) return mix(ember, crimson, s);
+    if (s < 2.0) return mix(crimson, magenta, s - 1.0);
+    if (s < 3.0) return mix(magenta, violet, s - 2.0);
+    return mix(violet, iceBlue, s - 3.0);
+  }
+
+  float microGlitter(vec2 pos, float t, float speed, float threshold) {
+    vec2 cell = floor(pos);
+    vec2 local = fract(pos) - vec2(0.5);
+    float rnd = hash12(cell);
+    vec2 offset = (vec2(hash12(cell + vec2(17.3, 9.1)), hash12(cell + vec2(41.9, 27.4))) - vec2(0.5)) * 0.45;
+    float dotMask = 1.0 - smoothstep(0.03, 0.24, length(local - offset));
+    float twinkle = pow(max(0.0, sin(t * speed + rnd * 42.0)), 6.0);
+    return step(threshold, rnd) * dotMask * twinkle;
+  }
+
+  void main() {
+    // CSS pixel space: (0,0) at top-left of hero beam canvas
+    vec2 p = vec2(gl_FragCoord.x / uDpr, uResolution.y - gl_FragCoord.y / uDpr);
+    float t = uTime;
+    float boost = clamp(uBoost, 0.0, 1.5);
+    float boostScale = 1.0 + boost * 0.52;
+
+    // Code window rounded-box SDF (positive outside, negative inside dark code cards)
+    float hasCode = step(10.0, uCodeRect.z);
+    float codeSdf = hasCode > 0.5
+      ? sdRoundBox(p - uCodeRect.xy, uCodeRect.zw, uCodeRadius)
+      : 9999.0;
+    float outsideCode = smoothstep(-1.5, 4.0, codeSdf);
+
+    // Domain-warped volumetric smoke/mist drifting through the light
+    vec2 smokeUv = p * 0.0052;
+    float warp = fbm(smokeUv + vec2(0.0, -t * 0.16));
+    float smoke = fbm(smokeUv * 1.48 + vec2(warp * 1.25, -t * 0.26));
+
+    vec3 col = vec3(0.0);
+
+    // -------------------------------------------------------------------------
+    // 1. Incoming blazing HDR laser descending from top edge into the ruby
+    //    (vertical on desktop; gently angled from upper-right on stacked mobile
+    //     so hero text stays crisp and unobstructed)
+    // -------------------------------------------------------------------------
+    float topFade = smoothstep(0.0, 95.0, p.y);
+    float aboveRuby = smoothstep(uRubyCenter.y + uRubyRadius * 0.22, uRubyCenter.y - uRubyRadius * 0.34, p.y);
+    float beamSpan = topFade * aboveRuby;
+
+    // Gentle readability shield behind the hero copy block on stacked mobile layouts
+    float copyShield = 1.0;
+    if (uStacked > 0.5 && uCopyRect.z > 10.0) {
+      float copySdf = sdRoundBox(p - uCopyRect.xy, uCopyRect.zw + vec2(12.0, 10.0), 16.0);
+      copyShield = mix(0.24, 1.0, smoothstep(-10.0, 42.0, copySdf));
+    }
+
+    if (beamSpan > 0.001) {
+      float prox = clamp(p.y / max(uRubyCenter.y, 1.0), 0.0, 1.0);
+      float topEntryX = mix(uRubyCenter.x, min(uResolution.x * 0.92, uRubyCenter.x + 140.0), uStacked);
+      float beamCenterX = mix(topEntryX, uRubyCenter.x, pow(max(prox, 0.0001), 1.35));
+      float dx = p.x - beamCenterX;
+      float flareNearRuby = 1.0 + 0.65 * pow(max(prox, 0.0001), 2.8);
+
+      // Animated high-energy filaments streaming downward into the ruby crown
+      float streak = fbm(vec2(dx * 0.052, p.y * 0.010 - t * (1.55 + boost * 0.95)));
+      float flowMod = 0.82 + 0.40 * streak;
+
+      float wCore = (5.0 + boost * 2.0) * (0.85 + 0.35 * prox);
+      float wInner = (20.0 + boost * 6.5) * flareNearRuby;
+      float wOuter = (88.0 + boost * 26.0) * flareNearRuby;
+      float wMist = (170.0 + boost * 32.0) * flareNearRuby;
+
+      float core = exp(-(dx * dx) / (2.0 * wCore * wCore));
+      float innerHalo = exp(-(dx * dx) / (2.0 * wInner * wInner));
+      float outerHalo = exp(-(dx * dx) / (2.0 * wOuter * wOuter));
+      float wideMist = exp(-(dx * dx) / (2.0 * wMist * wMist));
+
+      vec3 innerCol = mix(vec3(1.00, 0.34, 0.56), vec3(0.88, 0.24, 0.72), 0.38);
+      vec3 outerCol = mix(vec3(0.82, 0.12, 0.38), vec3(0.46, 0.26, 0.96), 0.42 + 0.22 * smoke);
+      vec3 mistCol = mix(vec3(0.32, 0.14, 0.56), vec3(0.24, 0.42, 0.86), 0.45);
+
+      vec3 beamCol =
+        vec3(1.0, 0.97, 0.99) * core * 3.1 * flowMod +
+        innerCol * innerHalo * 1.25 * flowMod +
+        outerCol * outerHalo * (0.30 + 0.44 * smoke) +
+        mistCol * wideMist * (0.12 + 0.20 * smoke);
+
+      // Delicate circular pinpoint optical dust strictly inside the laser shaft
+      float glitter = microGlitter(vec2(p.x * 0.14, (p.y - t * 46.0) * 0.14), t, 5.2, 0.93) * innerHalo;
+      beamCol += vec3(1.0, 0.94, 0.98) * glitter * 1.45;
+
+      col += beamCol * beamSpan * boostScale * copyShield;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Ruby impact corona + cohesive volumetric dispersion shafts fanning down
+    //    into the code window and out into space
+    // -------------------------------------------------------------------------
+    vec2 q = p - uRubyCenter;
+    float r = length(q);
+    float ang = atan(q.y, q.x); // +PI/2 = straight down into code window
+
+    float coreR = max(uRubyRadius * 0.60, 42.0);
+    float facetPulse = 0.90 + 0.10 * sin(uSpinAngle * 8.0) + boost * 0.36;
+    float impactCore = exp(-(r * r) / (2.0 * coreR * coreR)) * facetPulse;
+    float impactHalo = exp(-r / max(uRubyRadius * 1.65, 115.0)) * (0.55 + 0.45 * smoke);
+    col += (
+      vec3(1.0, 0.92, 0.96) * impactCore * 1.35 +
+      mix(vec3(0.98, 0.16, 0.44), vec3(0.62, 0.26, 0.98), 0.32) * impactHalo * 0.85
+    ) * outsideCode;
+
+    // 5 cohesive volumetric dispersion plumes fanning downward & outward from the ruby
+    float rayReach = max(uResolution.x, uResolution.y) * 0.72;
+    float radialOut = smoothstep(uRubyRadius * 0.14, uRubyRadius * 0.56, r) *
+      exp(-r / (rayReach * (0.56 + boost * 0.16)));
+
+    if (radialOut > 0.001 && outsideCode > 0.001) {
+      float rayFlow = 0.76 + 0.44 * fbm(vec2(ang * 4.0, r * 0.010 - t * (1.30 + boost * 0.85)));
+      vec3 dispSum = vec3(0.0);
+
+      for (int i = 0; i < 5; i++) {
+        float fi = float(i);
+        float normI = fi / 4.0;
+        // Center shaft pours straight down (+PI/2) into the code window; outer shafts fan gently left & right
+        float sweep = sin(uSpinAngle * 2.0 + fi * 1.15) * (0.022 + boost * 0.020);
+        float baseAng = mix(0.48, 2.32, normI) + sweep;
+        float dAng = atan(sin(ang - baseAng), cos(ang - baseAng));
+
+        float halfW = 0.16 + 0.05 * smoothstep(0.0, 320.0, r);
+        float band = exp(-(dAng * dAng) / (2.0 * halfW * halfW));
+        float filament = exp(-(dAng * dAng) / (2.0 * (halfW * 0.28) * (halfW * 0.28)));
+
+        float facetWave = 0.80 + 0.24 * sin(uSpinAngle * 4.0 + fi * 1.35);
+        // Stronger central shaft pouring down into the code window
+        float centerWeight = 0.65 + 0.55 * exp(-pow((normI - 0.55) * 2.4, 2.0));
+        vec3 sCol = rubyPrismColor(normI);
+
+        dispSum += (
+          sCol * band * 0.46 +
+          mix(sCol, vec3(1.0, 0.94, 0.98), 0.62) * filament * 0.48
+        ) * facetWave * centerWeight;
+      }
+
+      col += dispSum * radialOut * rayFlow * (0.82 + 0.38 * smoke) * outsideCode * boostScale;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Code window surface impact splash & rounded corner spill (openbot.run)
+    // -------------------------------------------------------------------------
+    if (hasCode > 0.5 && outsideCode > 0.001) {
+      float codeTop = uCodeRect.y - uCodeRect.w;
+      float codeLeft = uCodeRect.x - uCodeRect.z;
+      float codeRight = uCodeRect.x + uCodeRect.z;
+
+      // Impact focal point directly below the spinning ruby on the code window top border
+      float impactX = clamp(uRubyCenter.x, codeLeft + 48.0, codeRight - 48.0);
+      float dxSurf = p.x - impactX;
+
+      // Wide asymmetric bloom sweeping leftward across app.rb and wrapping the right corner of db.rb
+      float spreadL = max(uCodeRect.z * 1.45, 360.0);
+      float spreadR = max(uCodeRect.z * 0.82, 220.0);
+      float horizSpan = dxSurf < 0.0
+        ? exp(-(dxSurf * dxSurf) / (2.0 * spreadL * spreadL))
+        : exp(-(dxSurf * dxSurf) / (2.0 * spreadR * spreadR));
+
+      float dSurf = max(0.0, codeSdf);
+      float nearTop = smoothstep(codeTop + 160.0, codeTop - 18.0, p.y);
+      float surfFlow = 0.78 + 0.44 * fbm(vec2(dxSurf * 0.0075 - t * 0.34, dSurf * 0.014 - t * 0.24));
+
+      // Blazing white-rose contact rim hugging the exact top rounded edge of the code window
+      float rimRazor = exp(-dSurf / (5.5 + boost * 2.5)) * nearTop;
+      float rimMid = exp(-dSurf / (28.0 + boost * 10.0)) * nearTop;
+      float rimHaze = exp(-dSurf / (92.0 + boost * 28.0)) * nearTop * (0.58 + 0.56 * smoke);
+
+      // Smooth chromatic shift across the splash: white-hot ruby center -> magenta/violet -> cool icy blue left haze
+      float leftRatio = clamp(-dxSurf / max(uCodeRect.z * 1.45, 340.0), 0.0, 1.0);
+      vec3 midTint = mix(vec3(1.00, 0.24, 0.52), vec3(0.68, 0.36, 1.00), leftRatio * 0.75);
+      vec3 hazeTint = mix(vec3(0.84, 0.16, 0.48), vec3(0.32, 0.58, 1.00), clamp(leftRatio * 0.95 + 0.15 * smoke, 0.0, 1.0));
+
+      // Intense central white-hot impact flare right below the ruby
+      float impactCoreX = exp(-(dxSurf * dxSurf) / (2.0 * 96.0 * 96.0));
+      vec3 splashCol =
+        vec3(1.0, 0.97, 0.99) * rimRazor * (0.85 * horizSpan + 1.45 * impactCoreX) +
+        midTint * rimMid * horizSpan * 1.25 * surfFlow +
+        hazeTint * rimHaze * horizSpan * 0.85 * surfFlow;
+
+      // Corner & outer edge spill cascading down the right and left outer edges of the code window
+      float downFromTop = max(0.0, p.y - codeTop);
+      float sideFalloff = exp(-downFromTop / 250.0) * smoothstep(codeTop - 44.0, codeTop + 14.0, p.y);
+      float sideProxTight = exp(-dSurf / (14.0 + boost * 5.0));
+      float sideProxWide = exp(-dSurf / (48.0 + boost * 14.0));
+      float rightSide = smoothstep(uCodeRect.x, codeRight - 14.0, p.x);
+      float leftSide = smoothstep(uCodeRect.x, codeLeft + 14.0, p.x) * 0.38;
+      float sideStreak = 0.74 + 0.45 * fbm(vec2(p.x * 0.038, p.y * 0.014 - t * 0.92));
+
+      vec3 spillInner = mix(vec3(1.00, 0.30, 0.52), vec3(0.76, 0.32, 1.00), clamp(downFromTop / 180.0, 0.0, 1.0));
+      vec3 spillOuter = mix(vec3(0.64, 0.20, 0.86), vec3(0.24, 0.36, 0.88), clamp(downFromTop / 220.0, 0.0, 1.0));
+      vec3 sideSpill = (
+        vec3(1.0, 0.90, 0.96) * sideProxTight * 0.65 +
+        spillInner * sideProxTight * 0.95 +
+        spillOuter * sideProxWide * 0.68
+      ) * sideFalloff * (rightSide + leftSide) * sideStreak;
+
+      // Delicate circular optical micro-glitter dancing along the impact rim
+      float surfGlitter = microGlitter(vec2((p.x + t * 14.0) * 0.15, (p.y - t * 20.0) * 0.15), t, 4.6, 0.935) * rimMid * horizSpan;
+
+      col += (splashCol + sideSpill + vec3(1.0, 0.95, 1.0) * surfGlitter * 1.15) * outsideCode * boostScale;
+    }
+
+    // Soft bottom fade at the end of the hero section
+    float bottomFade = smoothstep(uResolution.y, uResolution.y - 72.0, p.y);
+    col *= bottomFade;
+
+    // -------------------------------------------------------------------------
+    // 4. HDR exponential tone mapping + theme adaptation + anti-banding dither
+    // -------------------------------------------------------------------------
+    if (uLightMode < 0.5) {
+      vec3 mapped = 1.0 - exp(-col * 1.06);
+      float dither = (hash12(gl_FragCoord.xy + fract(t) * 97.0) - 0.5) / 255.0;
+      mapped = clamp(mapped + dither, 0.0, 1.0);
+      float alpha = clamp(max(mapped.r, max(mapped.g, mapped.b)), 0.0, 1.0);
+      gl_FragColor = vec4(mapped, alpha);
+    } else {
+      // Light theme: clean ruby-rose & violet translucent optical glow on warm ivory
+      float strength = 1.0 - exp(-length(col) * 0.62);
+      vec3 chroma = col / max(max(col.r, max(col.g, col.b)), 0.001);
+      float whiteness = min(chroma.r, min(chroma.g, chroma.b));
+      vec3 lightTint = mix(chroma, vec3(0.88, 0.14, 0.36), whiteness * 0.72);
+      float alpha = clamp(strength * 0.44, 0.0, 0.62);
+      gl_FragColor = vec4(lightTint * alpha, alpha);
+    }
+  }
+"""
+
+function compileShader(gl: WebGLRenderingContext, type: number, src: string): WebGLShader | null
+  shader := gl.createShader type
+  return null unless shader?
+  gl.shaderSource shader, src
+  gl.compileShader shader
+  unless gl.getShaderParameter shader, gl.COMPILE_STATUS
+    console.error "HeroBeam shader compile failed:", gl.getShaderInfoLog shader
+    gl.deleteShader shader
+    return null
+  shader
+
+export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | null
+  { container } := options
+  canvas := document.createElement "canvas"
+  canvas.style.width = "100%"
+  canvas.style.height = "100%"
+  canvas.style.display = "block"
+
+  let gl: WebGLRenderingContext | null = null
+  try
+    gl = (canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance" }) ??
+      canvas.getContext("experimental-webgl", { alpha: true, premultipliedAlpha: true })) as WebGLRenderingContext | null
+  catch
+    return null
+
+  return null unless gl?
+
+  vert := compileShader gl, gl.VERTEX_SHADER, VERT_SRC
+  frag := compileShader gl, gl.FRAGMENT_SHADER, FRAG_SRC
+  unless vert? and frag?
+    gl.deleteShader vert if vert?
+    gl.deleteShader frag if frag?
+    return null
+
+  program := gl.createProgram()
+  unless program?
+    gl.deleteShader vert
+    gl.deleteShader frag
+    return null
+
+  gl.attachShader program, vert
+  gl.attachShader program, frag
+  gl.linkProgram program
+  unless gl.getProgramParameter program, gl.LINK_STATUS
+    gl.deleteProgram program
+    gl.deleteShader vert
+    gl.deleteShader frag
+    return null
+
+  container.appendChild canvas
+
+  buf := gl.createBuffer()
+  gl.bindBuffer gl.ARRAY_BUFFER, buf
+  gl.bufferData gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW
+  aPos := gl.getAttribLocation program, "aPos"
+  gl.enableVertexAttribArray aPos
+  gl.vertexAttribPointer aPos, 2, gl.FLOAT, false, 0, 0
+
+  gl.useProgram program
+
+  uResolution := gl.getUniformLocation program, "uResolution"
+  uDpr := gl.getUniformLocation program, "uDpr"
+  uTime := gl.getUniformLocation program, "uTime"
+  uRubyCenter := gl.getUniformLocation program, "uRubyCenter"
+  uRubyRadius := gl.getUniformLocation program, "uRubyRadius"
+  uCodeRect := gl.getUniformLocation program, "uCodeRect"
+  uCodeRadius := gl.getUniformLocation program, "uCodeRadius"
+  uCopyRect := gl.getUniformLocation program, "uCopyRect"
+  uStacked := gl.getUniformLocation program, "uStacked"
+  uSpinAngle := gl.getUniformLocation program, "uSpinAngle"
+  uBoost := gl.getUniformLocation program, "uBoost"
+  uLightMode := gl.getUniformLocation program, "uLightMode"
+
+  let layout: BeamLayout = { ...options.initialLayout }
+  spinAngle = 0
+  boostEnergy = 0
+  lightMode = options.initialLightMode
+  playing = options.initialPlaying
+  inView = true
+  tabVisible = document.visibilityState is not "hidden"
+  disposed = false
+  elapsed = 0
+  let rafId: number | null = null
+  let lastTs: number | null = null
+  cssW = 1
+  cssH = 1
+  dpr = 1
+
+  resize := =>
+    rect := container.getBoundingClientRect()
+    cssW = Math.max 1, rect.width
+    cssH = Math.max 1, rect.height
+    isMobile := typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
+    dpr = Math.min window.devicePixelRatio or 1, isMobile ? 1.25 : 1.5
+    canvas.width = Math.max 1, Math.round cssW * dpr
+    canvas.height = Math.max 1, Math.round cssH * dpr
+    gl!.viewport 0, 0, canvas.width, canvas.height
+
+  render := =>
+    return if disposed
+    gl!.clearColor 0, 0, 0, 0
+    gl!.clear gl!.COLOR_BUFFER_BIT
+    gl!.uniform2f uResolution, cssW, cssH
+    gl!.uniform1f uDpr, dpr
+    gl!.uniform1f uTime, elapsed
+    gl!.uniform2f uRubyCenter, layout.rubyX, layout.rubyY
+    gl!.uniform1f uRubyRadius, layout.rubyRadius
+    gl!.uniform4f uCodeRect, layout.codeCx, layout.codeCy, layout.codeHalfW, layout.codeHalfH
+    gl!.uniform1f uCodeRadius, layout.codeRadius
+    gl!.uniform4f uCopyRect, layout.copyCx, layout.copyCy, layout.copyHalfW, layout.copyHalfH
+    gl!.uniform1f uStacked, layout.stacked ? 1 : 0
+    gl!.uniform1f uSpinAngle, spinAngle
+    gl!.uniform1f uBoost, boostEnergy
+    gl!.uniform1f uLightMode, lightMode ? 1 : 0
+    gl!.drawArrays gl!.TRIANGLES, 0, 3
+
+  stopLoop := =>
+    if rafId?
+      cancelAnimationFrame rafId
+      rafId = null
+    lastTs = null
+
+  shouldAnimate := => playing and inView and tabVisible and not disposed
+
+  tick := (ts: number) =>
+    return unless shouldAnimate()
+    if lastTs?
+      dt := Math.min 0.1, Math.max 0, (ts - lastTs) / 1000
+      elapsed += dt * (1 + boostEnergy * 0.45)
+    lastTs = ts
+    render()
+    rafId = requestAnimationFrame tick
+
+  syncLoop := =>
+    if shouldAnimate()
+      unless rafId?
+        lastTs = null
+        rafId = requestAnimationFrame tick
+    else
+      stopLoop()
+
+  resize()
+  render()
+  syncLoop()
+
+  ro := new ResizeObserver =>
+    resize()
+    render()
+  ro.observe container
+
+  io := new IntersectionObserver
+    (entries) =>
+      inView = entries.some &.isIntersecting
+      syncLoop()
+    { threshold: 0.02 }
+  io.observe container
+
+  onVis := =>
+    tabVisible = document.visibilityState is not "hidden"
+    syncLoop()
+  document.addEventListener "visibilitychange", onVis
+
+  onContextLost := (ev: Event) =>
+    ev.preventDefault()
+    stopLoop()
+  canvas.addEventListener "webglcontextlost", onContextLost
+
+  dispose := =>
+    disposed = true
+    stopLoop()
+    ro.disconnect()
+    io.disconnect()
+    document.removeEventListener "visibilitychange", onVis
+    canvas.removeEventListener "webglcontextlost", onContextLost
+    gl!.deleteBuffer buf
+    gl!.deleteProgram program
+    gl!.deleteShader vert
+    gl!.deleteShader frag
+    canvas.remove()
+
+  {
+    updateLayout: (next: BeamLayout) =>
+      layout = { ...next }
+      render() unless shouldAnimate()
+    updateRubyState: (angle: number, boost: number) =>
+      spinAngle = angle
+      boostEnergy = boost
+    setLightMode: (light: boolean) =>
+      lightMode = light
+      render() unless shouldAnimate()
+    setPlaying: (next: boolean) =>
+      playing = next
+      syncLoop()
+    dispose
+  }

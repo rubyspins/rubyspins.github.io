@@ -140,6 +140,9 @@ try {
   const canvasBox = await recPage.locator('[data-testid="ruby-stage"] canvas').boundingBox()
   assert(canvasBox && canvasBox.width > 200 && canvasBox.height > 200, "Three.js canvas missing or collapsed")
 
+  const beamBox = await recPage.locator('[data-testid="hero-beam"] canvas').boundingBox()
+  assert(beamBox && beamBox.width > 600 && beamBox.height > 400, "Hero beam WebGL canvas missing or failed to compile")
+
   // Click directly on the spinning ruby 3 times to accelerate spin and brighten refracted rays
   const cx = canvasBox.x + canvasBox.width / 2
   const cy = canvasBox.y + canvasBox.height / 2
@@ -156,11 +159,13 @@ try {
     await recPage.screenshot({ path: join(CAPTURE_DIR, "en-ruby-boosted.png"), fullPage: false })
   }
 
-  // Verify zero buttons or speed-counter text inside the minimalist ruby stage
+  // Verify zero buttons, zero speed-counter text, and zero static-image swap inside the live 3D ruby stage
   const stageButtons = await recPage.locator('[data-testid="ruby-stage"] button').count()
   const stageText = (await recPage.locator('[data-testid="ruby-stage"]').textContent())?.trim() || ""
+  const liveImgs = await recPage.locator('[data-testid="ruby-stage"] img').count()
   assert(stageButtons === 0, `Expected 0 control buttons in ruby stage, got ${stageButtons}`)
   assert(stageText === "", `Expected zero counter/caption text in ruby stage, got "${stageText}"`)
+  assert(liveImgs === 0, `Expected 0 static fallback <img> elements during live 3D playback, got ${liveImgs}`)
 
   // Language switch preserving active section hash
   await recPage.goto(`${BASE}/#contribute`, { waitUntil: "networkidle" })

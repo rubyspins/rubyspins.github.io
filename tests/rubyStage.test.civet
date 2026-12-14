@@ -1,15 +1,34 @@
-{ describe, expect, it, afterEach } from vitest
+{ describe, expect, it, afterEach, vi } from vitest
 { cleanup, render } from @solidjs/testing-library
 { RubyStage } from ../src/features/rubyStage/RubyStage.civet
 
 afterEach =>
   cleanup()
+  vi.restoreAllMocks()
 
 describe "RubyStage", =>
-  it "renders the 1:1 Blender still fallback with zero control buttons or speed counter clutter", =>
+  it "does not mount a static fallback image during normal 3D load and keeps zero control clutter", =>
+    { container } := render => <RubyStage>
+    # Only the <noscript> tag holds the static image for no-JS; normal JS renders no <img> before 3D loads
+    expect(container.querySelectorAll "img").toHaveLength 0
+    expect(container.querySelector "noscript").not.toBeNull()
+    expect(container.querySelectorAll "button").toHaveLength 0
+    expect(container.textContent?.trim()).toBe ""
+
+  it "mounts the static Blender still when prefers-reduced-motion is active", =>
+    vi.spyOn(window, "matchMedia").mockImplementation (query: string) =>
+      ({
+        matches: query is "(prefers-reduced-motion: reduce)"
+        media: query
+        onchange: null
+        addListener: =>
+        removeListener: =>
+        addEventListener: =>
+        removeEventListener: =>
+        dispatchEvent: => false
+      }) as MediaQueryList
+
     { container } := render => <RubyStage>
     img := container.querySelector "img"
     expect(img).toHaveAttribute "src", "/assets/ruby-still.png"
     expect(img).toHaveAttribute "alt", ""
-    expect(container.querySelectorAll "button").toHaveLength 0
-    expect(container.textContent?.trim()).toBe ""

@@ -7,13 +7,11 @@
   &__frame
     position: relative
     inline-size: 100%
-    max-inline-size: 28rem
+    max-inline-size: 24rem
     aspect-ratio: 1 / 1
     background: transparent
-    overflow: hidden
+    overflow: visible
     isolation: isolate
-    -webkit-mask-image: radial-gradient(closest-side at 50% 50%, #000 64%, transparent 100%)
-    mask-image: radial-gradient(closest-side at 50% 50%, #000 64%, transparent 100%)
 
   &__still
     position: absolute
@@ -21,10 +19,6 @@
     inline-size: 100%
     block-size: 100%
     object-fit: contain
-    transition: opacity 0.35s ease
-    &--hidden
-      opacity: 0
-      pointer-events: none
 
   &__canvasHost
     position: absolute
@@ -32,6 +26,6 @@
     inline-size: 100%
     block-size: 100%
     opacity: 0
-    transition: opacity 0.35s ease
+    transition: opacity 0.28s ease
     &--ready
       opacity: 1

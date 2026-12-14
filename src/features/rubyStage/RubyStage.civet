@@ -1,16 +1,23 @@
-{ createEffect, createSignal } from solid-js
+{ createEffect, createSignal, Show } from solid-js
 { resolveInitialMotion } from ../../domain/rubyPhysics.civet
 type { RubySceneController } from ./rubyScene.civet
 s from ./RubyStage.module.sass
+
+export interface RubyStageProps
+  onFrame?: (angle: number, energy: number) => void
+  onFallbackChange?: (fallback: boolean) => void
+  stageRef?: (el: HTMLDivElement) => void
 
 function readPrefersReducedMotion(): boolean
   return false if typeof window is "undefined" or typeof window.matchMedia is not "function"
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
-export RubyStage = =>
+export RubyStage = (props: RubyStageProps) =>
+  isClient := typeof window is not "undefined"
+  reducedMotion := isClient and readPrefersReducedMotion()
   initialPlaying := resolveInitialMotion
     stored: null
-    prefersReducedMotion: readPrefersReducedMotion()
+    prefersReducedMotion: reducedMotion
 
   [playing, setPlaying] := createSignal initialPlaying
   [sceneReady, setSceneReady] := createSignal false
@@ -27,6 +34,7 @@ export RubyStage = =>
     fallbackFlag = true
     setSceneReady false
     setFallbackActive true
+    props.onFallbackChange? true
 
   startScene := async (autoPlay: boolean) =>
     return if typeof window is "undefined" or not canvasHost? or controller? or loading or fallbackFlag
@@ -39,6 +47,7 @@ export RubyStage = =>
         initialPlaying: autoPlay
         onReady: => setSceneReady true
         onFallback: markFallback
+        onFrame: (angle, energy) => props.onFrame? angle, energy
         onBoost: (_mult, clicks) =>
           setClickCount clicks
           setPlaying true unless playing()
@@ -60,6 +69,10 @@ export RubyStage = =>
       controller?.dispose()
       controller = null
 
+  # Only render static Blender image when 3D is unsupported or reduced-motion is requested.
+  # Normal JS+WebGL loads never flash a static still before switching to 3D.
+  showStaticFallback := => fallbackActive() or reducedMotion
+
   stateAttr := =>
     return "fallback" if fallbackActive()
     return "playing" if playing() and sceneReady()
@@ -72,19 +85,32 @@ export RubyStage = =>
     data-motion-state=stateAttr()
     data-clicks=String(clickCount())
   >
-    <div .{s.frame}>
-      <picture aria-hidden="true">
-        <source srcset="/assets/ruby-still.webp" type="image/webp">
-        <img
-          .{s.still}
-          .{sceneReady() and not fallbackActive() and s.stillHidden}
-          src="/assets/ruby-still.png"
-          alt=""
-          width="1024"
-          height="1024"
-          decoding="async"
-          fetchpriority="high"
-        >
+    <div
+      .{s.frame}
+      ref={(el) => props.stageRef? el}
+    >
+      <Show when=showStaticFallback()>
+        <picture aria-hidden="true">
+          <source srcset="/assets/ruby-still.webp" type="image/webp">
+          <img
+            .{s.still}
+            src="/assets/ruby-still.png"
+            alt=""
+            width="1024"
+            height="1024"
+            decoding="async"
+          >
+      <noscript>
+        <picture aria-hidden="true">
+          <source srcset="/assets/ruby-still.webp" type="image/webp">
+          <img
+            .{s.still}
+            src="/assets/ruby-still.png"
+            alt=""
+            width="1024"
+            height="1024"
+            decoding="async"
+          >
       <div
         ref={(el) => canvasHost = el}
         .{s.canvasHost}

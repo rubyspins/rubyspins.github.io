@@ -1,20 +1,140 @@
+{ createEffect } from solid-js
 ArrowRight from lucide-solid/icons/arrow-right
 ExternalLink from lucide-solid/icons/external-link
 { ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE } from ../../data/codeExamples.civet
 { LINKS } from ../../data/links.civet
+{ currentTheme } from ../../domain/theme.civet
 type { SiteCopy } from ../../i18n/index.civet
 { CodeBlock } from ../../ui/CodeBlock.civet
 { RubyStage } from ../rubyStage/RubyStage.civet
+type { BeamLayout, HeroBeamController } from ../rubyStage/heroBeam.civet
 s from ./HeroSection.module.sass
 
 export interface HeroSectionProps
   copy: SiteCopy
 
+function measureBeamLayout(
+  beamEl: HTMLElement
+  stageEl?: HTMLElement
+  codeEl?: HTMLElement
+  copyEl?: HTMLElement
+): BeamLayout
+  br := beamEl.getBoundingClientRect()
+  bw := Math.max 1, br.width
+  bh := Math.max 1, br.height
+
+  rubyX = bw * 0.70
+  rubyY = bh * 0.32
+  rubyRadius = Math.min bw, bh * 0.16
+  if stageEl?
+    sr := stageEl.getBoundingClientRect()
+    rubyX = sr.left - br.left + sr.width * 0.5
+    rubyY = sr.top - br.top + sr.height * 0.5
+    rubyRadius = Math.min(sr.width, sr.height) * 0.36
+
+  codeCx = bw * 0.5
+  codeCy = bh * 0.80
+  codeHalfW = 0
+  codeHalfH = 0
+  if codeEl?
+    cr := codeEl.getBoundingClientRect()
+    codeCx = cr.left - br.left + cr.width * 0.5
+    codeCy = cr.top - br.top + cr.height * 0.5
+    codeHalfW = cr.width * 0.5
+    codeHalfH = cr.height * 0.5
+
+  copyCx = 0
+  copyCy = 0
+  copyHalfW = 0
+  copyHalfH = 0
+  stacked = bw < 1024
+  if copyEl?
+    pr := copyEl.getBoundingClientRect()
+    copyCx = pr.left - br.left + pr.width * 0.5
+    copyCy = pr.top - br.top + pr.height * 0.5
+    copyHalfW = pr.width * 0.5
+    copyHalfH = pr.height * 0.5
+    stacked = rubyY > copyCy + copyHalfH * 0.6
+
+  {
+    rubyX
+    rubyY
+    rubyRadius
+    codeCx
+    codeCy
+    codeHalfW
+    codeHalfH
+    codeRadius: 16
+    copyCx
+    copyCy
+    copyHalfW
+    copyHalfH
+    stacked
+  }
+
 export HeroSection = (props: HeroSectionProps) =>
+  let beamHost: HTMLDivElement | undefined = undefined
+  let stageEl: HTMLDivElement | undefined = undefined
+  let codeWindowEl: HTMLDivElement | undefined = undefined
+  let copyEl: HTMLDivElement | undefined = undefined
+  let beamCtrl: HeroBeamController | null = null
+
+  syncLayout := =>
+    return unless beamHost? and beamCtrl?
+    beamCtrl.updateLayout measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
+
+  createEffect (=> true), =>
+    return if typeof window is "undefined" or not beamHost?
+    prefersReduced := typeof window.matchMedia is "function" and
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    cancelled = false
+    let ro: ResizeObserver | null = null
+
+    void import("../rubyStage/heroBeam.civet").then ({ mountHeroBeam }) =>
+      return if cancelled or not beamHost?
+      ctrl := mountHeroBeam
+        container: beamHost
+        initialPlaying: not prefersReduced
+        initialLightMode: currentTheme() is "light"
+        initialLayout: measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
+      return unless ctrl?
+      beamCtrl = ctrl
+      ro = new ResizeObserver syncLayout
+      ro.observe beamHost
+      ro.observe stageEl if stageEl?
+      ro.observe codeWindowEl if codeWindowEl?
+      ro.observe copyEl if copyEl?
+      window.addEventListener "resize", syncLayout
+      # Re-measure once fonts/layout settle
+      requestAnimationFrame syncLayout
+
+    =>
+      cancelled = true
+      ro?.disconnect()
+      window.removeEventListener "resize", syncLayout
+      beamCtrl?.dispose()
+      beamCtrl = null
+
+  createEffect (=> currentTheme()), (theme) =>
+    beamCtrl?.setLightMode theme is "light"
+
+  handleRubyFrame := (angle: number, energy: number) =>
+    beamCtrl?.updateRubyState angle, energy
+
   <section .{s.root}>
-    <div .container>
+    <div
+      ref={(el) => beamHost = el}
+      .{s.beamLayer}
+      data-testid="hero-beam"
+      aria-hidden="true"
+    >
+    <div .container .{s.content}>
       <div .{s.grid}>
-        <div .{s.copy}>
+        <div
+          ref={(el) => copyEl = el}
+          .{s.copy}
+        >
           <h1 #main-content tabindex="-1" .{s.headline}>
             {props.copy.hero.headline}
           <p .{s.lead}>{props.copy.hero.lead}
@@ -27,18 +147,25 @@ export HeroSection = (props: HeroSectionProps) =>
               <ExternalLink size=15 aria-hidden="true">
 
         <div .{s.stageCol}>
-          <RubyStage>
+          <RubyStage
+            stageRef={(el) => stageEl = el}
+            onFrame=handleRubyFrame
+          >
 
-      <div .{s.codeGrid}>
-        <CodeBlock
-          code=ROAD_HERO_EXAMPLE
-          caption=props.copy.hero.roadSnippetCaption
-          badge=props.copy.hero.roadSnippetBadge
-          copy=props.copy
-        >
-        <CodeBlock
-          code=SPINOFF_HERO_EXAMPLE
-          caption=props.copy.hero.spinoffSnippetCaption
-          badge=props.copy.hero.spinoffSnippetBadge
-          copy=props.copy
-        >
+      <div
+        ref={(el) => codeWindowEl = el}
+        .{s.codeWindow}
+      >
+        <div .{s.codeGrid}>
+          <CodeBlock
+            code=ROAD_HERO_EXAMPLE
+            caption=props.copy.hero.roadSnippetCaption
+            badge=props.copy.hero.roadSnippetBadge
+            copy=props.copy
+          >
+          <CodeBlock
+            code=SPINOFF_HERO_EXAMPLE
+            caption=props.copy.hero.spinoffSnippetCaption
+            badge=props.copy.hero.spinoffSnippetBadge
+            copy=props.copy
+          >

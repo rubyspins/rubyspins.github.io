@@ -34,37 +34,35 @@ RUBY_TILT_Z_DEG = 16.0
 RUBY_INITIAL_SPIN_Y_DEG = 22.5
 
 INCOMING_CORE = {
-    "origin": (-0.50, 0.24, 0.04),
-    "direction": (-0.90, 0.43, -0.04),
-    "length": 3.2,
-    "r_start": 0.13,
-    "r_end": 0.34,
-    "color": (1.0, 0.99, 1.0),
-    "strength": 2.4,
-    "alpha": 0.68,
+    "origin": (0.0, 0.34, 0.02),
+    "direction": (0.0, 1.0, 0.0),
+    "length": 3.4,
+    "r_start": 0.11,
+    "r_end": 0.24,
+    "color": (1.0, 0.98, 1.0),
+    "strength": 2.6,
+    "alpha": 0.72,
 }
 
 INCOMING_HALO = {
-    "origin": (-0.50, 0.24, 0.04),
-    "direction": (-0.90, 0.43, -0.04),
-    "length": 3.1,
-    "r_start": 0.24,
-    "r_end": 0.58,
-    "color": (1.0, 0.94, 0.97),
-    "strength": 1.4,
-    "alpha": 0.24,
+    "origin": (0.0, 0.34, 0.02),
+    "direction": (0.0, 1.0, 0.0),
+    "length": 3.3,
+    "r_start": 0.26,
+    "r_end": 0.56,
+    "color": (1.0, 0.28, 0.58),
+    "strength": 1.6,
+    "alpha": 0.28,
 }
 
-# 7 rainbow spectral dispersion beams fanning out from the right facets in physical prism order
+# Cohesive Ruby-Prism dispersion rays fanning downward/outward in the openbot.run optical palette
 RAINBOW_BEAMS = [
     # (name, origin_three, dir_three, length, r_start, r_end, rgb, strength, alpha)
-    ("Dispersion_Red", (0.36, 0.20, 0.02), (0.90, 0.43, 0.04), 3.2, 0.055, 0.28, (1.0, 0.10, 0.24), 1.95, 0.60),
-    ("Dispersion_Orange", (0.41, 0.13, 0.03), (0.95, 0.27, 0.05), 3.15, 0.05, 0.26, (1.0, 0.42, 0.10), 1.85, 0.54),
-    ("Dispersion_Gold", (0.43, 0.06, 0.04), (0.98, 0.11, 0.06), 3.1, 0.048, 0.25, (1.0, 0.84, 0.12), 1.75, 0.50),
-    ("Dispersion_Emerald", (0.42, -0.01, 0.04), (0.99, -0.06, 0.06), 3.1, 0.048, 0.25, (0.10, 0.92, 0.52), 1.75, 0.48),
-    ("Dispersion_Cyan", (0.39, -0.09, 0.04), (0.96, -0.22, 0.05), 3.1, 0.048, 0.26, (0.08, 0.84, 0.98), 1.80, 0.50),
-    ("Dispersion_Blue", (0.34, -0.17, 0.03), (0.91, -0.38, 0.04), 3.15, 0.05, 0.27, (0.20, 0.46, 1.0), 1.85, 0.52),
-    ("Dispersion_Violet", (0.27, -0.25, 0.02), (0.83, -0.53, 0.03), 3.15, 0.05, 0.28, (0.68, 0.26, 1.0), 1.90, 0.54),
+    ("Dispersion_Ember", (0.30, -0.06, 0.02), (0.86, -0.50, 0.04), 3.1, 0.06, 0.28, (1.0, 0.20, 0.34), 1.9, 0.52),
+    ("Dispersion_Crimson", (0.18, -0.20, 0.03), (0.48, -0.88, 0.05), 3.2, 0.07, 0.32, (0.98, 0.10, 0.38), 2.1, 0.58),
+    ("Dispersion_Magenta", (0.00, -0.26, 0.04), (0.00, -1.00, 0.05), 3.3, 0.08, 0.36, (0.90, 0.22, 0.74), 2.2, 0.62),
+    ("Dispersion_Violet", (-0.18, -0.20, 0.03), (-0.48, -0.88, 0.04), 3.2, 0.07, 0.32, (0.56, 0.28, 1.0), 2.0, 0.56),
+    ("Dispersion_Indigo", (-0.30, -0.06, 0.02), (-0.86, -0.50, 0.03), 3.1, 0.06, 0.28, (0.30, 0.56, 1.0), 1.85, 0.50),
 ]
 
 
