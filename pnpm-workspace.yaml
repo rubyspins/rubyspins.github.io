@@ -1,0 +1,14 @@
+allowBuilds:
+  "@parcel/watcher": false
+
+patchedDependencies:
+  "@danielx/civet@0.11.17": patches/@danielx__civet@0.11.17.patch
+  "@kobalte/core@2.0.0": patches/@kobalte__core@2.0.0.patch
+  "@solidjs/web@2.0.4": patches/@solidjs__web@2.0.4.patch
+  "lucide-solid@1.70.0": patches/lucide-solid@1.70.0.patch
+
+packageExtensions:
+  lucide-solid@1.70.0:
+    peerDependencies:
+      solid-js: "^2.0.0"
+      "@solidjs/web": "^2.0.0"

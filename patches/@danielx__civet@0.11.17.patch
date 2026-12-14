@@ -1,0 +1,42 @@
+diff --git a/dist/main.js b/dist/main.js
+--- a/dist/main.js
++++ b/dist/main.js
+@@ -2574,7 +2574,7 @@
+     state.prelude.push([
+       "",
+       // [indent, statement]
+-      ts(["import type { JSX as ", jsxRef, " } from 'solid-js'"]),
++      ts(["import type { JSX as ", jsxRef, " } from '@solidjs/web'"]),
+       ";\n"
+     ]);
+   },
+@@ -2593,7 +2593,7 @@
+         JSX,
+         ".IntrinsicElements[K] extends ",
+         JSX,
+-        ".DOMAttributes<infer T> ? T : unknown"
++        ".ElementAttributes<infer T> ? T : unknown"
+       ]),
+       ";\n"
+     ]);
+diff --git a/dist/main.mjs b/dist/main.mjs
+--- a/dist/main.mjs
++++ b/dist/main.mjs
+@@ -2553,7 +2553,7 @@
+     state.prelude.push([
+       "",
+       // [indent, statement]
+-      ts(["import type { JSX as ", jsxRef, " } from 'solid-js'"]),
++      ts(["import type { JSX as ", jsxRef, " } from '@solidjs/web'"]),
+       ";\n"
+     ]);
+   },
+@@ -2572,7 +2572,7 @@
+         JSX,
+         ".IntrinsicElements[K] extends ",
+         JSX,
+-        ".DOMAttributes<infer T> ? T : unknown"
++        ".ElementAttributes<infer T> ? T : unknown"
+       ]),
+       ";\n"
+     ]);

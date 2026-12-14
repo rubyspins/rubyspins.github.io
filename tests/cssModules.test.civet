@@ -1,0 +1,19 @@
+{ describe, expect, it } from vitest
+{ blockOf, classKey, cx, scopedName } from ../src/styles/cssModules.ts
+
+describe "cssModules", =>
+  it "derives kebab-case block names from PascalCase module filenames", =>
+    expect(blockOf "/src/ui/RubyStage.module.sass").toBe "ruby-stage"
+    expect(blockOf "/src/ui/Header.module.sass").toBe "header"
+
+  it "maps root and BEM classes cleanly", =>
+    expect(scopedName "root", "/src/ui/RubyStage.module.sass").toBe "ruby-stage"
+    expect(scopedName "root__stage--active", "/src/ui/RubyStage.module.sass").toBe "ruby-stage__stage--active"
+    expect(scopedName "caption", "/src/ui/RubyStage.module.sass").toBe "ruby-stage__caption"
+
+  it "camelCases class keys and strips root__ prefix", =>
+    expect(classKey "root__tab--active").toBe "tabActive"
+    expect(classKey "root--wide").toBe "rootWide"
+
+  it "joins truthy class parts with cx", =>
+    expect(cx "a", false, null, undefined, "b").toBe "a b"

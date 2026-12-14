@@ -1,0 +1,39 @@
+diff --git a/dist/web.dev.js b/dist/web.dev.js
+index 9c0c8b2f644e190d66b2e2ab496d101b3caa7258..b6139e9a4990a1fd4309efcaeb1ac262efcd01cd 100644
+--- a/dist/web.dev.js
++++ b/dist/web.dev.js
+@@ -2079,7 +2079,7 @@ function insertExpression(parent, value, current, marker) {
+   const t = typeof value;
+   if (t === "string" || t === "number") {
+     const tc = typeof current;
+-    if (tc === "string" || tc === "number") {
++    if ((tc === "string" || tc === "number") && parent.firstChild?.nodeType === 3) {
+       parent.firstChild.data = value;
+     } else {
+       if (ownsAllChildren(parent, current)) parent.textContent = value;else {
+diff --git a/dist/web.js b/dist/web.js
+index 9dfe624547cb86ecf857e313efc5b8487fd1ec02..bcd8e2758f5a885f1093c94ec4452aed98d61135 100644
+--- a/dist/web.js
++++ b/dist/web.js
+@@ -1755,7 +1755,7 @@ function insertExpression(parent, value, current, marker) {
+   const t = typeof value;
+   if (t === "string" || t === "number") {
+     const tc = typeof current;
+-    if (tc === "string" || tc === "number") {
++    if ((tc === "string" || tc === "number") && parent.firstChild?.nodeType === 3) {
+       parent.firstChild.data = value;
+     } else {
+       if (ownsAllChildren(parent, current)) parent.textContent = value;else {
+diff --git a/dist/web.observe.js b/dist/web.observe.js
+index 14bd592311a37bb317cc3acad3a17c58507be47c..d158265dff00e3ba5b9f80364cd512aa21c54945 100644
+--- a/dist/web.observe.js
++++ b/dist/web.observe.js
+@@ -1806,7 +1806,7 @@ function insertExpression(parent, value, current, marker) {
+   const t = typeof value;
+   if (t === "string" || t === "number") {
+     const tc = typeof current;
+-    if (tc === "string" || tc === "number") {
++    if ((tc === "string" || tc === "number") && parent.firstChild?.nodeType === 3) {
+       parent.firstChild.data = value;
+     } else {
+       if (ownsAllChildren(parent, current)) parent.textContent = value;else {

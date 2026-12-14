@@ -1,0 +1,6 @@
+export App = (props: {locale?: "en" | "ja"}) =>
+  locale := props.locale ?? "en"
+  <main data-locale=locale>
+    <h1>Ruby Spins
+
+export default App

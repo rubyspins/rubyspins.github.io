@@ -1,0 +1,60 @@
+diff --git a/dist/slider/DpJIGjpN.jsx b/dist/slider/DpJIGjpN.jsx
+index cd041aa4fc0ae9587a1af92bb219e94ae6e2020b..9b2746f8da26f8120aa2bb3e74e4b840857d3e87 100644
+--- a/dist/slider/DpJIGjpN.jsx
++++ b/dist/slider/DpJIGjpN.jsx
+@@ -109,8 +109,8 @@ function SliderThumb(props) {
+ 		callHandler(e, mergedProps.onBlur);
+ 		context.state.setFocusedThumb(void 0);
+ 	};
+-	onSettled(() => {
+-		context.state.setThumbEditable(index(), !context.state.isDisabled());
++	createEffect(() => index(), (thumbIndex) => {
++		if (thumbIndex >= 0) context.state.setThumbEditable(thumbIndex, !context.state.isDisabled());
+ 	});
+ 	return <ThumbContext value={{ index }}>
+ 			<Polymorphic as="span" ref={[setRef, mergedProps.ref]} role="slider" id={fieldProps.id()} tabindex={context.state.isDisabled() ? void 0 : 0} style={combineStyle({
+diff --git a/dist/slider/Iog9cp4X.js b/dist/slider/Iog9cp4X.js
+index dfa6eb65c3732ee762c176cd2c60ff9a1b071b01..0d23651181904ee212538ebcfe2072c287038fe1 100644
+--- a/dist/slider/Iog9cp4X.js
++++ b/dist/slider/Iog9cp4X.js
+@@ -117,8 +117,8 @@ function SliderThumb(props) {
+ 		callHandler(e, mergedProps.onBlur);
+ 		context.state.setFocusedThumb(void 0);
+ 	};
+-	onSettled(() => {
+-		context.state.setThumbEditable(index(), !context.state.isDisabled());
++	createEffect(() => index(), (thumbIndex) => {
++		if (thumbIndex >= 0) context.state.setThumbEditable(thumbIndex, !context.state.isDisabled());
+ 	});
+ 	return createComponent(ThumbContext, {
+ 		value: { index },
+diff --git a/dist/text-field/BdfZYoxK.jsx b/dist/text-field/BdfZYoxK.jsx
+index 8ae8749a0e6ea063a05f29c118c668ad82bd5cb5..48517eeae5206c4c8c6d228d7dda7224e3e4bf2f 100644
+--- a/dist/text-field/BdfZYoxK.jsx
++++ b/dist/text-field/BdfZYoxK.jsx
+@@ -67,7 +67,9 @@ function TextFieldRoot(props) {
+ 		if (input.value === nextText) return;
+ 		input.value = nextText;
+ 		const position = Math.min(caretPosition ?? nextText.length, nextText.length);
+-		input.setSelectionRange?.(position, position);
++		try {
++			input.setSelectionRange?.(position, position);
++		} catch {}
+ 	});
+ 	const context = {
+ 		value,
+diff --git a/dist/text-field/BzGm7SbY.js b/dist/text-field/BzGm7SbY.js
+index 3ffc9e71f5ed31d36db0640bd593a69336708d40..e241164baba2563d6a80ae0faaf28b081349ab56 100644
+--- a/dist/text-field/BzGm7SbY.js
++++ b/dist/text-field/BzGm7SbY.js
+@@ -115,7 +115,9 @@ function TextFieldRoot(props) {
+ 		if (input.value === nextText) return;
+ 		input.value = nextText;
+ 		const position = Math.min(caretPosition ?? nextText.length, nextText.length);
+-		input.setSelectionRange?.(position, position);
++		try {
++			input.setSelectionRange?.(position, position);
++		} catch {}
+ 	});
+ 	const context = {
+ 		value,

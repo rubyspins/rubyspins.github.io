@@ -1,0 +1,39 @@
+{
+  "name": "rubyspins-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.9.1",
+  "description": "Bilingual static website for Ruby Spins (Road and Spinoff), built with Solid 2.0, Civet, Kobalte, Sass, and Three.js.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "clint": "clint check --concurrency 2 src tests scripts",
+    "typecheck": "node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/typecheck.civet",
+    "check": "pnpm run clint && pnpm run typecheck && pnpm run test && pnpm run build",
+    "assets:ruby": "blender --background --python scripts/blender/build_ruby.py"
+  },
+  "dependencies": {
+    "@kobalte/core": "2.0.0",
+    "@solidjs/web": "2.0.4",
+    "lucide-solid": "1.70.0",
+    "solid-js": "2.0.4",
+    "three": "0.175.0"
+  },
+  "devDependencies": {
+    "@danielx/civet": "0.11.17",
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@testing-library/jest-dom": "7.0.1",
+    "@types/node": "^22.13.0",
+    "@types/three": "0.175.0",
+    "civet-clint": "0.9.1",
+    "happy-dom": "21.0.4",
+    "sass-embedded": "1.108.2",
+    "typescript": "6.0.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

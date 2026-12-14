@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ruby Spins — Write Ruby for CRuby and Spinel</title>
+    <meta
+      name="description"
+      content="Independent maintainers of Road and Spinoff: small Ruby libraries that run on CRuby and compile natively with Spinel."
+    />
+    <meta name="theme-color" content="#0b0810" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/ruby-spins-logo-top-transparent.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ruby Spins — Write Ruby for CRuby and Spinel" />
+    <meta
+      property="og:description"
+      content="Independent maintainers of Road and Spinoff: small Ruby libraries that run on CRuby and compile natively with Spinel."
+    />
+    <meta property="og:image" content="https://rubyspins.org/assets/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("rubyspins:theme");
+          if (saved === "light" || saved === "dark") {
+            document.documentElement.setAttribute("data-theme", saved);
+          } else {
+            document.documentElement.setAttribute("data-theme", "dark");
+          }
+        } catch (_e) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/index.civet"></script>
+  </body>
+</html>

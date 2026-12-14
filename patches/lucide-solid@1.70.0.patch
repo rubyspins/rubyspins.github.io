@@ -1,0 +1,83 @@
+diff --git a/dist/source/Icon.jsx b/dist/source/Icon.jsx
+index a074251da71cae4f5a38a97f120bde0c526f18e6..e9f2ca691328361b2e8cafb4531056f12208b7e9 100644
+--- a/dist/source/Icon.jsx
++++ b/dist/source/Icon.jsx
+@@ -6,8 +6,8 @@
+ */
+ 
+ // src/Icon.tsx
+-import { createMemo, For, splitProps, useContext } from "solid-js";
+-import { Dynamic } from "solid-js/web";
++import { createMemo, For, omit, useContext } from "solid-js";
++import { Dynamic } from "@solidjs/web";
+ 
+ // ../shared/src/build/defaultAttributes.ts
+ var defaultAttributes = {
+@@ -95,7 +95,7 @@ var hasA11yProp = (props) => {
+ // src/Icon.tsx
+ import { LucideContext } from "./context";
+ var Icon = (props) => {
+-  const [localProps, rest] = splitProps(props, [
++  const localKeys = [
+     "color",
+     "size",
+     "width",
+@@ -107,7 +107,9 @@ var Icon = (props) => {
+     "iconNode",
+     "absoluteStrokeWidth",
+     "nonScalingStroke"
+-  ]);
++  ];
++  const localProps = props;
++  const rest = omit(props, ...localKeys);
+   const globalProps = useContext(LucideContext);
+   const icon = createMemo(
+     () => localProps.icon ?? {
+diff --git a/dist/source/context.jsx b/dist/source/context.jsx
+index 8247ca58a9e2acd28a85caedcba76ebfdb692071..91eee1cbdc736360f6841ad4a0845ebbe87a5d44 100644
+--- a/dist/source/context.jsx
++++ b/dist/source/context.jsx
+@@ -6,7 +6,7 @@
+ */
+ 
+ // src/context.tsx
+-import { createContext, splitProps } from "solid-js";
++import { createContext } from "solid-js";
+ var LucideContext = createContext({
+   size: 24,
+   color: "currentColor",
+@@ -16,15 +16,15 @@ var LucideContext = createContext({
+   class: ""
+ });
+ function LucideProvider(props) {
+-  const [value, rest] = splitProps(props, [
+-    "size",
+-    "color",
+-    "strokeWidth",
+-    "absoluteStrokeWidth",
+-    "nonScalingStroke",
+-    "class"
+-  ]);
+-  return <LucideContext.Provider value={value}>{rest.children}</LucideContext.Provider>;
++  const value = {
++    get size() { return props.size; },
++    get color() { return props.color; },
++    get strokeWidth() { return props.strokeWidth; },
++    get absoluteStrokeWidth() { return props.absoluteStrokeWidth; },
++    get nonScalingStroke() { return props.nonScalingStroke; },
++    get class() { return props.class; }
++  };
++  return <LucideContext value={value}>{props.children}</LucideContext>;
+ }
+ export {
+   LucideContext,
+diff --git a/dist/types/types.d.ts b/dist/types/types.d.ts
+index 32abd43b69f0b85b17180ef6cdc760013f118e57..3ef82d1a6b078ce1de795a40a32b0e35916d527c 100644
+--- a/dist/types/types.d.ts
++++ b/dist/types/types.d.ts
+@@ -1,4 +1,4 @@
+-import { JSX } from 'solid-js/jsx-runtime';
++import { JSX } from '@solidjs/web';
+ import { LucideIconData as LucideIconData$1, LucideIconNode as LucideIconNode$1 } from './shared/src/build/types.js';
+ 
+ type SVGAttributes = Partial<JSX.SvgSVGAttributes<SVGSVGElement>>;
