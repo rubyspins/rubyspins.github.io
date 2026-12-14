@@ -1,5 +1,7 @@
 ArrowRight from lucide-solid/icons/arrow-right
-{ HERO_RUBY_EXAMPLE } from ../../data/codeExamples.civet
+ExternalLink from lucide-solid/icons/external-link
+{ ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE } from ../../data/codeExamples.civet
+{ LINKS } from ../../data/links.civet
 type { SiteCopy } from ../../i18n/index.civet
 { CodeBlock } from ../../ui/CodeBlock.civet
 { RubyStage } from ../rubyStage/RubyStage.civet
@@ -13,7 +15,6 @@ export HeroSection = (props: HeroSectionProps) =>
     <div .container>
       <div .{s.grid}>
         <div .{s.copy}>
-          <p .eyebrow>{props.copy.hero.eyebrow}
           <h1 #main-content tabindex="-1" .{s.headline}>
             {props.copy.hero.headline}
           <p .{s.lead}>{props.copy.hero.lead}
@@ -21,16 +22,23 @@ export HeroSection = (props: HeroSectionProps) =>
             <a .btn .btn--primary href="#projects">
               <span>{props.copy.hero.primaryCta}
               <ArrowRight size=18 aria-hidden="true">
-            <a .btn href="#contribute">
-              {props.copy.hero.secondaryCta}
+            <a .btn .btn--ghost href=LINKS.org rel="noopener noreferrer">
+              <span>{props.copy.hero.secondaryCta}
+              <ExternalLink size=15 aria-hidden="true">
 
         <div .{s.stageCol}>
-          <RubyStage copy=props.copy>
+          <RubyStage>
 
-      <div .{s.snippet}>
+      <div .{s.codeGrid}>
         <CodeBlock
-          code=HERO_RUBY_EXAMPLE
-          caption=props.copy.hero.snippetTitle
-          badge=props.copy.hero.snippetBadge
+          code=ROAD_HERO_EXAMPLE
+          caption=props.copy.hero.roadSnippetCaption
+          badge=props.copy.hero.roadSnippetBadge
+          copy=props.copy
+        >
+        <CodeBlock
+          code=SPINOFF_HERO_EXAMPLE
+          caption=props.copy.hero.spinoffSnippetCaption
+          badge=props.copy.hero.spinoffSnippetBadge
           copy=props.copy
         >

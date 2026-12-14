@@ -1,4 +1,7 @@
-"""Generate the original Ruby Spins 3D cut ruby (GLB) and studio still renders.
+"""Generate the original Ruby Spins 3D cut ruby (GLB) and 1:1 studio fallback stills.
+
+Shared geometry, camera, tilt angle (matching the 2D spinning-top logo), single wide
+incoming white beam, and 7-ray rainbow chromatic dispersion match Three.js 1:1.
 
 Run headlessly with:
     blender --background --python scripts/blender/build_ruby.py
@@ -11,7 +14,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Matrix, Vector
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,12 +22,63 @@ ASSETS_DIR = ROOT / "public" / "assets"
 ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
 
+# Shared Three.js Y-up scene constants converted to Blender Z-up via t2b(x, y, z) = (x, -z, y)
+CAMERA_FOV_DEG = 34.0
+CAMERA_POS_THREE = (0.0, 0.85, 4.95)
+CAMERA_TARGET_THREE = (0.0, -0.06, 0.0)
+
+# Logo-matched tilt: top crown leans gently upper-left (+16 deg Z), culet points lower-right,
+# gentle forward pitch (+10 deg X) showing table, crown facets, and sharp pointed pavilion.
+RUBY_TILT_X_DEG = 10.0
+RUBY_TILT_Z_DEG = 16.0
+RUBY_INITIAL_SPIN_Y_DEG = 22.5
+
+INCOMING_CORE = {
+    "origin": (-0.50, 0.24, 0.04),
+    "direction": (-0.90, 0.43, -0.04),
+    "length": 3.2,
+    "r_start": 0.13,
+    "r_end": 0.34,
+    "color": (1.0, 0.99, 1.0),
+    "strength": 2.4,
+    "alpha": 0.68,
+}
+
+INCOMING_HALO = {
+    "origin": (-0.50, 0.24, 0.04),
+    "direction": (-0.90, 0.43, -0.04),
+    "length": 3.1,
+    "r_start": 0.24,
+    "r_end": 0.58,
+    "color": (1.0, 0.94, 0.97),
+    "strength": 1.4,
+    "alpha": 0.24,
+}
+
+# 7 rainbow spectral dispersion beams fanning out from the right facets in physical prism order
+RAINBOW_BEAMS = [
+    # (name, origin_three, dir_three, length, r_start, r_end, rgb, strength, alpha)
+    ("Dispersion_Red", (0.36, 0.20, 0.02), (0.90, 0.43, 0.04), 3.2, 0.055, 0.28, (1.0, 0.10, 0.24), 1.95, 0.60),
+    ("Dispersion_Orange", (0.41, 0.13, 0.03), (0.95, 0.27, 0.05), 3.15, 0.05, 0.26, (1.0, 0.42, 0.10), 1.85, 0.54),
+    ("Dispersion_Gold", (0.43, 0.06, 0.04), (0.98, 0.11, 0.06), 3.1, 0.048, 0.25, (1.0, 0.84, 0.12), 1.75, 0.50),
+    ("Dispersion_Emerald", (0.42, -0.01, 0.04), (0.99, -0.06, 0.06), 3.1, 0.048, 0.25, (0.10, 0.92, 0.52), 1.75, 0.48),
+    ("Dispersion_Cyan", (0.39, -0.09, 0.04), (0.96, -0.22, 0.05), 3.1, 0.048, 0.26, (0.08, 0.84, 0.98), 1.80, 0.50),
+    ("Dispersion_Blue", (0.34, -0.17, 0.03), (0.91, -0.38, 0.04), 3.15, 0.05, 0.27, (0.20, 0.46, 1.0), 1.85, 0.52),
+    ("Dispersion_Violet", (0.27, -0.25, 0.02), (0.83, -0.53, 0.03), 3.15, 0.05, 0.28, (0.68, 0.26, 1.0), 1.90, 0.54),
+]
+
+
+def t2b(v: tuple[float, float, float]) -> Vector:
+    """Convert Three.js Y-up vector (x, y, z) to Blender Z-up vector (x, -z, y)."""
+    return Vector((v[0], -v[2], v[1]))
+
+
 def clear_scene() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
 def build_cut_ruby_mesh(name: str = "CutRuby") -> bpy.types.Object:
-    """Build a precision 57-facet brilliant-cut ruby (table, crown, girdle, pavilion, culet)."""
+    """Build a 57-facet brilliant-cut ruby matching the spinning-top logo silhouette."""
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
@@ -32,20 +86,20 @@ def build_cut_ruby_mesh(name: str = "CutRuby") -> bpy.types.Object:
     bm = bmesh.new()
 
     n = 8
-    r_table = 0.56
-    z_table = 0.35
+    r_table = 0.57
+    z_table = 0.36
 
     r_star = 0.80
-    z_star = 0.20
+    z_star = 0.21
 
     r_girdle = 1.00
-    z_girdle_top = 0.032
-    z_girdle_bot = -0.032
+    z_girdle_top = 0.030
+    z_girdle_bot = -0.026
 
-    r_pav_mid = 0.26
-    z_pav_mid = -0.64
+    r_pav_mid = 0.31
+    z_pav_mid = -0.70
 
-    z_culet = -0.84
+    z_culet = -0.98
 
     table_verts = [
         bm.verts.new(
@@ -104,10 +158,10 @@ def build_cut_ruby_mesh(name: str = "CutRuby") -> bpy.types.Object:
 
     culet = bm.verts.new((0.0, 0.0, z_culet))
 
-    # 1. Table octagon
+    # 1. Octagonal table
     bm.faces.new(table_verts)
 
-    # 2. Crown facets: star triangles, bezel kites, upper girdle facets
+    # 2. Crown facets (star, bezel, upper girdle)
     for k in range(n):
         kn = (k + 1) % n
         g_main = girdle_top[2 * k]
@@ -122,12 +176,12 @@ def build_cut_ruby_mesh(name: str = "CutRuby") -> bpy.types.Object:
         bm.faces.new((s_curr, g_half, g_main))
         bm.faces.new((s_curr, g_next, g_half))
 
-    # 3. Faceted 16-sided girdle band
+    # 3. 16-sided girdle band
     for m in range(2 * n):
         mn = (m + 1) % (2 * n)
         bm.faces.new((girdle_top[m], girdle_top[mn], girdle_bot[mn], girdle_bot[m]))
 
-    # 4. Pavilion facets
+    # 4. Pavilion facets tapering cleanly to the spinning-top culet
     for k in range(n):
         g_main = girdle_bot[2 * k]
         g_half = girdle_bot[2 * k + 1]
@@ -143,9 +197,9 @@ def build_cut_ruby_mesh(name: str = "CutRuby") -> bpy.types.Object:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.triangulate(bm, faces=bm.faces)
 
-    # Balance center of mass vertically
+    # Center visual mass vertically around z = 0
     for v in bm.verts:
-        v.co.z += 0.14
+        v.co.z += 0.25
 
     bm.to_mesh(mesh)
     bm.free()
@@ -158,7 +212,7 @@ def build_cut_ruby_mesh(name: str = "CutRuby") -> bpy.types.Object:
 
 
 def make_ruby_material() -> bpy.types.Material:
-    """Physically-based corundum ruby (IOR 1.77) with luminous pigeon-blood internal depth."""
+    """Physically-based corundum ruby (IOR 1.77) with vivid crimson internal depth."""
     mat = bpy.data.materials.new("RubyCorundum")
     nt = mat.node_tree
     nt.nodes.clear()
@@ -168,8 +222,8 @@ def make_ruby_material() -> bpy.types.Material:
 
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.location = (200, 140)
-    bsdf.inputs["Base Color"].default_value = (0.98, 0.10, 0.22, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.025
+    bsdf.inputs["Base Color"].default_value = (0.98, 0.09, 0.20, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.024
     bsdf.inputs["IOR"].default_value = 1.77
     if "Transmission Weight" in bsdf.inputs:
         bsdf.inputs["Transmission Weight"].default_value = 0.96
@@ -180,85 +234,89 @@ def make_ruby_material() -> bpy.types.Material:
         bsdf.inputs["Coat Roughness"].default_value = 0.012
         bsdf.inputs["Coat IOR"].default_value = 1.77
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.9
+        bsdf.inputs["Specular IOR Level"].default_value = 0.92
 
     vol_abs = nt.nodes.new("ShaderNodeVolumeAbsorption")
     vol_abs.location = (200, -160)
-    vol_abs.inputs["Color"].default_value = (0.80, 0.016, 0.075, 1.0)
-    vol_abs.inputs["Density"].default_value = 1.65
+    vol_abs.inputs["Color"].default_value = (0.82, 0.015, 0.07, 1.0)
+    vol_abs.inputs["Density"].default_value = 1.55
 
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     nt.links.new(vol_abs.outputs["Volume"], out.inputs["Volume"])
     return mat
 
 
-def make_additive_beam_material(
+def make_alpha_beam_material(
     name: str,
     color: tuple[float, float, float],
     strength: float,
-    fade_power: float = 4.2,
+    max_alpha: float,
+    fade_power: float = 3.2,
 ) -> bpy.types.Material:
-    """True additive optical shaft: pure transparent + soft Gaussian axial & edge emission."""
+    """Optical light shaft with true RGBA alpha so transparent PNG/WebP stills keep crisp glow."""
     mat = bpy.data.materials.new(name)
     nt = mat.node_tree
     nt.nodes.clear()
 
     out = nt.nodes.new("ShaderNodeOutputMaterial")
-    out.location = (760, 0)
+    out.location = (940, 40)
 
     tex = nt.nodes.new("ShaderNodeTexCoord")
-    tex.location = (-600, 120)
+    tex.location = (-640, 120)
 
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    sep.location = (-400, 140)
+    sep.location = (-440, 140)
 
-    # Smooth axial fade: 0 at origin tip -> peaks quickly -> fades smoothly to 0 at far end
+    # Smooth axial fade: 0 at ruby origin -> quick rise -> exact 0 well before cone end (zero cap edge)
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.location = (-160, 180)
-    ramp.color_ramp.interpolation = "B_SPLINE"
+    ramp.location = (-200, 180)
+    ramp.color_ramp.interpolation = "EASE"
     ramp.color_ramp.elements[0].position = 0.0
     ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
-    e1 = ramp.color_ramp.elements.new(0.14)
+    e1 = ramp.color_ramp.elements.new(0.10)
     e1.color = (1.0, 1.0, 1.0, 1.0)
-    e2 = ramp.color_ramp.elements.new(0.55)
-    e2.color = (0.28, 0.28, 0.28, 1.0)
+    e2 = ramp.color_ramp.elements.new(0.42)
+    e2.color = (0.38, 0.38, 0.38, 1.0)
+    e3 = ramp.color_ramp.elements.new(0.74)
+    e3.color = (0.0, 0.0, 0.0, 1.0)
     ramp.color_ramp.elements[-1].position = 1.0
     ramp.color_ramp.elements[-1].color = (0.0, 0.0, 0.0, 1.0)
 
-    # Soft Gaussian cross-section using Layer Weight (Facing -> 1 at center, 0 at silhouette)
+    # Soft radial Gaussian cross-section
     lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.location = (-400, -140)
+    lw.location = (-440, -140)
     lw.inputs["Blend"].default_value = 0.5
 
     inv = nt.nodes.new("ShaderNodeMath")
     inv.operation = "SUBTRACT"
-    inv.location = (-180, -140)
+    inv.location = (-220, -140)
     inv.inputs[0].default_value = 1.0
 
     pw = nt.nodes.new("ShaderNodeMath")
     pw.operation = "POWER"
-    pw.location = (20, -140)
+    pw.location = (-20, -140)
     pw.inputs[1].default_value = fade_power
 
     mul_profile = nt.nodes.new("ShaderNodeMath")
     mul_profile.operation = "MULTIPLY"
-    mul_profile.location = (220, 40)
+    mul_profile.location = (180, 40)
 
-    mul_strength = nt.nodes.new("ShaderNodeMath")
-    mul_strength.operation = "MULTIPLY"
-    mul_strength.location = (380, 40)
-    mul_strength.inputs[1].default_value = strength
+    mul_alpha = nt.nodes.new("ShaderNodeMath")
+    mul_alpha.operation = "MULTIPLY"
+    mul_alpha.use_clamp = True
+    mul_alpha.location = (380, 120)
+    mul_alpha.inputs[1].default_value = max_alpha
 
     emit = nt.nodes.new("ShaderNodeEmission")
-    emit.location = (540, -60)
+    emit.location = (440, -100)
     emit.inputs["Color"].default_value = (*color, 1.0)
+    emit.inputs["Strength"].default_value = strength
 
     transp = nt.nodes.new("ShaderNodeBsdfTransparent")
-    transp.location = (540, 140)
+    transp.location = (440, 260)
 
-    add_shader = nt.nodes.new("ShaderNodeAddShader")
-    add_shader.location = (720, 40)
-    out.location = (920, 40)
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    mix.location = (700, 40)
 
     nt.links.new(tex.outputs["Generated"], sep.inputs["Vector"])
     nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
@@ -266,26 +324,27 @@ def make_additive_beam_material(
     nt.links.new(inv.outputs["Value"], pw.inputs[0])
     nt.links.new(ramp.outputs["Color"], mul_profile.inputs[0])
     nt.links.new(pw.outputs["Value"], mul_profile.inputs[1])
-    nt.links.new(mul_profile.outputs["Value"], mul_strength.inputs[0])
-    nt.links.new(mul_strength.outputs["Value"], emit.inputs["Strength"])
-    nt.links.new(transp.outputs["BSDF"], add_shader.inputs[0])
-    nt.links.new(emit.outputs["Emission"], add_shader.inputs[1])
-    nt.links.new(add_shader.outputs["Shader"], out.inputs["Surface"])
+    nt.links.new(mul_profile.outputs["Value"], mul_alpha.inputs[0])
+    nt.links.new(mul_alpha.outputs["Value"], mix.inputs["Fac"])
+    nt.links.new(transp.outputs["BSDF"], mix.inputs[1])
+    nt.links.new(emit.outputs["Emission"], mix.inputs[2])
+    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     return mat
 
 
-def add_beam(
+def add_beam_three(
     name: str,
-    origin: tuple[float, float, float],
-    direction: tuple[float, float, float],
+    origin_three: tuple[float, float, float],
+    direction_three: tuple[float, float, float],
     length: float,
     radius_start: float,
     radius_end: float,
     color: tuple[float, float, float],
     strength: float,
-    fade_power: float = 4.2,
+    max_alpha: float,
+    fade_power: float = 3.2,
 ) -> bpy.types.Object:
-    """Create a tapered additive light ray aligned from origin along direction."""
+    """Create a tapered light ray defined in Three.js coordinates and placed 1:1 in Blender."""
     bpy.ops.mesh.primitive_cone_add(
         vertices=48,
         radius1=radius_start,
@@ -296,8 +355,8 @@ def add_beam(
     beam = bpy.context.active_object
     beam.name = name
 
-    dir_vec = Vector(direction).normalized()
-    origin_vec = Vector(origin)
+    origin_vec = t2b(origin_three)
+    dir_vec = t2b(direction_three).normalized()
     beam.location = origin_vec + dir_vec * (length * 0.5)
     beam.rotation_mode = "QUATERNION"
     beam.rotation_quaternion = Vector((0.0, 0.0, 1.0)).rotation_difference(dir_vec)
@@ -305,7 +364,9 @@ def add_beam(
     for poly in beam.data.polygons:
         poly.use_smooth = True
 
-    beam.data.materials.append(make_additive_beam_material(f"{name}_Mat", color, strength, fade_power))
+    beam.data.materials.append(
+        make_alpha_beam_material(f"{name}_Mat", color, strength, max_alpha, fade_power)
+    )
     beam.visible_shadow = False
     beam.visible_diffuse = False
     beam.visible_glossy = False
@@ -356,7 +417,7 @@ def add_area_light(
 
 
 def setup_world_environment() -> None:
-    """Studio dome visible only to reflections/refraction while camera sees pure obsidian."""
+    """Studio reflection dome visible only to the ruby, with clean dark backdrop for OG card."""
     world = bpy.data.worlds.new("StudioWorld")
     bpy.context.scene.world = world
     nt = world.node_tree
@@ -368,13 +429,13 @@ def setup_world_environment() -> None:
     lp = nt.nodes.new("ShaderNodeLightPath")
     lp.location = (180, 260)
 
-    # Camera background: deep velvet obsidian matching the web page hero
+    # Camera background (used only when film_transparent is False, i.e., og-card.png)
     bg_cam = nt.nodes.new("ShaderNodeBackground")
     bg_cam.location = (200, 60)
-    bg_cam.inputs["Color"].default_value = (0.008, 0.005, 0.013, 1.0)
+    bg_cam.inputs["Color"].default_value = (0.008, 0.006, 0.012, 1.0)
     bg_cam.inputs["Strength"].default_value = 1.0
 
-    # Reflection/refraction studio gradient: rich crimson/rose studio cards so every facet pops
+    # High-contrast crimson & crisp white studio light-box cards for jewel reflections
     tex = nt.nodes.new("ShaderNodeTexCoord")
     tex.location = (-580, -160)
 
@@ -388,17 +449,17 @@ def setup_world_environment() -> None:
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.location = (-120, -160)
     ramp.color_ramp.elements[0].position = 0.08
-    ramp.color_ramp.elements[0].color = (0.04, 0.005, 0.015, 1.0)
-    e1 = ramp.color_ramp.elements.new(0.45)
-    e1.color = (0.42, 0.02, 0.08, 1.0)
+    ramp.color_ramp.elements[0].color = (0.04, 0.004, 0.012, 1.0)
+    e1 = ramp.color_ramp.elements.new(0.46)
+    e1.color = (0.48, 0.02, 0.08, 1.0)
     e2 = ramp.color_ramp.elements.new(0.78)
-    e2.color = (0.95, 0.16, 0.28, 1.0)
+    e2.color = (0.98, 0.14, 0.26, 1.0)
     ramp.color_ramp.elements[-1].position = 0.94
-    ramp.color_ramp.elements[-1].color = (1.0, 0.92, 0.95, 1.0)
+    ramp.color_ramp.elements[-1].color = (1.0, 0.95, 0.97, 1.0)
 
     bg_refl = nt.nodes.new("ShaderNodeBackground")
     bg_refl.location = (200, -160)
-    bg_refl.inputs["Strength"].default_value = 2.4
+    bg_refl.inputs["Strength"].default_value = 2.5
 
     mix = nt.nodes.new("ShaderNodeMixShader")
     mix.location = (460, 40)
@@ -412,107 +473,75 @@ def setup_world_environment() -> None:
     nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
 
 
+def apply_three_matched_pose(ruby_obj: bpy.types.Object) -> None:
+    """Apply exact Blender Z-up rotation equivalent to Three.js R_x(tiltX) * R_z(tiltZ) * R_y(spinY)."""
+    # Under P: (x, y, z)_three -> (x, -z, y)_blender:
+    # R_x(a) -> R_x(a), R_z(b) -> R_y(-b), R_y(c) -> R_z(c)
+    rx = Matrix.Rotation(math.radians(RUBY_TILT_X_DEG), 4, "X")
+    ry = Matrix.Rotation(math.radians(-RUBY_TILT_Z_DEG), 4, "Y")
+    rz = Matrix.Rotation(math.radians(RUBY_INITIAL_SPIN_Y_DEG), 4, "Z")
+    mat = rx @ ry @ rz
+    ruby_obj.rotation_mode = "QUATERNION"
+    ruby_obj.rotation_quaternion = mat.to_quaternion()
+
+
 def setup_studio_scene(ruby_obj: bpy.types.Object) -> bpy.types.Object:
-    """Set up studio lighting, tilted ruby pose, incoming beam, and multi-directional refracted rays."""
+    """Set up 1:1 studio lighting, logo-matched ruby pose, single wide beam, and rainbow dispersion."""
     ruby_obj.data.materials.append(make_ruby_material())
-
-    # Graceful 3/4 tilted axis showing table, crown facets, girdle, and pavilion
-    ruby_obj.rotation_euler = Euler((math.radians(16.0), math.radians(-18.0), math.radians(22.0)), "XYZ")
-
+    apply_three_matched_pose(ruby_obj)
     setup_world_environment()
 
-    # Soft radial grounding shadow/caustic disc (fades seamlessly into the obsidian backdrop, zero horizon line)
-    bpy.ops.mesh.primitive_plane_add(size=5.6, location=(0.0, 0.0, -1.28))
-    floor = bpy.context.active_object
-    floor.name = "StudioFloor"
-    fmat = bpy.data.materials.new("ObsidianFloor")
-    fnt = fmat.node_tree
-    fnt.nodes.clear()
-    fout = fnt.nodes.new("ShaderNodeOutputMaterial")
-    fout.location = (700, 0)
-    ftex = fnt.nodes.new("ShaderNodeTexCoord")
-    ftex.location = (-520, 120)
-    fmap = fnt.nodes.new("ShaderNodeMapping")
-    fmap.location = (-320, 120)
-    fmap.inputs["Location"].default_value = (-0.5, -0.5, 0.0)
-    fmap.inputs["Scale"].default_value = (2.2, 2.2, 1.0)
-    fgrad = fnt.nodes.new("ShaderNodeTexGradient")
-    fgrad.gradient_type = "QUADRATIC_SPHERE"
-    fgrad.location = (-100, 120)
-    ftrans = fnt.nodes.new("ShaderNodeBsdfTransparent")
-    ftrans.location = (180, 160)
-    fbsdf = fnt.nodes.new("ShaderNodeBsdfPrincipled")
-    fbsdf.location = (180, -80)
-    fbsdf.inputs["Base Color"].default_value = (0.012, 0.005, 0.015, 1.0)
-    fbsdf.inputs["Roughness"].default_value = 0.72
-    if "Specular IOR Level" in fbsdf.inputs:
-        fbsdf.inputs["Specular IOR Level"].default_value = 0.06
-    fmix = fnt.nodes.new("ShaderNodeMixShader")
-    fmix.location = (480, 40)
-    fnt.links.new(ftex.outputs["Generated"], fmap.inputs["Vector"])
-    fnt.links.new(fmap.outputs["Vector"], fgrad.inputs["Vector"])
-    fnt.links.new(fgrad.outputs["Fac"], fmix.inputs["Fac"])
-    fnt.links.new(ftrans.outputs["BSDF"], fmix.inputs[1])
-    fnt.links.new(fbsdf.outputs["BSDF"], fmix.inputs[2])
-    fnt.links.new(fmix.outputs["Shader"], fout.inputs["Surface"])
-    floor.data.materials.append(fmat)
+    # Jewelers' studio lights matching Three.js light directions (zero floor disc, zero cosmos)
+    add_area_light("KeyStrip", (-4.0, -3.4, 3.6), (0.0, 0.0, 0.05), energy=240.0, size=0.5, size_y=3.2, color=(1.0, 0.96, 0.98))
+    add_area_light("RubyCoreBack", (0.8, 3.8, 1.5), (0.0, 0.0, 0.0), energy=360.0, size=2.4, size_y=2.0, color=(1.0, 0.10, 0.22))
+    add_area_light("RightRimStrip", (3.8, -2.0, 2.5), (0.0, 0.0, 0.0), energy=200.0, size=0.45, size_y=3.0, color=(1.0, 0.78, 0.85))
+    add_area_light("PavilionFill", (0.2, -1.6, -2.4), (0.0, 0.0, -0.25), energy=90.0, size=1.6, size_y=1.4, color=(1.0, 0.14, 0.26))
 
-    # Jewelers' light strips (narrow rectangles for crisp facet highlights, never washing out a whole face)
-    add_area_light("KeyStrip", (-4.2, -3.2, 3.8), (0.0, 0.0, 0.05), energy=210.0, size=0.45, size_y=3.2, color=(1.0, 0.95, 0.97))
-    add_area_light("RubyCoreBack", (0.8, 3.8, 1.6), (0.0, 0.0, 0.0), energy=320.0, size=2.4, size_y=2.0, color=(1.0, 0.10, 0.22))
-    add_area_light("RightRimStrip", (3.8, -1.8, 2.8), (0.0, 0.0, 0.0), energy=190.0, size=0.4, size_y=3.0, color=(1.0, 0.72, 0.80))
-    add_area_light("PavilionUnderGlow", (-0.3, 0.6, -1.12), (0.0, 0.0, -0.15), energy=42.0, size=1.2, size_y=1.2, color=(1.0, 0.06, 0.18))
-
-    # Incoming focused white-rose light shaft entering from upper-left and striking the crown
-    add_beam(
+    # Single wide incoming white light beam entering from upper-left
+    add_beam_three(
         "IncomingBeamCore",
-        origin=(-0.18, 0.02, 0.28),
-        direction=(-0.78, -0.12, 0.62),
-        length=4.4,
-        radius_start=0.05,
-        radius_end=0.20,
-        color=(1.0, 0.96, 0.98),
-        strength=1.35,
-        fade_power=5.2,
+        INCOMING_CORE["origin"],
+        INCOMING_CORE["direction"],
+        INCOMING_CORE["length"],
+        INCOMING_CORE["r_start"],
+        INCOMING_CORE["r_end"],
+        INCOMING_CORE["color"],
+        INCOMING_CORE["strength"],
+        INCOMING_CORE["alpha"],
+        fade_power=3.0,
     )
-    add_beam(
+    add_beam_three(
         "IncomingBeamHalo",
-        origin=(-0.18, 0.02, 0.28),
-        direction=(-0.78, -0.12, 0.62),
-        length=4.2,
-        radius_start=0.13,
-        radius_end=0.48,
-        color=(1.0, 0.62, 0.74),
-        strength=0.35,
-        fade_power=3.6,
+        INCOMING_HALO["origin"],
+        INCOMING_HALO["direction"],
+        INCOMING_HALO["length"],
+        INCOMING_HALO["r_start"],
+        INCOMING_HALO["r_end"],
+        INCOMING_HALO["color"],
+        INCOMING_HALO["strength"],
+        INCOMING_HALO["alpha"],
+        fade_power=2.4,
     )
 
-    # Multi-directional refracted & reflected dispersion rays fanning outward from the ruby (clear of floor)
-    exit_rays = [
-        ((0.10, 0.06, 0.18), (0.84, 0.18, 0.48), 4.2, 0.06, 0.38, (1.0, 0.14, 0.32), 0.90),
-        ((0.18, 0.04, 0.02), (0.98, 0.08, -0.02), 4.4, 0.06, 0.40, (0.96, 0.05, 0.20), 0.92),
-        ((0.12, 0.08, -0.14), (0.88, 0.14, -0.26), 3.8, 0.055, 0.34, (1.0, 0.32, 0.22), 0.72),
-        ((-0.08, 0.06, -0.18), (-0.86, 0.14, -0.28), 3.6, 0.055, 0.34, (0.94, 0.06, 0.26), 0.75),
-        ((-0.20, 0.08, -0.02), (-0.98, 0.16, -0.04), 3.7, 0.055, 0.32, (0.88, 0.12, 0.44), 0.68),
-        ((0.02, 0.06, 0.24), (0.34, 0.12, 0.93), 3.7, 0.045, 0.28, (1.0, 0.90, 0.94), 0.85),
-        ((0.14, 0.04, 0.20), (0.64, -0.06, 0.76), 3.8, 0.045, 0.30, (1.0, 0.40, 0.54), 0.74),
-    ]
-    for idx, (orig, direc, length, r0, r1, col, strength) in enumerate(exit_rays):
-        add_beam(f"RefractedRay_{idx}", orig, direc, length, r0, r1, col, strength, fade_power=4.4)
+    # Rainbow spectral dispersion rays fanning out to the right
+    for name, orig, direc, length, r0, r1, col, strength, alpha in RAINBOW_BEAMS:
+        add_beam_three(name, orig, direc, length, r0, r1, col, strength, alpha, fade_power=3.2)
 
-    # Studio camera: elevated 3/4 view showing table, crown, girdle, and pavilion cleanly
+    # Exact 1:1 camera matching Three.js PerspectiveCamera(34, 1, 0.1, 30)
     cam_data = bpy.data.cameras.new("StudioCamera")
-    cam_data.lens = 54.0
+    cam_data.sensor_fit = "VERTICAL"
+    cam_data.sensor_height = 36.0
+    cam_data.lens = (cam_data.sensor_height * 0.5) / math.tan(math.radians(CAMERA_FOV_DEG * 0.5))
     cam_obj = bpy.data.objects.new("StudioCamera", cam_data)
     bpy.context.collection.objects.link(cam_obj)
-    cam_obj.location = (0.0, -5.15, 1.48)
-    look = Vector((0.0, 0.0, -0.02)) - cam_obj.location
+    cam_obj.location = t2b(CAMERA_POS_THREE)
+    look = t2b(CAMERA_TARGET_THREE) - cam_obj.location
     cam_obj.rotation_euler = look.to_track_quat("-Z", "Y").to_euler()
     bpy.context.scene.camera = cam_obj
     return cam_obj
 
 
-def configure_cycles(width: int, height: int, samples: int = 64) -> None:
+def configure_cycles(width: int, height: int, transparent: bool, samples: int = 64) -> None:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
@@ -522,10 +551,11 @@ def configure_cycles(width: int, height: int, samples: int = 64) -> None:
     scene.cycles.diffuse_bounces = 4
     scene.cycles.glossy_bounces = 6
     scene.cycles.transmission_bounces = 12
-    scene.cycles.transparent_max_bounces = 16
+    scene.cycles.transparent_max_bounces = 24
     scene.render.resolution_x = width
     scene.render.resolution_y = height
     scene.render.resolution_percentage = 100
+    scene.render.film_transparent = transparent
     scene.view_settings.view_transform = "AgX"
     try:
         scene.view_settings.look = "AgX - Medium High Contrast"
@@ -536,28 +566,30 @@ def configure_cycles(width: int, height: int, samples: int = 64) -> None:
 def render_outputs(cam_obj: bpy.types.Object) -> None:
     scene = bpy.context.scene
 
-    # 1. Square hero still (PNG + WebP)
-    configure_cycles(1024, 1024, samples=64)
+    # 1. Square hero fallback still with transparent alpha (1:1 match with Three.js canvas)
+    configure_cycles(1024, 1024, transparent=True, samples=64)
     png_path = ASSETS_DIR / "ruby-still.png"
     scene.render.image_settings.file_format = "PNG"
-    scene.render.image_settings.color_mode = "RGB"
+    scene.render.image_settings.color_mode = "RGBA"
     scene.render.filepath = str(png_path)
     bpy.ops.render.render(write_still=True)
 
     webp_path = ASSETS_DIR / "ruby-still.webp"
     img = bpy.data.images.load(str(png_path))
     scene.render.image_settings.file_format = "WEBP"
-    scene.render.image_settings.quality = 90
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.quality = 92
     img.save_render(str(webp_path), scene=scene)
     bpy.data.images.remove(img)
     print(f"Rendered stills: {png_path.name} ({png_path.stat().st_size} B), {webp_path.name} ({webp_path.stat().st_size} B)")
 
-    # 2. 1200x630 Open Graph preview card
-    configure_cycles(1200, 630, samples=56)
-    cam_obj.data.lens = 45.0
-    cam_obj.location = (0.0, -5.25, 1.45)
+    # 2. 1200x630 Open Graph preview card (opaque dark obsidian backdrop)
+    configure_cycles(1200, 630, transparent=False, samples=56)
+    cam_data = cam_obj.data
+    cam_data.lens = (cam_data.sensor_height * 0.5) / math.tan(math.radians(38.0 * 0.5))
     og_path = ASSETS_DIR / "og-card.png"
     scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
     scene.render.filepath = str(og_path)
     bpy.ops.render.render(write_still=True)
     print(f"Rendered OG card: {og_path.name} ({og_path.stat().st_size} B)")

@@ -1,59 +1,53 @@
-// Design tokens for dark (default jewel-stage) and light themes.
+// Minimalist design tokens for dark (default) and light themes.
 // Every text/background pair exceeds WCAG AA 4.5:1; UI borders/focus exceed 3:1.
 
 :root
   color-scheme: dark
-  --bg: #0b0810
-  --bg-radial: radial-gradient(70% 55% at 72% 14%, rgba(190, 18, 60, 0.22) 0%, rgba(11, 8, 16, 0) 70%)
-  --surface: #14101d
-  --surface-elevated: #1c1629
-  --surface-code: #0f0b17
-  --surface-stage: #08050d
-  --text: #f6f2f8
-  --text-muted: #c8bfd2
-  --text-subtle: #a89cb6
+  --bg: #0a090d
+  --surface: #131118
+  --surface-elevated: #1b1822
+  --surface-code: #100e15
+  --text: #f5f2f7
+  --text-muted: #b9b0c2
+  --text-subtle: #968ca3
   --accent: #e11d48
   --accent-hover: #f43f5e
-  --accent-text: #ff859d
-  --accent-soft: rgba(225, 29, 72, 0.16)
-  --accent-border: rgba(251, 113, 133, 0.38)
-  --border: rgba(255, 255, 255, 0.14)
-  --border-strong: rgba(255, 255, 255, 0.28)
-  --focus-ring: #ff859d
-  --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.42)
-  --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.6)
-  --header-bg: rgba(11, 8, 16, 0.86)
+  --accent-text: #ff7a96
+  --accent-soft: rgba(225, 29, 72, 0.14)
+  --accent-border: rgba(251, 113, 133, 0.36)
+  --border: rgba(255, 255, 255, 0.11)
+  --border-strong: rgba(255, 255, 255, 0.24)
+  --focus-ring: #ff7a96
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.32)
+  --header-bg: rgba(10, 9, 13, 0.88)
   --radius-sm: 0.5rem
   --radius-md: 0.875rem
-  --radius-lg: 1.25rem
+  --radius-lg: 1.125rem
   --radius-pill: 999px
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif
   --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, monospace
-  --container-max: 72rem
+  --container-max: 64rem
   --header-height: 4rem
 
 [data-theme="light"]
   color-scheme: light
-  --bg: #faf7f5
-  --bg-radial: radial-gradient(65% 50% at 75% 12%, rgba(190, 18, 60, 0.09) 0%, rgba(250, 247, 245, 0) 70%)
+  --bg: #fbf9f7
   --surface: #ffffff
-  --surface-elevated: #f3ede9
-  --surface-code: #15101e
-  --surface-stage: #09060e
-  --text: #18111b
-  --text-muted: #4b3e52
-  --text-subtle: #615368
-  --accent: #b81132
-  --accent-hover: #9a0d29
-  --accent-text: #a50e2c
-  --accent-soft: rgba(184, 17, 50, 0.10)
-  --accent-border: rgba(184, 17, 50, 0.34)
-  --border: rgba(24, 17, 27, 0.14)
-  --border-strong: rgba(24, 17, 27, 0.28)
-  --focus-ring: #b81132
-  --shadow-card: 0 12px 30px rgba(24, 17, 27, 0.07)
-  --shadow-stage: 0 22px 54px rgba(24, 17, 27, 0.18)
-  --header-bg: rgba(250, 247, 245, 0.90)
+  --surface-elevated: #f3eeea
+  --surface-code: #14111a
+  --text: #18121b
+  --text-muted: #504556
+  --text-subtle: #66596e
+  --accent: #c41236
+  --accent-hover: #a10e2c
+  --accent-text: #b00f30
+  --accent-soft: rgba(196, 18, 54, 0.08)
+  --accent-border: rgba(196, 18, 54, 0.30)
+  --border: rgba(24, 18, 27, 0.11)
+  --border-strong: rgba(24, 18, 27, 0.24)
+  --focus-ring: #c41236
+  --shadow-card: 0 10px 26px rgba(24, 18, 27, 0.06)
+  --header-bg: rgba(251, 249, 247, 0.90)
 
 @media (forced-colors: active)
   :root,

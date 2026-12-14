@@ -1,149 +1,30 @@
-# Verified Ruby examples that run on CRuby and compile unchanged with Spinel.
-{ ROAD_REPO, SPINOFF_REPO } from ./links.civet
-{ VERSIONS } from ./versions.civet
+# Concise, verified Ruby examples for Road and Spinoff (CRuby & Spinel).
 
-export HERO_RUBY_EXAMPLE := """
-  # app.rb — runs on CRuby (Rack) and compiles with Spinel
+export ROAD_HERO_EXAMPLE := """
+  # app.rb — Road (CRuby & Spinel)
   require "road"
 
   class App < Road
-    default_headers "x-frame-options" => "DENY"
-
     get "/hello/:name" do |name|
       text "Hello, \#{name}!"
     end
 
     get "/items/:id(int)" do |id|
-      halt 404, { error: "not_found" } unless id == 1
       { id: id, runtime: defined?(Spinel) ? "native" : "cruby" }
     end
   end
 """
 
-export ROAD_GEMFILE_EXAMPLE := """
-  # Gemfile (source install until the public RubyGems release)
-  source "https://rubygems.org"
-
-  gem "road", git: "#{ROAD_REPO}.git", tag: "#{VERSIONS.road.tag}"
-"""
-
-export ROAD_RUN_EXAMPLE := """
-  # CRuby (Rack, one thread per process)
-  # config.ru: require_relative "app"; run App
-  bundle exec puma -t 1:1 -p 4593
-
-  # Native Spinel executable (pinned to Road::SPINEL = #{VERSIONS.road.spinelPin})
-  # server.rb:
-  #   require_relative "app"
-  #   require "road/server"
-  #   Road::Server.from_env(App.handler).run
-  SPINEL_ROOT=~/spinel bundle exec road-build server.rb -o build/app
-  PORT=8080 build/app
-"""
-
-export SPINOFF_GEMFILE_EXAMPLE := """
-  # Gemfile (gem is spin-off, library is require "spinoff")
-  source "https://rubygems.org"
-
-  gem "spin-off", git: "#{SPINOFF_REPO}.git", tag: "#{VERSIONS.spinoff.tag}", require: "spinoff"
-"""
-
-export SPINOFF_CODE_EXAMPLE := """
+export SPINOFF_HERO_EXAMPLE := """
+  # db.rb — Spinoff (SQLite)
   require "spinoff"
 
   DB = Spinoff.sqlite("app.sqlite3")
-  MIGRATIONS = [
-    Spinoff::Migration.new(1) do |schema|
-      schema.create_table(:items) do |t|
-        t.primary_key :id
-        t.string :name, null: false
-        t.integer :price
-      end
-    end
-  ].freeze
-
-  Spinoff::Migrator.run(DB, MIGRATIONS)
 
   items = DB[:items]
-  items.insert(name: "Pen", price: 120)
-  items.where("price > ?", 100).order(Spinoff.desc(:price)).limit(10).all
-  # => [{"id" => 1, "name" => "Pen", "price" => 120}]
-"""
-
-export MIGRATION_BEFORE_RODA_SEQUEL := """
-  # Before: Roda + Sequel (CRuby)
-  class Api < Roda
-    plugin :json
-
-    route do |r|
-      r.on "items", Integer do |id|
-        r.get do
-          row = DB[:items].where(id: id).first
-          row ? { id: row[:id], name: row[:name] } : response.status = 404
-        end
-      end
-    end
-  end
-"""
-
-export MIGRATION_AFTER_ROAD_SPINOFF := """
-  # After: Road + Spinoff (CRuby + Spinel, same SQLite file & schema_info)
-  require "road"
-  require "spinoff"
-
-  DB = Spinoff.sqlite("app.sqlite3")
-
-  class Api < Road
-    get "/items/:id(int)" do |id|
-      row = DB[:items].where(id: id).first
-      halt 404, { error: "not_found" } unless row
-      { id: row["id"], name: row["name"] }
-    end
-  end
-"""
-
-export REPORT_TEMPLATE_EN := """
-  ## Compatibility report
-
-  - **Library & tag/SHA:** road #{VERSIONS.road.tag} / spin-off #{VERSIONS.spinoff.tag}
-  - **CRuby version:** (e.g. ruby 4.0.x)
-  - **Spinel revision:** (e.g. #{VERSIONS.road.spinelPin})
-  - **OS & architecture:** (e.g. macOS arm64 / Linux amd64)
-  - **SQLite mode (if Spinoff):** CRuby sqlite3 / native FFI / native bundled
-
-  ### Minimal Ruby code
-  ```ruby
-  # Smallest self-contained snippet that reproduces the difference
-  ```
-
-  ### Expected result (CRuby)
-  ```text
-  ```
-
-  ### Observed result (Spinel or CRuby)
-  ```text
-  ```
-"""
-
-export REPORT_TEMPLATE_JA := """
-  ## 互換性レポート
-
-  - **ライブラリとタグ/SHA:** road #{VERSIONS.road.tag} / spin-off #{VERSIONS.spinoff.tag}
-  - **CRuby バージョン:** (例: ruby 4.0.x)
-  - **Spinel リビジョン:** (例: #{VERSIONS.road.spinelPin})
-  - **OS / アーキテクチャ:** (例: macOS arm64 / Linux amd64)
-  - **SQLite モード (Spinoff の場合):** CRuby sqlite3 / ネイティブ FFI / ネイティブ bundled
-
-  ### 最小限の Ruby コード
-  ```ruby
-  # 差分を再現する最小限の自己完結したコード
-  ```
-
-  ### 期待される結果 (CRuby)
-  ```text
-  ```
-
-  ### 実際の結果 (Spinel または CRuby)
-  ```text
-  ```
+  items.insert(name: "Ruby", price: 120)
+  items
+    .where("price > ?", 100)
+    .order(Spinoff.desc(:price))
+    .all
 """

@@ -1,89 +1,34 @@
 ExternalLink from lucide-solid/icons/external-link
-{ REPORT_TEMPLATE_EN, REPORT_TEMPLATE_JA } from ../../data/codeExamples.civet
 { LINKS } from ../../data/links.civet
 type { SiteCopy } from ../../i18n/index.civet
-{ CodeBlock } from ../../ui/CodeBlock.civet
 s from ./ContributeSection.module.sass
 
 export interface ContributeSectionProps
   copy: SiteCopy
 
-pathUrl := (key: "roadDeveloping" | "spinoffDeveloping" | "roadIssues"): string =>
-  switch key
-    when "roadDeveloping" then LINKS.road.developing
-    when "spinoffDeveloping" then LINKS.spinoff.developing
-    when "roadIssues" then LINKS.road.issues
-
-ecosystemUrl := (key: "spinel" | "spinelGems" | "spinIndex" | "awesomeSpinel"): string =>
-  LINKS.ecosystem[key]
-
 export ContributeSection = (props: ContributeSectionProps) =>
   c := => props.copy.contribute
-  reportTemplate := => props.copy.locale is "ja" ? REPORT_TEMPLATE_JA : REPORT_TEMPLATE_EN
+
+  items := =>
+    [
+      { label: c().links.roadIssues, href: LINKS.road.issues }
+      { label: c().links.spinoffIssues, href: LINKS.spinoff.issues }
+      { label: c().links.roadDeveloping, href: LINKS.road.developing }
+      { label: c().links.spinoffDeveloping, href: LINKS.spinoff.developing }
+      { label: c().links.spinel, href: LINKS.ecosystem.spinel }
+      { label: c().links.spinelGems, href: LINKS.ecosystem.spinelGems }
+      { label: c().links.spinIndex, href: LINKS.ecosystem.spinIndex }
+    ]
 
   <section #contribute .section .{s.root}>
     <div .container>
-      <p .eyebrow>{c().eyebrow}
       <h2 .section-title>{c().title}
       <p .section-lead>{c().lead}
 
-      <div .{s.paths}>
-        {c().paths.map (item) =>
-          <article .{s.pathCard}>
-            <span .{s.step}>{item.step}
-            <h3 .{s.pathTitle}>{item.title}
-            <p .{s.pathBody}>{item.body}
-            <a .{s.pathLink} href=pathUrl(item.linkKey) rel="noopener noreferrer">
-              <span>{item.cta}
+      <ul .{s.links} role="list">
+        {items().map (item) =>
+          <li>
+            <a .{s.link} href=item.href rel="noopener noreferrer">
+              <span>{item.label}
               <ExternalLink size=14 aria-hidden="true">
         }
-
-      <div .{s.templateBlock}>
-        <h3 .{s.subTitle}>{c().templateTitle}
-        <p .{s.subLead}>{c().templateLead}
-        <CodeBlock
-          code=reportTemplate()
-          caption=c().templateTitle
-          copy=props.copy
-        >
-
-      <div .{s.bottomGrid}>
-        <div .{s.linkPanel}>
-          <h3 .{s.subTitle}>{c().resourcesTitle}
-          <ul .{s.linkList} role="list">
-            <li>
-              <a .{s.resourceLink} href=LINKS.road.issues rel="noopener noreferrer">
-                <span>{c().resources.roadIssues}
-                <ExternalLink size=14 aria-hidden="true">
-            <li>
-              <a .{s.resourceLink} href=LINKS.spinoff.issues rel="noopener noreferrer">
-                <span>{c().resources.spinoffIssues}
-                <ExternalLink size=14 aria-hidden="true">
-            <li>
-              <a .{s.resourceLink} href=LINKS.road.security rel="noopener noreferrer">
-                <span>{c().resources.roadSecurity}
-                <ExternalLink size=14 aria-hidden="true">
-            <li>
-              <a .{s.resourceLink} href=LINKS.spinoff.security rel="noopener noreferrer">
-                <span>{c().resources.spinoffSecurity}
-                <ExternalLink size=14 aria-hidden="true">
-            <li>
-              <a .{s.resourceLink} href=LINKS.road.changelog rel="noopener noreferrer">
-                <span>{c().resources.roadChangelog}
-                <ExternalLink size=14 aria-hidden="true">
-            <li>
-              <a .{s.resourceLink} href=LINKS.spinoff.changelog rel="noopener noreferrer">
-                <span>{c().resources.spinoffChangelog}
-                <ExternalLink size=14 aria-hidden="true">
-
-        <div .{s.linkPanel}>
-          <h3 .{s.subTitle}>{c().ecosystemTitle}
-          <p .{s.subLead}>{c().ecosystemLead}
-          <ul .{s.linkList} role="list">
-            {c().ecosystem.map (item) =>
-              <li .{s.ecoItem}>
-                <a .{s.resourceLink} href=ecosystemUrl(item.key) rel="noopener noreferrer">
-                  <span>{item.name}
-                  <ExternalLink size=14 aria-hidden="true">
-                <span .{s.ecoDesc}>{item.description}
-            }

@@ -7,13 +7,12 @@ export interface MissionSectionProps
 export MissionSection = (props: MissionSectionProps) =>
   <section #mission .section .{s.root}>
     <div .container>
-      <p .eyebrow>{props.copy.mission.eyebrow}
       <h2 .section-title>{props.copy.mission.title}
       <p .section-lead>{props.copy.mission.lead}
 
       <div .{s.grid}>
         {props.copy.mission.pillars.map (pillar) =>
-          <article .{s.card}>
-            <h3 .{s.cardTitle}>{pillar.title}
-            <p .{s.cardBody}>{pillar.body}
+          <article .{s.item}>
+            <h3 .{s.itemTitle}>{pillar.title}
+            <p .{s.itemBody}>{pillar.body}
         }

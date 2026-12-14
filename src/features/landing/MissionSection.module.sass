@@ -5,26 +5,23 @@
 
   &__grid
     display: grid
-    gap: 1.15rem
+    gap: 1.5rem
     margin-block-start: 2rem
     +tablet
-      grid-template-columns: repeat(2, minmax(0, 1fr))
-      gap: 1.35rem
+      grid-template-columns: repeat(3, minmax(0, 1fr))
+      gap: 2rem
 
-  &__card
+  &__item
     display: grid
-    gap: 0.55rem
+    gap: 0.5rem
     align-content: start
-    padding: 1.35rem
-    border-radius: var(--radius-md)
-    border: 1px solid var(--border)
-    background: var(--surface)
-    box-shadow: var(--shadow-card)
+    min-inline-size: 0
 
-  &__cardTitle
-    font-size: 1.1rem
+  &__itemTitle
+    font-size: 1.08rem
     font-weight: 700
 
-  &__cardBody
+  &__itemBody
     color: var(--text-muted)
-    font-size: 0.95rem
+    font-size: 0.96rem
+    line-height: 1.6

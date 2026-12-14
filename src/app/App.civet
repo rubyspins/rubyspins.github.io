@@ -3,9 +3,8 @@
 { Header } from ../ui/Header.civet
 { Footer } from ../ui/Footer.civet
 { HeroSection } from ../features/landing/HeroSection.civet
-{ MissionSection } from ../features/landing/MissionSection.civet
 { ProjectsSection } from ../features/landing/ProjectsSection.civet
-{ QuickStartSection } from ../features/landing/QuickStartSection.civet
+{ MissionSection } from ../features/landing/MissionSection.civet
 { ContributeSection } from ../features/landing/ContributeSection.civet
 
 export interface AppProps
@@ -31,9 +30,8 @@ export App = (props: AppProps) =>
     <Header copy=copy() switchHref=switchHref()>
     <main>
       <HeroSection copy=copy()>
-      <MissionSection copy=copy()>
       <ProjectsSection copy=copy()>
-      <QuickStartSection copy=copy()>
+      <MissionSection copy=copy()>
       <ContributeSection copy=copy()>
     <Footer copy=copy() switchHref=switchHref()>
 

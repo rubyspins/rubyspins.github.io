@@ -9,12 +9,12 @@ afterEach =>
   window.location.hash = ""
 
 describe "Page chrome (Header, Footer, theme, locale)", =>
-  it "renders English navigation, skip link, language switch, and disclaimer", =>
+  it "renders English navigation, skip link, language switch, and compact footer note", =>
     { getByRole, getByText } := render => <App locale="en">
     expect(getByText "Skip to main content").toHaveAttribute "href", "#main-content"
-    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Write Ruby."
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/"
-    expect(getByText /independent open-source maintainer group/i).toBeInTheDocument()
+    expect(getByText /Independent Ruby maintainers/i).toBeInTheDocument()
 
   it "renders natural Japanese navigation and switch link back to English", =>
     { getByRole, getByText } := render => <App locale="ja">

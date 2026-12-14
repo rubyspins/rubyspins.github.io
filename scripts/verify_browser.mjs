@@ -156,12 +156,11 @@ try {
     await recPage.screenshot({ path: join(CAPTURE_DIR, "en-ruby-boosted.png"), fullPage: false })
   }
 
-  // Pause & reload persistence check
-  await recPage.getByRole("button", { name: "Pause animation" }).click()
-  await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="paused"]')
-  await recPage.reload({ waitUntil: "networkidle" })
-  const stateAfterReload = await recPage.locator('[data-testid="ruby-stage"]').getAttribute("data-motion-state")
-  assert(stateAfterReload === "paused", `Expected paused state to persist across reload, got ${stateAfterReload}`)
+  // Verify zero buttons or speed-counter text inside the minimalist ruby stage
+  const stageButtons = await recPage.locator('[data-testid="ruby-stage"] button').count()
+  const stageText = (await recPage.locator('[data-testid="ruby-stage"]').textContent())?.trim() || ""
+  assert(stageButtons === 0, `Expected 0 control buttons in ruby stage, got ${stageButtons}`)
+  assert(stageText === "", `Expected zero counter/caption text in ruby stage, got "${stageText}"`)
 
   // Language switch preserving active section hash
   await recPage.goto(`${BASE}/#contribute`, { waitUntil: "networkidle" })
@@ -177,7 +176,7 @@ try {
     copyFileSync(videoPath, join(CAPTURE_DIR, "ruby-rotation.webm"))
   }
   rmSync(videoTmpDir, { recursive: true, force: true })
-  console.log(`PASS live 3D click-boost (clicks=${clicksAttr}), pause persistence, and hash-preserving EN->JA switch`)
+  console.log(`PASS live 3D click-boost (clicks=${clicksAttr}), zero stage clutter, and hash-preserving EN->JA switch`)
 
   // 3. Reduced motion defaults to paused with Blender still
   const rmCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" })
@@ -188,7 +187,7 @@ try {
   await rmCtx.close()
   console.log("PASS prefers-reduced-motion defaults to paused Blender still")
 
-  // 4. Disabled JavaScript renders complete EN & JA content, still fallback, and all quickstart panels
+  // 4. Disabled JavaScript renders complete EN & JA content, still fallback, and both code blocks
   const noJsCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false })
   const noJsPage = await noJsCtx.newPage()
   await noJsPage.goto(`${BASE}/`, { waitUntil: "domcontentloaded" })
@@ -196,19 +195,18 @@ try {
     const h1 = document.querySelector("h1")?.textContent || ""
     const img = document.querySelector('[data-testid="ruby-stage"] img')
     const imgRect = img ? img.getBoundingClientRect() : null
-    const panels = Array.from(document.querySelectorAll("[data-qs-panel]"))
-    const visiblePanels = panels.filter((el) => getComputedStyle(el).display !== "none").length
-    return { h1, imgHeight: imgRect?.height ?? 0, visiblePanels }
+    const codeBlocks = document.querySelectorAll("pre code").length
+    return { h1, imgHeight: imgRect?.height ?? 0, codeBlocks }
   })
-  assert(noJsCheck.h1.includes("Write Ruby."), "No-JS EN page missing headline")
+  assert(noJsCheck.h1.includes("Let's spin up Ruby!"), "No-JS EN page missing headline")
   assert(noJsCheck.imgHeight > 200, `No-JS fallback still collapsed (height=${noJsCheck.imgHeight})`)
-  assert(noJsCheck.visiblePanels === 3, `Expected all 3 quickstart panels readable without JS, got ${noJsCheck.visiblePanels}`)
+  assert(noJsCheck.codeBlocks === 2, `Expected 2 code blocks visible without JS, got ${noJsCheck.codeBlocks}`)
   await noJsPage.locator('header a[lang="ja"]').click()
   await noJsPage.waitForLoadState("domcontentloaded")
   const jaNoJsH1 = await noJsPage.locator("h1").textContent()
-  assert(jaNoJsH1?.includes("Ruby で書く。"), "No-JS language switch to /ja/ failed")
+  assert(jaNoJsH1?.includes("さあ、Ruby をスピンアップ！"), "No-JS language switch to /ja/ failed")
   await noJsCtx.close()
-  console.log("PASS no-JS full content, reserved fallback still, all 3 quickstart panels, and EN->JA navigation")
+  console.log("PASS no-JS full content, 1:1 Blender still fallback, both Ruby examples, and EN->JA navigation")
 
   // 5. Missing WebGL graphics failure gracefully falls back while preserving layout space
   const noGlCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } })

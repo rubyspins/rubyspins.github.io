@@ -1,56 +1,62 @@
 @use "../../styles/abstracts/breakpoints" as *
 
 .root
-  padding-block: 2rem 3rem
+  padding-block: 2rem 2.5rem
   +tablet
-    padding-block: 3rem 4rem
+    padding-block: 2.75rem 3.25rem
   +desktop
-    padding-block: 3.75rem 4.75rem
+    padding-block: 3.5rem 4rem
 
   &__grid
     display: grid
-    gap: 2.25rem
+    gap: 1.75rem
     align-items: center
     +desktop
       grid-template-columns: 1.05fr 0.95fr
-      gap: 3rem
+      gap: 2.5rem
 
   &__copy
     display: grid
-    gap: 1.15rem
+    gap: 1.1rem
     min-inline-size: 0
 
   &__headline
-    font-size: clamp(1.85rem, 1.3rem + 2.6vw, 3.25rem)
+    font-size: clamp(2.15rem, 1.5rem + 3vw, 3.6rem)
     font-weight: 800
-    line-height: 1.12
-    letter-spacing: -0.03em
-    max-inline-size: 18ch
+    line-height: 1.08
+    letter-spacing: -0.035em
+    max-inline-size: 14ch
 
   &__lead
-    max-inline-size: 52ch
+    max-inline-size: 46ch
     color: var(--text-muted)
-    font-size: clamp(1rem, 0.96rem + 0.35vw, 1.175rem)
+    font-size: clamp(1rem, 0.96rem + 0.32vw, 1.18rem)
+    line-height: 1.58
 
   &__ctas
     display: flex
     flex-wrap: wrap
     gap: 0.75rem
-    padding-block-start: 0.35rem
+    padding-block-start: 0.25rem
 
   &__stageCol
     display: flex
     justify-content: center
     min-inline-size: 0
 
-  &__snippet
+  &__codeGrid
+    display: grid
+    gap: 1rem
     margin-block-start: 2.5rem
+    min-inline-size: 0
     +desktop
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+      gap: 1.25rem
       margin-block-start: 3.25rem
 
 :lang(ja) .root__headline
-  font-size: clamp(1.65rem, 1.2rem + 2.1vw, 2.75rem)
-  line-height: 1.35
-  letter-spacing: -0.01em
-  max-inline-size: 22ch
+  font-size: clamp(1.85rem, 1.35rem + 2.3vw, 3rem)
+  line-height: 1.28
+  letter-spacing: -0.015em
+  max-inline-size: 16ch
   word-break: auto-phrase

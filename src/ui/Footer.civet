@@ -9,35 +9,29 @@ export interface FooterProps
 export Footer = (props: FooterProps) =>
   <footer .{s.root}>
     <div .container .{s.inner}>
-      <div>
+      <div .{s.left}>
         <div .{s.brand}>
           <img
             .{s.logo}
             src="/assets/ruby-spins-logo-top.svg"
             alt=""
-            width="32"
-            height="32"
+            width="24"
+            height="24"
             aria-hidden="true"
           >
           <span .{s.wordmark}>Ruby Spins
-        <p .{s.tagline}>{props.copy.footer.tagline}
-        <p .{s.disclaimer}>{props.copy.footer.disclaimer}
-      <div .{s.aside}>
-        <nav aria-label=props.copy.nav.footerAria>
-          <ul .{s.nav} role="list">
-            <li>
-              <a .{s.link} href="#mission">{props.copy.nav.mission}
-            <li>
-              <a .{s.link} href="#projects">{props.copy.nav.projects}
-            <li>
-              <a .{s.link} href="#quickstart">{props.copy.nav.quickStart}
-            <li>
-              <a .{s.link} href="#contribute">{props.copy.nav.contribute}
-            <li>
-              <a .{s.link} href=props.switchHref lang={props.copy.locale is "en" ? "ja" : "en"}>
-                {props.copy.switchLabel}
-            <li>
-              <a .{s.link} href=LINKS.org rel="noopener noreferrer">GitHub
-            <li>
-              <a .{s.link} href="#top">{props.copy.common.backToTop}
-        <p .{s.meta}>{props.copy.footer.license}
+        <p .{s.note}>{props.copy.footer.note}
+
+      <nav aria-label=props.copy.nav.footerAria>
+        <ul .{s.nav} role="list">
+          <li>
+            <a .{s.link} href="#projects">{props.copy.nav.projects}
+          <li>
+            <a .{s.link} href="#mission">{props.copy.nav.mission}
+          <li>
+            <a .{s.link} href="#contribute">{props.copy.nav.contribute}
+          <li>
+            <a .{s.link} href=LINKS.org rel="noopener noreferrer">GitHub
+          <li>
+            <a .{s.link} href=props.switchHref lang={props.copy.locale is "en" ? "ja" : "en"}>
+              {props.copy.switchLabel}

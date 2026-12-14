@@ -16,9 +16,8 @@ export Header = (props: HeaderProps) =>
   [menuOpen, setMenuOpen] := createSignal false
   navItems := =>
     [
-      { href: "#mission", label: props.copy.nav.mission }
       { href: "#projects", label: props.copy.nav.projects }
-      { href: "#quickstart", label: props.copy.nav.quickStart }
+      { href: "#mission", label: props.copy.nav.mission }
       { href: "#contribute", label: props.copy.nav.contribute }
     ]
 

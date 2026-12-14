@@ -1,4 +1,4 @@
-# Natural Japanese copy catalog for Ruby Spins (/ja/).
+# Minimalist Japanese copy catalog for Ruby Spins (/ja/).
 { VERSIONS } from ../data/versions.civet
 type { SiteCopy } from ./index.civet
 
@@ -9,8 +9,8 @@ export JA: SiteCopy :=
   switchAriaLabel: "英語ページへ切り替え"
   switchPath: "/"
   meta:
-    title: "Ruby Spins — CRuby と Spinel で動く Ruby ライブラリ"
-    description: "Road と Spinoff を保守する独立メンテナグループ。CRuby でも動作し、Spinel でネイティブ実行ファイルへコンパイルできる小さな Ruby ライブラリを提供します。"
+    title: "Ruby Spins — さあ、Ruby をスピンアップ！"
+    description: "高速な Ruby Web スタックから WebAssembly やグラフィックスまで。Ruby プログラマーとエージェントが心地よく使えるシンプルな API を作っています。"
   nav:
     skipToMain: "本文へスキップ"
     primaryAria: "メインナビゲーション"
@@ -18,209 +18,68 @@ export JA: SiteCopy :=
     mobileMenuOpen: "メニューを開く"
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"
-    mission: "方針"
     projects: "ライブラリ"
-    quickStart: "クイックスタート"
+    mission: "方針"
     contribute: "参加する"
     themeToLight: "ライトテーマに切り替え"
     themeToDark: "ダークテーマに切り替え"
     themeLightShort: "ライト"
     themeDarkShort: "ダーク"
   hero:
-    eyebrow: "独立系 Ruby メンテナグループ"
-    headline: "Ruby で書く。CRuby で動かし、Spinel でネイティブにコンパイルする。"
-    lead: "Ruby Spins は Road と Spinoff を保守しています。CRuby と Spinel ネイティブ実行ファイルの両方で出力の一致を検証した、小さく素直な Ruby ライブラリ群です。"
+    headline: "さあ、Ruby をスピンアップ！"
+    lead: "高速な Ruby Web スタックから WebAssembly やグラフィックスまで。Ruby プログラマーとエージェントが心地よく使えるシンプルな API を作っています。"
     primaryCta: "ライブラリを見る"
-    secondaryCta: "コントリビュート"
-    snippetTitle: "同じ Ruby コードを 2 つのランタイムで"
-    snippetBadge: `Road ${VERSIONS.road.tag} · CRuby & Spinel`
-    rubyHint: "ルビーをクリックすると速く回転します"
-    rubyHintPaused: "アニメーション停止中 — 再開すると回転します"
-    pauseLabel: "アニメーションを一時停止"
-    resumeLabel: "アニメーションを再開"
-    boostLabel: "回転を加速"
-    boostStatus: (mult: string) => `ルビーの回転速度 ${mult}倍`
-    fallbackNotice: "カットルビーの静止レンダリング画像です。"
-  mission:
-    eyebrow: "方針と目標"
-    title: "黒魔術に頼らず、両ランタイムで同じ振る舞いを保つ"
-    lead: "事前コンパイルを試すために既存の Ruby コードベースを書き直す必要はありません。今の CRuby で自然に動き、そのまま Spinel でネイティブ化できる小さな gem を育てています。"
-    pillars: [
-      {
-        title: "1 ルートずつ段階的に移行"
-        body: "開発とテストは CRuby 上の Rack で進め、準備ができたサービスから単一のネイティブバイナリへコンパイルできます。"
-      }
-      {
-        title: "既存の SQLite と履歴を継承"
-        body: "Spinoff は Sequel の schema_info と SQLite DDL をそのまま引き継ぐため、既存データベースとマイグレーション履歴を失いません。"
-      }
-      {
-        title: "バイト単位の検証と明確な制限"
-        body: "公開 API には CRuby と Spinel の出力を比較するパリティ検証を用意し、非対応機能や前提条件も契約書として明示しています。"
-      }
-      {
-        title: "小さく独立した構成と上流への還元"
-        body: "包括 gem や独自レジストリは作りません。Road は Spinoff なしで使え、依存を最小限に保ちつつコンパイラ改善を上流へ還元します。"
-      }
-    ]
+    secondaryCta: "GitHub"
+    roadSnippetCaption: "app.rb"
+    roadSnippetBadge: `Road ${VERSIONS.road.tag}`
+    spinoffSnippetCaption: "db.rb"
+    spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
   projects:
-    eyebrow: "ライブラリ"
-    title: "2 つの独立したライブラリ、共通の品質基準"
-    lead: "現在は両 gem とも GitHub ソースタグから試せる 0.x 公開準備段階です。RubyGems 公開と 1.0 契約の確定を進めており、裏付けのない 1.0 宣言や本番実績の誇張は行いません。"
-    gemLabel: "Gem 名"
-    requireLabel: "Require"
-    tagLabel: "検証済みタグ"
-    statusLabel: "公開状況"
-    limitsHeading: "明示している制限事項"
+    title: "ライブラリ"
+    lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さな独立ライブラリ。"
     links:
-      source: "ソース"
+      source: "GitHub"
       docs: "ドキュメント"
-      contract: "1.x 契約案"
-      changelog: "変更履歴"
-      issues: "Issue"
-      migrationGuide: "Sequel からの移行"
+      contract: "契約"
+      migrationGuide: "Sequel から移行"
     road:
       name: "Road"
-      tagline: "CRuby (Rack) と Spinel ネイティブの両方で動く小型 Web フレームワーク"
-      description: "Sinatra のような読みやすさと、Roda アプリでよく使う機能（型付きルート、フィルタ、JSON レスポンス、Cookie、署名付き/サーバー側セッション、CSRF、CORS、静的配信、事前コンパイル ERB）をメタプログラミングなしで実装。Spinoff なしでも単独動作します。"
-      status: "0.x ソース配布中（RubyGems 公開前）"
-      limits: [
-        "Rack ミドルウェアは CRuby 専用であり、ネイティブの Road::Server では動作しません。"
-        "CRuby のサポート構成は 1 プロセス 1 スレッド（例: puma -t 1:1）です。ネイティブ時は WORKERS で並列化します。"
-        "アプリ生成のストリーミング応答や SSE は非提供です（ファイル送信のストリーミングは対応）。"
-      ]
+      description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。Rack でもネイティブバイナリでも動作します。"
     spinoff:
       name: "Spinoff"
-      tagline: "Sequel 風の SQLite データセット、組み込みマイグレーション、モデル層"
-      description: "イミュータブルでチェーン可能な SQLite データセット、? プレースホルダによる安全なバインド、トランザクション、UPSERT、そして Sequel の schema_info を継続できるリテラル配列マイグレーションを提供します。Sequel とコード共有はなく、Spinel が拒否する動的機能を使いません。"
-      status: `0.x ソース配布中（タグ ${VERSIONS.spinoff.tag} / GitHub リリース ${VERSIONS.spinoff.latestReleaseTag}）`
-      limits: [
-        "SQLite 専用です。PostgreSQL や MySQL アダプタは意図的に対象外としています。"
-        "Spinel の bundled SQLite モード (-D SPINOFF_BUNDLED_SQLITE) はデータセット・生ステートメント・トランザクション・マイグレーションに対応します。Spinoff::Model と型付き :date/:datetime カラムには CRuby または標準のネイティブ FFI アダプタが必要です。"
-        "データセットの行ハッシュのキーは Symbol ではなく String（row[\"name\"]）です。"
-      ]
-  quickStart:
-    eyebrow: "クイックスタートと移行例"
-    title: "検証済みソースタグから今すぐ試す"
-    lead: "RubyGems への初回公開までは、以下の検証済み GitHub タグを指定して導入できます。掲載コードはすべて CRuby 3.3 以上とピン留め済み Spinel で確認しています。"
-    tabsAria: "クイックスタートの例"
-    tabs:
-      road: "Road 単体"
-      spinoff: "Spinoff SQLite"
-      migrate: "Roda / Sequel から移行"
-    roadGemfileCaption: "1. Gemfile に Road を指定（SQLite 不要）"
-    roadRunCaption: "2. CRuby (Rack) で起動、または Spinel でネイティブビルド"
-    spinoffGemfileCaption: "1. Gemfile に spin-off（require \"spinoff\"）を指定"
-    spinoffCodeCaption: "2. マイグレーション実行と SQLite クエリ"
-    migrateIntro: "Road と Spinoff は既存の設計に近く、同じ SQLite ファイルと schema_info 履歴を保ったままルート単位で移行できます。"
-    migrateBeforeCaption: "既存の Roda + Sequel ルート"
-    migrateAfterCaption: "対応する Road + Spinoff ルート（CRuby + Spinel 両対応）"
-    matrixTitle: "検証済みランタイム対応表"
-    matrixCaption: `確認日 ${VERSIONS.snapshotDate}。各リポジトリの契約ドキュメントと CI ゲートを根拠としています。`
-    matrixHeaders:
-      component: "対象"
-      tested: "検証済みバージョン / 環境"
-      evidence: "契約・検証根拠"
-    matrixRows: [
+      description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供します。"
+  mission:
+    title: "少ないほど、いい。"
+    lead: "素直なインターフェースとネイティブの速さで、Web のその先へ。"
+    pillars: [
       {
-        component: "CRuby"
-        tested: "3.3, 3.4, 4.0（必須 >= 3.3）"
-        evidenceLabel: "Road / Spinoff CRuby CI"
-        evidenceKey: "roadContract" as const
+        title: "速さを標準に"
+        body: "CRuby で自然に動き、Spinel の事前コンパイルでそのままネイティブ性能を引き出せる素直な Ruby。"
       }
       {
-        component: "Spinel コンパイラ"
-        tested: `固定リビジョン ${VERSIONS.road.spinelPin}`
-        evidenceLabel: "Road::SPINEL パリティ検証"
-        evidenceKey: "roadContract" as const
+        title: "人にもエージェントにも心地よく"
+        body: "隠れた魔術のない小さく予測可能な API。人が書いて楽しく、コーディングエージェントも迷わず扱えます。"
       }
       {
-        component: "Road"
-        tested: `${VERSIONS.road.tag}（gem \"road\"）`
-        evidenceLabel: "docs/contract.md（37 項目のパリティ検証）"
-        evidenceKey: "roadContract" as const
-      }
-      {
-        component: "Spinoff"
-        tested: `${VERSIONS.spinoff.tag}（gem \"spin-off\"）`
-        evidenceLabel: "docs/contract.md（FFI / bundled 検証）"
-        evidenceKey: "spinoffContract" as const
-      }
-      {
-        component: "ネイティブ環境"
-        tested: "macOS arm64 · Linux amd64"
-        evidenceLabel: "GitHub Actions パリティ検証"
-        evidenceKey: "spinoffCi" as const
+        title: "Web から、その先へ"
+        body: "高速な Web スタックを起点に、将来の WebAssembly やネイティブグラフィックスエンジンへと広げていきます。"
       }
     ]
   contribute:
-    eyebrow: "コントリビュート"
-    title: "今すぐ参加できる 3 つの入口"
-    lead: "1.0 を待つ必要はありません。ドキュメントの改善、小さなパリティテストの追加、再現可能な互換性レポートのいずれも初回リリースを支える大きな力になります。"
-    paths: [
-      {
-        step: "01"
-        title: "ドキュメントの小さな改善"
-        body: "空のディレクトリからクイックスタートや移行手順を試し、分かりにくい記述や抜けている前提条件、日本語表現を改善してください。"
-        cta: "Road の DEVELOPING.md を読む"
-        linkKey: "roadDeveloping" as const
-      }
-      {
-        step: "02"
-        title: "小さなパリティテストを追加"
-        body: "Road のルートや Spinoff のクエリが CRuby と Spinel で完全一致することを確認する小さなプローブを追加できます。"
-        cta: "Spinoff の DEVELOPING.md を読む"
-        linkKey: "spinoffDeveloping" as const
-      }
-      {
-        step: "03"
-        title: "互換性レポートを起票"
-        body: "CRuby と Spinel の挙動差を見つけたら、下のテンプレートをコピーして対象リポジトリの Issue に報告してください。"
-        cta: "Issue を開く"
-        linkKey: "roadIssues" as const
-      }
-    ]
-    templateTitle: "コピーできる互換性レポートテンプレート"
-    templateLead: "最小限の Ruby コード、CRuby と Spinel のバージョン、OS/アーキテクチャ、期待結果と実際の結果を添えて報告してください。"
-    resourcesTitle: "公式リポジトリ・セキュリティ窓口"
-    resources:
-      roadIssues: "Road Issue トラッカー"
-      spinoffIssues: "Spinoff Issue トラッカー"
-      roadSecurity: "非公開セキュリティ報告（Road）"
-      spinoffSecurity: "非公開セキュリティ報告（Spinoff）"
-      roadChangelog: "Road リリースノート"
-      spinoffChangelog: "Spinoff リリースノート"
-    ecosystemTitle: "Spinel エコシステム"
-    ecosystemLead: "Ruby Spins は独自の互換性レジストリを運営していません。Spinel 周辺のエコシステムはこちらから参照できます。"
-    ecosystem: [
-      {
-        name: "Spinel"
-        description: "まつもとゆきひろ氏による事前コンパイル型 Ruby コンパイラ"
-        key: "spinel" as const
-      }
-      {
-        name: "SpinelGems"
-        description: "Spinel 対応ライブラリのコミュニティ情報サイト"
-        key: "spinelGems" as const
-      }
-      {
-        name: "spin-index"
-        description: "Git ベースで管理される Spinel 向けパッケージインデックス"
-        key: "spinIndex" as const
-      }
-      {
-        name: "awesome-spinel"
-        description: "Spinel 関連プロジェクト・資料のキュレーション一覧"
-        key: "awesomeSpinel" as const
-      }
-    ]
+    title: "一緒に作る"
+    lead: "初日からオープンソースです。gem を試す、Issue を開く、小さな PR を送るだけでも歓迎します。"
+    links:
+      roadIssues: "Road Issues"
+      spinoffIssues: "Spinoff Issues"
+      roadDeveloping: "Road 開発ガイド"
+      spinoffDeveloping: "Spinoff 開発ガイド"
+      spinel: "Spinel"
+      spinelGems: "SpinelGems"
+      spinIndex: "spin-index"
   common:
     copy: "コピー"
     copied: "コピーしました"
     copyAria: (label: string) => `${label}をコピー`
     copiedAnnouncement: (label: string) => `${label}をクリップボードにコピーしました`
-    backToTop: "ページ先頭へ"
   footer:
-    tagline: "Road と Spinoff の独立メンテナグループ"
-    disclaimer: "Ruby Spins は独立したオープンソース保守グループであり、Ruby・RubyGems・Spinel の公式組織とは関係ありません。包括 gem や独自互換性レジストリは提供していません。"
-    license: "MIT ライセンス · トラッキングスクリプト不使用の静的サイト"
+    note: "独立系 Ruby メンテナグループ · MIT ライセンス"

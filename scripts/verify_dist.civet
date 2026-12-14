@@ -41,7 +41,6 @@ verifyHtmlPage := (rel: string, expectedLang: "en" | "ja", expectedHeading: stri
   assert html.includes('hreflang="x-default"'), `${rel}: missing hreflang="x-default"`
   assert html.includes('rel="canonical"'), `${rel}: missing canonical link`
   assert html.includes("/assets/ruby-still.png"), `${rel}: missing static Blender ruby fallback`
-  assert html.includes("<table"), `${rel}: missing runtime matrix table`
   assert not html.includes("data-hk="), `${rel}: stray hydration key found`
 
   # Verify every internal hash anchor (#id) points to a real id in the same document
@@ -57,8 +56,8 @@ verifyHtmlPage := (rel: string, expectedLang: "en" | "ja", expectedHeading: stri
     assetRel := m[1]!.replace /^\//, ""
     assert existsSync(join DIST, assetRel), `${rel}: missing referenced local asset ${m[1]}`
 
-verifyHtmlPage "index.html", "en", "Write Ruby."
-verifyHtmlPage "ja/index.html", "ja", "Ruby で書く。"
+verifyHtmlPage "index.html", "en", "Let's spin up Ruby!"
+verifyHtmlPage "ja/index.html", "ja", "さあ、Ruby をスピンアップ！"
 
 # Scan built files for private/local path leaks and Safari 15 lookbehind syntax hazards
 forbiddenPatterns := [

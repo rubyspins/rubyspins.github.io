@@ -20,10 +20,8 @@ describe "links and i18n", =>
     expect(buildSwitchHref "en", "#projects").toBe "/#projects"
     expect(buildSwitchHref "ja", "").toBe "/ja/"
 
-  it "provides full EN and JA catalogs with matching structure", =>
+  it "provides matching EN and JA catalogs with concise structure", =>
     expect(copyFor("en").locale).toBe "en"
     expect(copyFor("ja").locale).toBe "ja"
     expect(EN.mission.pillars.length).toBe JA.mission.pillars.length
-    expect(EN.contribute.paths.length).toBe JA.contribute.paths.length
-    expect(EN.quickStart.matrixRows.length).toBe JA.quickStart.matrixRows.length
-    expect(EN.contribute.ecosystem.length).toBe JA.contribute.ecosystem.length
+    expect(EN.mission.pillars.length).toBe 3
