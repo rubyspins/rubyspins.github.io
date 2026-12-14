@@ -70,8 +70,6 @@ export EN :=
     links:
       roadIssues: "Road Issues"
       spinoffIssues: "Spinoff Issues"
-      roadDeveloping: "Developing Road"
-      spinoffDeveloping: "Developing Spinoff"
       spinel: "Spinel"
       spinelGems: "SpinelGems"
       spinIndex: "spin-index"

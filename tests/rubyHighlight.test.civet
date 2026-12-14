@@ -1,0 +1,25 @@
+{ describe, expect, it } from vitest
+{ highlightRuby } from ../src/domain/rubyHighlight.civet
+{ ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE } from ../src/data/codeExamples.civet
+
+describe "highlightRuby", =>
+  it "round-trips Ruby source text losslessly", =>
+    for sample of [ROAD_HERO_EXAMPLE.trim(), SPINOFF_HERO_EXAMPLE.trim()]
+      tokens := highlightRuby sample
+      reconstructed := tokens.map(&.text).join ""
+      expect(reconstructed).toBe sample
+
+  it "classifies comments, keywords, strings, interpolation, constants, methods, symbols, params, and numbers", =>
+    roadTokens := highlightRuby ROAD_HERO_EXAMPLE.trim()
+    expect(roadTokens.some &.kind is "comment").toBe true
+    expect(roadTokens.some (t) => t.kind is "keyword" and t.text is "class").toBe true
+    expect(roadTokens.some (t) => t.kind is "constant" and t.text is "Road").toBe true
+    expect(roadTokens.some (t) => t.kind is "method" and t.text is "get").toBe true
+    expect(roadTokens.some (t) => t.kind is "param" and t.text is "name").toBe true
+    expect(roadTokens.some (t) => t.kind is "string" and t.text.includes "Hello").toBe true
+
+    spinoffTokens := highlightRuby SPINOFF_HERO_EXAMPLE.trim()
+    expect(spinoffTokens.some (t) => t.kind is "constant" and t.text is "Spinoff").toBe true
+    expect(spinoffTokens.some (t) => t.kind is "symbol" and t.text is ":items").toBe true
+    expect(spinoffTokens.some (t) => t.kind is "method" and t.text is "where").toBe true
+    expect(spinoffTokens.some (t) => t.kind is "number" and t.text is "120").toBe true

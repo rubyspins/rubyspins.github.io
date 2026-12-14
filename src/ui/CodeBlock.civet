@@ -1,6 +1,7 @@
 { createSignal, Show } from solid-js
 Check from lucide-solid/icons/check
 Copy from lucide-solid/icons/copy
+{ highlightRuby, type RubyTokenKind } from ../domain/rubyHighlight.civet
 type { SiteCopy } from ../i18n/index.civet
 s from ./CodeBlock.module.sass
 
@@ -10,10 +11,25 @@ export interface CodeBlockProps
   badge?: string
   copy: SiteCopy
 
+tokenClass := (kind: RubyTokenKind): string | undefined =>
+  switch kind
+    when "comment" then s.tokComment
+    when "keyword" then s.tokKeyword
+    when "string" then s.tokString
+    when "constant" then s.tokConstant
+    when "symbol" then s.tokSymbol
+    when "number" then s.tokNumber
+    when "method" then s.tokMethod
+    when "param" then s.tokParam
+    when "operator" then s.tokOperator
+    else undefined
+
 export CodeBlock = (props: CodeBlockProps) =>
   [copied, setCopied] := createSignal false
   [announcement, setAnnouncement] := createSignal ""
   let timer: ReturnType<typeof setTimeout> | null = null
+
+  tokens := => highlightRuby props.code.trim()
 
   handleCopy := async =>
     try
@@ -44,6 +60,10 @@ export CodeBlock = (props: CodeBlockProps) =>
           {copied() ? <Check size=15 aria-hidden="true" /> : <Copy size=15 aria-hidden="true" />}
           <span>{copied() ? props.copy.common.copied : props.copy.common.copy}
     <pre .{s.pre}>
-      <code>{props.code.trim()}
+      <code>
+        {tokens().map (tok) =>
+          cls := tokenClass tok.kind
+          cls? ? <span class=cls>{tok.text}</span> : tok.text
+        }
     <span .visually-hidden aria-live="polite" aria-atomic="true">
       {announcement()}

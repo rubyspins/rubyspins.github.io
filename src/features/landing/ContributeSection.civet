@@ -13,8 +13,6 @@ export ContributeSection = (props: ContributeSectionProps) =>
     [
       { label: c().links.roadIssues, href: LINKS.road.issues }
       { label: c().links.spinoffIssues, href: LINKS.spinoff.issues }
-      { label: c().links.roadDeveloping, href: LINKS.road.developing }
-      { label: c().links.spinoffDeveloping, href: LINKS.spinoff.developing }
       { label: c().links.spinel, href: LINKS.ecosystem.spinel }
       { label: c().links.spinelGems, href: LINKS.ecosystem.spinelGems }
       { label: c().links.spinIndex, href: LINKS.ecosystem.spinIndex }

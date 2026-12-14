@@ -63,9 +63,9 @@
     position: relative
     margin-block-start: 2.5rem
     border-radius: 1rem
-    border: 1px solid rgba(255, 255, 255, 0.16)
+    border: 1px solid var(--code-border)
     background: var(--surface-code)
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55)
+    box-shadow: var(--shadow-card)
     overflow: hidden
     min-inline-size: 0
     +desktop
@@ -81,10 +81,10 @@
       border-radius: 0
       background: transparent
     > * + *
-      border-block-start: 1px solid rgba(255, 255, 255, 0.10)
+      border-block-start: 1px solid var(--code-divider)
       +desktop
         border-block-start: 0
-        border-inline-start: 1px solid rgba(255, 255, 255, 0.10)
+        border-inline-start: 1px solid var(--code-divider)
 
 :lang(ja) .root__headline
   font-size: clamp(1.85rem, 1.35rem + 2.3vw, 3rem)

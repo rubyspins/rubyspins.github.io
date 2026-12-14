@@ -26,7 +26,7 @@ export function applyTheme(next: Theme): void
   return if typeof document is "undefined"
   document.documentElement.setAttribute "data-theme", next
   meta := document.querySelector 'meta[name="theme-color"]'
-  meta?.setAttribute "content", next is "light" ? "#faf7f5" : "#0b0810"
+  meta?.setAttribute "content", next is "light" ? "#fbf9f7" : "#0a090d"
   try
     window.localStorage.setItem THEME_STORAGE_KEY, next
   catch

@@ -1,13 +1,12 @@
 @use "../styles/abstracts/breakpoints" as *
-@use "../styles/abstracts/palette" as palette
 
 .root
   margin: 0
   min-inline-size: 0
   border-radius: var(--radius-md)
-  border: 1px solid var(--border)
+  border: 1px solid var(--code-border)
   background: var(--surface-code)
-  color: #f3eff7
+  color: var(--code-text)
   overflow: hidden
   max-inline-size: 100%
 
@@ -18,21 +17,21 @@
     justify-content: space-between
     gap: 0.5rem
     padding: 0.6rem 0.9rem
-    border-block-end: 1px solid rgba(255, 255, 255, 0.12)
-    background: rgba(255, 255, 255, 0.03)
+    border-block-end: 1px solid var(--code-divider)
+    background: var(--surface-code-head)
 
   &__title
     font-size: 0.85rem
     font-weight: 600
-    color: #e4dce9
+    color: var(--code-head-text)
     min-inline-size: 0
 
   &__badge
     padding: 0.18rem 0.55rem
     border-radius: var(--radius-pill)
-    background: rgba(225, 29, 72, 0.22)
-    border: 1px solid rgba(251, 113, 133, 0.35)
-    color: palette.$ruby-300
+    background: var(--accent-soft)
+    border: 1px solid var(--accent-border)
+    color: var(--accent-text)
     font-family: var(--font-mono)
     font-size: 0.75rem
     font-weight: 600
@@ -50,16 +49,16 @@
     min-block-size: 2.75rem
     padding: 0.35rem 0.8rem
     border-radius: var(--radius-pill)
-    border: 1px solid rgba(255, 255, 255, 0.22)
-    background: rgba(255, 255, 255, 0.06)
-    color: #f8f5fb
+    border: 1px solid var(--code-btn-border)
+    background: var(--code-btn-bg)
+    color: var(--code-btn-text)
     font-size: 0.82rem
     font-weight: 600
     cursor: pointer
     transition: background-color 0.15s ease, border-color 0.15s ease
     &:hover
-      background: rgba(225, 29, 72, 0.28)
-      border-color: rgba(251, 113, 133, 0.55)
+      background: var(--accent-soft)
+      border-color: var(--accent-border)
 
   &__pre
     margin: 0
@@ -67,11 +66,39 @@
     overflow-x: auto
     font-size: 0.84rem
     line-height: 1.62
-    color: #f5f1f8
+    color: var(--code-text)
     -webkit-overflow-scrolling: touch
     +tablet
       font-size: 0.875rem
       padding: 1.15rem 1.25rem
+
+  &__tokComment
+    color: var(--syn-comment)
+    font-style: italic
+
+  &__tokKeyword
+    color: var(--syn-keyword)
+
+  &__tokString
+    color: var(--syn-string)
+
+  &__tokConstant
+    color: var(--syn-constant)
+
+  &__tokSymbol
+    color: var(--syn-symbol)
+
+  &__tokNumber
+    color: var(--syn-number)
+
+  &__tokMethod
+    color: var(--syn-method)
+
+  &__tokParam
+    color: var(--syn-param)
+
+  &__tokOperator
+    color: var(--syn-operator)
 
 @media (forced-colors: active)
   .root

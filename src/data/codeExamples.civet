@@ -10,7 +10,8 @@ export ROAD_HERO_EXAMPLE := """
     end
 
     get "/items/:id(int)" do |id|
-      { id: id, runtime: defined?(Spinel) ? "native" : "cruby" }
+      rt = defined?(Spinel) ? "native" : "cruby"
+      { id: id, runtime: rt }
     end
   end
 """

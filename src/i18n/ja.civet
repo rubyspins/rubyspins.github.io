@@ -71,8 +71,6 @@ export JA: SiteCopy :=
     links:
       roadIssues: "Road Issues"
       spinoffIssues: "Spinoff Issues"
-      roadDeveloping: "Road 開発ガイド"
-      spinoffDeveloping: "Spinoff 開発ガイド"
       spinel: "Spinel"
       spinelGems: "SpinelGems"
       spinIndex: "spin-index"
