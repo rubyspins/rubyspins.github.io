@@ -4,6 +4,7 @@ type { RubySceneController } from ./rubyScene.civet
 s from ./RubyStage.module.sass
 
 export interface RubyStageProps
+  onReady?: => void
   onFrame?: (angle: number, energy: number) => void
   onFallbackChange?: (fallback: boolean) => void
   stageRef?: (el: HTMLDivElement) => void
@@ -45,7 +46,9 @@ export RubyStage = (props: RubyStageProps) =>
       ctrl := await mountRubyScene
         container: canvasHost
         initialPlaying: autoPlay
-        onReady: => setSceneReady true
+        onReady: =>
+          setSceneReady true
+          props.onReady?()
         onFallback: markFallback
         onFrame: (angle, energy) => props.onFrame? angle, energy
         onBoost: (_mult, clicks) =>

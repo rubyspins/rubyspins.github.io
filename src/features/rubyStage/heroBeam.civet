@@ -21,6 +21,7 @@ export interface HeroBeamController
   updateRubyState: (angle: number, boost: number) => void
   setLightMode: (light: boolean) => void
   setPlaying: (playing: boolean) => void
+  triggerReveal: => void
   dispose: => void
 
 export interface HeroBeamOptions
@@ -28,6 +29,7 @@ export interface HeroBeamOptions
   initialPlaying: boolean
   initialLightMode: boolean
   initialLayout: BeamLayout
+  initialReveal?: number
 
 VERT_SRC := """
   attribute vec2 aPos;
@@ -55,6 +57,7 @@ FRAG_SRC := """
   uniform float uSpinAngle;
   uniform float uBoost;
   uniform float uLightMode;
+  uniform float uReveal;
 
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -137,14 +140,31 @@ FRAG_SRC := """
     vec3 col = vec3(0.0);
     float inputCoreMask = 0.0;
 
+    // Choreographed entrance after the 3D ruby is ready:
+    // 0.00..0.48 beam drops from top into ruby -> 0.36..0.76 ruby ignites & plumes fan out -> 0.56..1.00 code splash blooms
+    float rev = clamp(uReveal, 0.0, 1.0);
+    if (rev <= 0.0005) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
+    float dropT = clamp(rev / 0.48, 0.0, 1.0);
+    float dropEase = 1.0 - pow(1.0 - dropT, 3.0);
+    float impactReveal = smoothstep(0.36, 0.72, rev);
+    float rayT = clamp((rev - 0.38) / 0.42, 0.0, 1.0);
+    float rayEase = 1.0 - pow(1.0 - rayT, 2.6);
+    float splashReveal = smoothstep(0.56, 1.0, rev);
+
     // -------------------------------------------------------------------------
     // 1. Incoming blazing HDR laser descending from top edge into the ruby
     //    (vertical on desktop; gently angled from upper-right on stacked mobile
     //     so hero text stays crisp and unobstructed)
     // -------------------------------------------------------------------------
+    float targetRubyY = uRubyCenter.y + uRubyRadius * 0.22;
+    float dropFrontY = mix(-32.0, targetRubyY + 48.0, dropEase);
+    float dropMask = 1.0 - smoothstep(dropFrontY - 52.0, dropFrontY + 44.0, p.y);
     float topFade = smoothstep(0.0, 95.0, p.y);
-    float aboveRuby = smoothstep(uRubyCenter.y + uRubyRadius * 0.22, uRubyCenter.y - uRubyRadius * 0.34, p.y);
-    float beamSpan = topFade * aboveRuby;
+    float aboveRuby = smoothstep(targetRubyY, uRubyCenter.y - uRubyRadius * 0.34, p.y);
+    float beamSpan = topFade * aboveRuby * dropMask * smoothstep(0.0, 0.14, rev);
 
     // Gentle readability shield behind the hero copy block on stacked mobile layouts
     float copyShield = 1.0;
@@ -207,12 +227,14 @@ FRAG_SRC := """
     col += (
       vec3(1.0, 0.92, 0.96) * impactCore * 1.35 +
       mix(vec3(0.98, 0.16, 0.44), vec3(0.62, 0.26, 0.98), 0.32) * impactHalo * 0.85
-    ) * outsideCode;
+    ) * outsideCode * impactReveal;
 
     // 5 cohesive volumetric dispersion plumes fanning downward & outward from the ruby
     float rayReach = max(uResolution.x, uResolution.y) * 0.72;
+    float rayFrontR = mix(uRubyRadius * 0.2, rayReach * 1.15, rayEase);
+    float rayFrontMask = 1.0 - smoothstep(rayFrontR - 70.0, rayFrontR + 90.0, r);
     float radialOut = smoothstep(uRubyRadius * 0.14, uRubyRadius * 0.56, r) *
-      exp(-r / (rayReach * (0.56 + boost * 0.16)));
+      exp(-r / (rayReach * (0.56 + boost * 0.16))) * rayFrontMask * smoothstep(0.36, 0.54, rev);
 
     if (radialOut > 0.001 && outsideCode > 0.001) {
       float rayFlow = 0.76 + 0.44 * fbm(vec2(ang * 4.0, r * 0.010 - t * (1.30 + boost * 0.85)));
@@ -304,7 +326,7 @@ FRAG_SRC := """
       // Delicate circular optical micro-glitter dancing along the impact rim
       float surfGlitter = microGlitter(vec2((p.x + t * 14.0) * 0.15, (p.y - t * 20.0) * 0.15), t, 4.6, 0.935) * rimMid * horizSpan;
 
-      col += (splashCol + sideSpill + vec3(1.0, 0.95, 1.0) * surfGlitter * 1.15) * outsideCode * boostScale;
+      col += (splashCol + sideSpill + vec3(1.0, 0.95, 1.0) * surfGlitter * 1.15) * outsideCode * boostScale * splashReveal;
     }
 
     // Soft bottom fade at the end of the hero section
@@ -418,12 +440,15 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
   uSpinAngle := gl.getUniformLocation program, "uSpinAngle"
   uBoost := gl.getUniformLocation program, "uBoost"
   uLightMode := gl.getUniformLocation program, "uLightMode"
+  uReveal := gl.getUniformLocation program, "uReveal"
 
   let layout: BeamLayout = { ...options.initialLayout }
   spinAngle = 0
   boostEnergy = 0
   lightMode = options.initialLightMode
   playing = options.initialPlaying
+  reveal = options.initialReveal ?? 0
+  revealing = reveal > 0 and reveal < 1
   inView = true
   tabVisible = document.visibilityState is not "hidden"
   disposed = false
@@ -460,6 +485,7 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
     gl!.uniform1f uSpinAngle, spinAngle
     gl!.uniform1f uBoost, boostEnergy
     gl!.uniform1f uLightMode, lightMode ? 1 : 0
+    gl!.uniform1f uReveal, reveal
     gl!.drawArrays gl!.TRIANGLES, 0, 3
 
   stopLoop := =>
@@ -475,6 +501,9 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
     if lastTs?
       dt := Math.min 0.1, Math.max 0, (ts - lastTs) / 1000
       elapsed += dt * (1 + boostEnergy * 0.45)
+      if revealing
+        reveal = Math.min 1, reveal + dt / 0.95
+        revealing = false if reveal >= 1
     lastTs = ts
     render()
     rafId = requestAnimationFrame tick
@@ -539,5 +568,14 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
     setPlaying: (next: boolean) =>
       playing = next
       syncLoop()
+    triggerReveal: =>
+      if not playing
+        reveal = 1
+        revealing = false
+        render()
+        return
+      if reveal < 1
+        revealing = true
+        syncLoop()
     dispose
   }

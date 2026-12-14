@@ -86,7 +86,7 @@ try {
 
     await page.goto(`${BASE}${item.path}`, { waitUntil: "networkidle" })
     await page.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
-    await page.waitForTimeout(450)
+    await page.waitForTimeout(1350)
 
     const metrics = await page.evaluate(() => {
       const html = document.documentElement

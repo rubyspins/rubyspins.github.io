@@ -78,6 +78,17 @@ export HeroSection = (props: HeroSectionProps) =>
   let codeWindowEl: HTMLDivElement | undefined = undefined
   let copyEl: HTMLDivElement | undefined = undefined
   let beamCtrl: HeroBeamController | null = null
+  let revealTimer: ReturnType<typeof setTimeout> | null = null
+  rubyReady = false
+
+  scheduleBeamReveal := =>
+    return unless beamCtrl? and rubyReady
+    clearTimeout revealTimer if revealTimer?
+    revealTimer = setTimeout
+      =>
+        syncLayout()
+        beamCtrl?.triggerReveal()
+      220
 
   syncLayout := =>
     return unless beamHost? and beamCtrl?
@@ -98,6 +109,7 @@ export HeroSection = (props: HeroSectionProps) =>
         initialPlaying: not prefersReduced
         initialLightMode: currentTheme() is "light"
         initialLayout: measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
+        initialReveal: prefersReduced ? 1 : 0
       return unless ctrl?
       beamCtrl = ctrl
       ro = new ResizeObserver syncLayout
@@ -106,11 +118,12 @@ export HeroSection = (props: HeroSectionProps) =>
       ro.observe codeWindowEl if codeWindowEl?
       ro.observe copyEl if copyEl?
       window.addEventListener "resize", syncLayout
-      # Re-measure once fonts/layout settle
       requestAnimationFrame syncLayout
+      scheduleBeamReveal() if rubyReady
 
     =>
       cancelled = true
+      clearTimeout revealTimer if revealTimer?
       ro?.disconnect()
       window.removeEventListener "resize", syncLayout
       beamCtrl?.dispose()
@@ -118,6 +131,10 @@ export HeroSection = (props: HeroSectionProps) =>
 
   createEffect (=> currentTheme()), (theme) =>
     beamCtrl?.setLightMode theme is "light"
+
+  handleRubyReady := =>
+    rubyReady = true
+    scheduleBeamReveal()
 
   handleRubyFrame := (angle: number, energy: number) =>
     beamCtrl?.updateRubyState angle, energy
@@ -149,6 +166,7 @@ export HeroSection = (props: HeroSectionProps) =>
         <div .{s.stageCol}>
           <RubyStage
             stageRef={(el) => stageEl = el}
+            onReady=handleRubyReady
             onFrame=handleRubyFrame
           >
 
