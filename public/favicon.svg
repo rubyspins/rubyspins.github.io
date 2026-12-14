@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+  <linearGradient id="ruby-rim" x1="250" y1="260" x2="720" y2="780" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#8C0F0B"/>
+    <stop offset="50%" stop-color="#6B0807"/>
+    <stop offset="100%" stop-color="#580505"/>
+  </linearGradient>
+  <linearGradient id="ring-ext" x1="120" y1="620" x2="880" y2="350" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#F23125"/>
+    <stop offset="45%" stop-color="#DC2019"/>
+    <stop offset="80%" stop-color="#EB2B22"/>
+    <stop offset="100%" stop-color="#BE1712"/>
+  </linearGradient>
+  <linearGradient id="ring-front-main" x1="250" y1="635" x2="765" y2="515" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#ED2B21"/>
+    <stop offset="28%" stop-color="#FA5042"/>
+    <stop offset="62%" stop-color="#F23A2E"/>
+    <stop offset="100%" stop-color="#DF231B"/>
+  </linearGradient>
+  <linearGradient id="ring-front-hi" x1="150" y1="636" x2="740" y2="528" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#FFD4CC" stop-opacity="0"/>
+    <stop offset="12%" stop-color="#FFC7BE" stop-opacity="0.72"/>
+    <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+    <stop offset="72%" stop-color="#FFDAD2" stop-opacity="0.72"/>
+    <stop offset="100%" stop-color="#FF8C7D" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ring-low-front" x1="470" y1="758" x2="645" y2="718" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#EA271E"/>
+    <stop offset="45%" stop-color="#F84639"/>
+    <stop offset="100%" stop-color="#D41C15"/>
+  </linearGradient>
+  <linearGradient id="table-sheen" x1="295" y1="305" x2="460" y2="368" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+    <stop offset="58%" stop-color="#FFD4CC" stop-opacity="0.34"/>
+    <stop offset="100%" stop-color="#FF9A8B" stop-opacity="0.06"/>
+  </linearGradient>
+  <linearGradient id="left-edge-sheen" x1="278" y1="355" x2="215" y2="505" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+    <stop offset="45%" stop-color="#FFD0C7" stop-opacity="0.45"/>
+    <stop offset="100%" stop-color="#FF7F6E" stop-opacity="0.08"/>
+  </linearGradient>
+  <radialGradient id="star-core" cx="400" cy="437" r="52" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+    <stop offset="16%" stop-color="#FFF0EC" stop-opacity="0.88"/>
+    <stop offset="38%" stop-color="#FF9F91" stop-opacity="0.38"/>
+    <stop offset="100%" stop-color="#FF4536" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="ray-nw-se" x1="342" y1="372" x2="478" y2="495" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="ray-ne-sw" x1="462" y1="382" x2="328" y2="506" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="fg-table" x1="580.9" y1="294.9" x2="374.5" y2="331.0" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#ee2925"/>
+    <stop offset="100%" stop-color="#fc8f83"/>
+  </linearGradient>
+  <linearGradient id="fg-ul_top" x1="293.9" y1="387.3" x2="317.2" y2="388.1" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#ce2320"/>
+    <stop offset="100%" stop-color="#e5655e"/>
+  </linearGradient>
+  <linearGradient id="fg-ul_edge" x1="207.0" y1="349.0" x2="282.0" y2="516.0" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#911412"/>
+    <stop offset="100%" stop-color="#fdaca2"/>
+  </linearGradient>
+  <linearGradient id="fg-l_tri" x1="254.7" y1="489.7" x2="261.2" y2="498.3" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#c2221f"/>
+    <stop offset="100%" stop-color="#c72926"/>
+  </linearGradient>
+  <linearGradient id="fg-c_fl_quad" x1="318.7" y1="487.4" x2="326.3" y2="434.9" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#f25850"/>
+    <stop offset="100%" stop-color="#f7786c"/>
+  </linearGradient>
+  <linearGradient id="fg-c_f_top" x1="413.6" y1="381.1" x2="404.0" y2="404.9" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#cc2521"/>
+    <stop offset="100%" stop-color="#d13b33"/>
+  </linearGradient>
+  <linearGradient id="fg-c_f_bot" x1="343.2" y1="517.8" x2="374.1" y2="493.5" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#c21e1c"/>
+    <stop offset="100%" stop-color="#da4b44"/>
+  </linearGradient>
+  <linearGradient id="fg-c_mid_l" x1="483.4" y1="457.0" x2="444.9" y2="437.3" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#f0312a"/>
+    <stop offset="100%" stop-color="#f1493f"/>
+  </linearGradient>
+  <linearGradient id="fg-c_mid_fl" x1="442.4" y1="509.9" x2="434.5" y2="497.1" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#e92825"/>
+    <stop offset="100%" stop-color="#f76359"/>
+  </linearGradient>
+  <linearGradient id="fg-c_mid_r" x1="520.3" y1="421.7" x2="542.9" y2="428.7" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#d22724"/>
+    <stop offset="100%" stop-color="#e13632"/>
+  </linearGradient>
+  <linearGradient id="fg-ur_inner" x1="544.9" y1="357.5" x2="569.1" y2="368.9" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#951414"/>
+    <stop offset="100%" stop-color="#b32826"/>
+  </linearGradient>
+  <linearGradient id="fg-ur_top" x1="605.0" y1="271.0" x2="698.0" y2="336.0" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#7c0b09"/>
+    <stop offset="100%" stop-color="#9c1614"/>
+  </linearGradient>
+  <linearGradient id="fg-ur_quad" x1="654.3" y1="371.6" x2="671.3" y2="386.8" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#aa1c1b"/>
+    <stop offset="100%" stop-color="#b82421"/>
+  </linearGradient>
+  <linearGradient id="fg-ur_far" x1="711.1" y1="325.8" x2="732.7" y2="342.7" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#b21e1d"/>
+    <stop offset="100%" stop-color="#ba2221"/>
+  </linearGradient>
+  <linearGradient id="fg-r_mid2" x1="732.4" y1="384.9" x2="760.1" y2="390.9" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#7f0c0c"/>
+    <stop offset="100%" stop-color="#860f0e"/>
+  </linearGradient>
+  <linearGradient id="fg-r_inner1" x1="577.3" y1="470.4" x2="593.2" y2="468.0" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#bc1c1a"/>
+    <stop offset="100%" stop-color="#d0302c"/>
+  </linearGradient>
+  <linearGradient id="fg-r_inner2" x1="592.0" y1="396.0" x2="735.0" y2="488.0" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#7e0c0a"/>
+    <stop offset="100%" stop-color="#a7201c"/>
+  </linearGradient>
+  <linearGradient id="fg-r_lower" x1="710.9" y1="512.5" x2="670.6" y2="589.1" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#9b1715"/>
+    <stop offset="100%" stop-color="#bd2522"/>
+  </linearGradient>
+  <linearGradient id="fg-p_far_l" x1="438.5" y1="674.7" x2="404.0" y2="651.8" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#b11c19"/>
+    <stop offset="100%" stop-color="#ec4e47"/>
+  </linearGradient>
+  <linearGradient id="fg-p_mid_l" x1="365.8" y1="567.7" x2="455.8" y2="661.3" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#850e0d"/>
+    <stop offset="100%" stop-color="#ca302a"/>
+  </linearGradient>
+  <linearGradient id="fg-p_cent_l" x1="525.6" y1="672.7" x2="488.3" y2="629.6" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#b81d1b"/>
+    <stop offset="100%" stop-color="#d82b25"/>
+  </linearGradient>
+  <linearGradient id="fg-p_cent_r" x1="565.7" y1="669.4" x2="586.6" y2="618.5" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#881210"/>
+    <stop offset="100%" stop-color="#b3221f"/>
+  </linearGradient>
+  <linearGradient id="fg-p_far_r" x1="671.1" y1="504.4" x2="660.0" y2="567.6" gradientUnits="userSpaceOnUse">
+    <stop offset="0%" stop-color="#6a0b0a"/>
+    <stop offset="100%" stop-color="#981815"/>
+  </linearGradient>
+  </defs>
+
+  <!-- Exterior & back spinning rings -->
+  <g transform="translate(0.000000,1024.000000) scale(0.100000,-0.100000)" fill="url(#ring-ext)" stroke="none">
+    <path d="M5220 7734 c-228 -51 -702 -157 -1052 -235 -351 -78 -636 -144 -634
+-146 4 -4 2115 461 2141 472 51 19 -107 -12 -455 -91z"/>
+    <path d="M7627 7230 c-59 -4 -110 -9 -112 -12 -3 -3 58 -8 134 -12 178 -9 329
+-26 559 -66 226 -38 265 -37 172 7 -147 69 -464 104 -753 83z"/>
+    <path d="M3060 7015 c-140 -102 -278 -202 -305 -223 -50 -38 -50 -38 -377
+-773 -180 -403 -350 -786 -378 -849 -28 -63 -47 -110 -41 -105 6 6 177 376
+381 824 204 448 376 824 383 837 7 12 140 120 297 239 277 210 309 235 300
+235 -3 -1 -120 -84 -260 -185z"/>
+    <path d="M7580 6967 c3 -3 63 -13 132 -21 582 -72 958 -218 1097 -426 52 -79
+66 -127 65 -220 -6 -339 -451 -737 -1319 -1175 l-280 -142 -86 -151 -87 -150
+72 30 c1084 458 1772 970 1906 1416 34 112 26 252 -19 345 -144 299 -596 474
+-1276 494 -115 3 -208 3 -205 0z"/>
+    <path d="M8187 6651 c251 -90 394 -224 393 -370 -1 -182 -219 -443 -590 -707
+-61 -43 -110 -79 -110 -82 0 -22 330 197 460 306 319 266 391 539 189 715 -81
+71 -267 150 -379 162 -40 5 -36 2 37 -24z"/>
+    <path d="M1835 5722 c-344 -179 -642 -410 -645 -499 -1 -35 49 -5 153 93 167
+157 410 338 594 441 59 33 73 43 56 43 -5 0 -75 -35 -158 -78z"/>
+    <path d="M1970 5514 c-369 -195 -650 -434 -769 -654 -217 -403 64 -742 751
+-909 339 -82 877 -123 1352 -102 131 6 240 12 242 14 2 1 -65 54 -149 117 -84
+62 -146 106 -138 97 12 -16 0 -17 -185 -17 -516 0 -988 57 -1269 152 -703 238
+-647 687 159 1263 181 129 181 131 6 39z"/>
+    <path d="M8833 5448 c-51 -37 -80 -98 -46 -98 33 0 113 80 113 115 0 13 -38 3
+-67 -17z"/>
+    <path d="M8490 5162 c-59 -31 -135 -76 -270 -164 -191 -123 -452 -270 -748
+-420 -172 -87 -309 -158 -304 -158 5 0 56 18 113 39 526 199 1065 480 1232
+641 87 85 77 113 -23 62z"/>
+    <path d="M1696 4990 c-131 -142 -164 -271 -103 -404 93 -202 444 -331 952
+-350 l150 -6 -157 24 c-495 77 -776 182 -878 331 -43 62 -57 130 -41 201 15
+64 65 166 111 224 46 59 30 49 -34 -20z"/>
+    <path d="M6670 3730 c8 -5 24 -10 36 -10 11 0 55 -9 96 -19 195 -50 274 -132
+223 -230 -62 -122 -389 -311 -762 -441 -135 -47 -135 -47 -184 -131 -27 -46
+-49 -87 -49 -91 0 -15 295 94 475 175 702 316 850 690 294 747 -129 13 -149
+13 -129 0z"/>
+    <path d="M1981 3696 c19 -19 442 -97 671 -123 195 -22 935 -23 1143 -2 l129
+14 -47 35 c-47 35 -47 35 -220 23 -553 -38 -1180 -21 -1562 42 -94 15 -121 18
+-114 11z"/>
+    <path d="M4199 3139 c-325 -171 -349 -393 -53 -493 178 -60 485 -80 804 -52
+290 25 274 17 177 91 -56 43 -87 60 -97 55 -31 -15 -301 -35 -480 -34 -540 1
+-676 152 -357 395 127 97 128 103 6 38z"/>
+    <path d="M4334 3001 c-95 -58 -98 -130 -6 -169 57 -25 196 -40 206 -23 5 7 -3
+11 -21 11 -40 0 -157 34 -187 54 -39 25 -35 70 10 112 41 39 41 41 -2 15z"/>
+    <path d="M6725 2933 c-173 -88 -471 -223 -545 -248 -84 -28 -49 -28 53 -1 205
+54 390 136 539 238 73 50 121 90 107 87 -2 0 -71 -34 -154 -76z"/>
+  </g>
+
+  <!-- Ruby outer bevel silhouette -->
+  <polygon points="273,349 352,289 568,241 670,260 808,383 570,798 196,518" fill="url(#ruby-rim)" stroke="#5E0606" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Ruby facets -->
+  <g id="ruby-facets">
+    <polygon points="282,354 356,298 567,252 661,271 605,323 480,366 350,376" fill="url(#fg-table)" stroke="url(#fg-table)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="282,354 350,376 275,433" fill="url(#fg-ul_top)" stroke="url(#fg-ul_top)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="273,349 282,354 275,433 207,516" fill="url(#fg-ul_edge)" stroke="url(#fg-ul_edge)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="207,516 275,433 292,540" fill="url(#fg-l_tri)" stroke="url(#fg-l_tri)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="275,433 350,376 400,437 292,540" fill="url(#fg-c_fl_quad)" stroke="url(#fg-c_fl_quad)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="350,376 480,366 400,437" fill="url(#fg-c_f_top)" stroke="url(#fg-c_f_top)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="292,540 400,437 395,542" fill="url(#fg-c_f_bot)" stroke="url(#fg-c_f_bot)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="400,437 480,366 520,520" fill="url(#fg-c_mid_l)" stroke="url(#fg-c_mid_l)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="400,437 520,520 395,542" fill="url(#fg-c_mid_fl)" stroke="url(#fg-c_mid_fl)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="480,366 592,396 520,520" fill="url(#fg-c_mid_r)" stroke="url(#fg-c_mid_r)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="480,366 605,323 592,396" fill="url(#fg-ur_inner)" stroke="url(#fg-ur_inner)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="605,323 661,271 698,336" fill="url(#fg-ur_top)" stroke="url(#fg-ur_top)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="605,323 698,336 735,444 592,396" fill="url(#fg-ur_quad)" stroke="url(#fg-ur_quad)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="661,271 795,385 698,336" fill="url(#fg-ur_far)" stroke="url(#fg-ur_far)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="698,336 795,385 735,444" fill="url(#fg-r_mid2)" stroke="url(#fg-r_mid2)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="592,396 638,488 520,520" fill="url(#fg-r_inner1)" stroke="url(#fg-r_inner1)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="592,396 735,444 638,488" fill="url(#fg-r_inner2)" stroke="url(#fg-r_inner2)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="735,444 795,385 568,783" fill="url(#fg-r_lower)" stroke="url(#fg-r_lower)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="207,516 292,540 568,783" fill="url(#fg-p_far_l)" stroke="url(#fg-p_far_l)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="292,540 395,542 568,783" fill="url(#fg-p_mid_l)" stroke="url(#fg-p_mid_l)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="395,542 520,520 568,783" fill="url(#fg-p_cent_l)" stroke="url(#fg-p_cent_l)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="520,520 638,488 568,783" fill="url(#fg-p_cent_r)" stroke="url(#fg-p_cent_r)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="638,488 735,444 568,783" fill="url(#fg-p_far_r)" stroke="url(#fg-p_far_r)" stroke-width="0.9" stroke-linejoin="round"/>
+    <polygon points="282,354 356,298 468,274 378,374 350,376" fill="url(#table-sheen)"/>
+    <polygon points="273,349 282,354 275,433 207,516" fill="url(#left-edge-sheen)"/>
+  </g>
+
+  <!-- Specular facet ridge highlights -->
+  <g id="ruby-ridges">
+    <line x1="282" y1="354" x2="356" y2="298" stroke="#FFE6E0" stroke-width="3.6" stroke-linecap="round" opacity="0.9"/>
+    <line x1="356" y1="298" x2="567" y2="252" stroke="#FFA599" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+    <line x1="282" y1="354" x2="350" y2="376" stroke="#FFD8D0" stroke-width="3.2" stroke-linecap="round" opacity="0.84"/>
+    <line x1="350" y1="376" x2="480" y2="366" stroke="#FFA396" stroke-width="2.6" stroke-linecap="round" opacity="0.68"/>
+    <line x1="480" y1="366" x2="605" y2="323" stroke="#FF8A7B" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
+    <line x1="282" y1="354" x2="275" y2="433" stroke="#FFD2CA" stroke-width="3.4" stroke-linecap="round" opacity="0.85"/>
+    <line x1="275" y1="433" x2="207" y2="516" stroke="#FFAEA3" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>
+    <line x1="275" y1="433" x2="350" y2="376" stroke="#FFBAB0" stroke-width="2.6" stroke-linecap="round" opacity="0.72"/>
+    <line x1="275" y1="433" x2="292" y2="540" stroke="#FFC2B9" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
+    <line x1="400" y1="437" x2="350" y2="376" stroke="#FFE2DC" stroke-width="3.8" stroke-linecap="round" opacity="0.88"/>
+    <line x1="400" y1="437" x2="480" y2="366" stroke="#FFD8D0" stroke-width="3.2" stroke-linecap="round" opacity="0.8"/>
+    <line x1="400" y1="437" x2="292" y2="540" stroke="#FFC9C0" stroke-width="3.0" stroke-linecap="round" opacity="0.75"/>
+    <line x1="400" y1="437" x2="395" y2="542" stroke="#FFB8AD" stroke-width="3.0" stroke-linecap="round" opacity="0.72"/>
+    <line x1="400" y1="437" x2="520" y2="520" stroke="#FFA599" stroke-width="2.6" stroke-linecap="round" opacity="0.65"/>
+    <line x1="292" y1="540" x2="395" y2="542" stroke="#FFA89C" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
+    <line x1="395" y1="542" x2="520" y2="520" stroke="#FF8B7D" stroke-width="2.6" stroke-linecap="round" opacity="0.6"/>
+    <line x1="395" y1="542" x2="568" y2="783" stroke="#FF8678" stroke-width="2.4" stroke-linecap="round" opacity="0.48"/>
+    <line x1="480" y1="366" x2="592" y2="396" stroke="#FF7F70" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+    <line x1="605" y1="323" x2="592" y2="396" stroke="#FF8272" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+    <line x1="592" y1="396" x2="735" y2="444" stroke="#FF7565" stroke-width="2.0" stroke-linecap="round" opacity="0.48"/>
+    <line x1="592" y1="396" x2="638" y2="488" stroke="#FF7262" stroke-width="2.2" stroke-linecap="round" opacity="0.48"/>
+    <line x1="520" y1="520" x2="638" y2="488" stroke="#EA4E41" stroke-width="2.2" stroke-linecap="round" opacity="0.48"/>
+    <line x1="638" y1="488" x2="568" y2="783" stroke="#DC3D30" stroke-width="2.0" stroke-linecap="round" opacity="0.44"/>
+  </g>
+
+  <!-- Diagonal facet-aligned star glint at (400, 437) -->
+  <g id="star-glint">
+    <circle cx="400" cy="437" r="52" fill="url(#star-core)"/>
+    <path d="M 346,374 L 403,433 L 474,494 L 397,441 Z" fill="url(#ray-nw-se)"/>
+    <path d="M 458,384 L 404,440 L 332,504 L 396,434 Z" fill="url(#ray-ne-sw)"/>
+    <circle cx="400" cy="437" r="8" fill="#FFFFFF" opacity="0.96"/>
+  </g>
+
+  <!-- Front spinning ribbons crossing seamlessly over the ruby -->
+  <g id="front-rings">
+    <path d="M 275,617 C 420,619 595,582 756,511 L 756,535 C 596,605 422,642 275,638 Z" fill="url(#ring-front-main)"/>
+    <path d="M 154,619 C 258,645 480,625 744,525" fill="none" stroke="url(#ring-front-hi)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M 332,661 C 412,661 486,649 544,632 C 484,654 410,668 332,668 Z" fill="#DF241B" opacity="0.88"/>
+    <path d="M 478,752 C 534,752 592,739 642,715 L 642,729 C 592,752 534,765 478,765 Z" fill="url(#ring-low-front)"/>
+    <path d="M 472,758 C 530,759 588,746 638,722" fill="none" stroke="#FFE0D9" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+  </g>
+</svg>
