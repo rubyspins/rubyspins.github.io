@@ -11,11 +11,11 @@ export ContributeSection = (props: ContributeSectionProps) =>
 
   items := =>
     [
+      { label: c().links.spinel, href: LINKS.ecosystem.spinel }
+      { label: c().links.spinIndex, href: LINKS.ecosystem.spinIndex }
       { label: c().links.roadIssues, href: LINKS.road.issues }
       { label: c().links.spinoffIssues, href: LINKS.spinoff.issues }
-      { label: c().links.spinel, href: LINKS.ecosystem.spinel }
       { label: c().links.spinelGems, href: LINKS.ecosystem.spinelGems }
-      { label: c().links.spinIndex, href: LINKS.ecosystem.spinIndex }
     ]
 
   <section #contribute .section .{s.root}>
