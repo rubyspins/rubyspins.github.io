@@ -51,9 +51,15 @@ export RubyStage = (props: RubyStageProps) =>
   let controller: RubySceneController | null = null
   loading = false
   mounted = true
+  fallbackFlag = false
+
+  markFallback := =>
+    fallbackFlag = true
+    setSceneReady false
+    setFallbackActive true
 
   startScene := async (autoPlay: boolean) =>
-    return if typeof window is "undefined" or not canvasHost? or controller? or loading or fallbackActive()
+    return if typeof window is "undefined" or not canvasHost? or controller? or loading or fallbackFlag
     loading = true
     try
       { mountRubyScene } := await import("./rubyScene.civet")
@@ -62,9 +68,7 @@ export RubyStage = (props: RubyStageProps) =>
         container: canvasHost
         initialPlaying: autoPlay
         onReady: => setSceneReady true
-        onFallback: =>
-          setSceneReady false
-          setFallbackActive true
+        onFallback: markFallback
         onBoost: (mult, clicks) =>
           formatted := mult.toFixed 1
           setClickCount clicks
@@ -76,9 +80,9 @@ export RubyStage = (props: RubyStageProps) =>
       if ctrl?
         controller = ctrl
       else
-        setFallbackActive true
+        markFallback()
     catch
-      setFallbackActive true
+      markFallback()
     finally
       loading = false
 

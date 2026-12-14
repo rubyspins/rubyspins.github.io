@@ -1,0 +1,36 @@
+{ describe, expect, it, afterEach } from vitest
+{ cleanup, fireEvent, render } from @solidjs/testing-library
+{ App } from ../src/app/App.civet
+{ MOTION_STORAGE_KEY } from ../src/domain/rubyPhysics.civet
+
+afterEach =>
+  cleanup()
+  window.localStorage.removeItem MOTION_STORAGE_KEY
+
+describe "Bilingual landing page sections", =>
+  it "renders all core English sections, Road & Spinoff entries, matrix, and contribute links", =>
+    window.localStorage.setItem MOTION_STORAGE_KEY, "paused"
+    { getByRole, getByText } := render => <App locale="en">
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Write Ruby."
+    expect(getByRole "heading", { name: "Road", level: 3 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: "Spinoff", level: 3 }).toBeInTheDocument()
+    expect(getByRole "table").toBeInTheDocument()
+    expect(getByRole "link", { name: "Spinel" }).toHaveAttribute "href", "https://github.com/matz/spinel"
+    expect(getByRole "link", { name: "spin-index" }).toHaveAttribute "href", "https://github.com/matz/spin-index"
+    expect(getByText /Private security reporting \(Road\)/).toBeInTheDocument()
+
+  it "switches Kobalte quick-start tabs between Road, Spinoff, and Roda/Sequel migration", async =>
+    window.localStorage.setItem MOTION_STORAGE_KEY, "paused"
+    { getByRole } := render => <App locale="en">
+    migrateTab := getByRole "tab", { name: "From Roda & Sequel" }
+    fireEvent.click migrateTab
+    await Promise.resolve()
+    expect(migrateTab).toHaveAttribute "aria-selected", "true"
+
+  it "renders complete Japanese sections on locale ja", =>
+    window.localStorage.setItem MOTION_STORAGE_KEY, "paused"
+    { getByRole, getByText } := render => <App locale="ja">
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Ruby で書く。"
+    expect(getByRole "tab", { name: "Roda / Sequel から移行" }).toBeInTheDocument()
+    expect(getByText /検証済みランタイム対応表/).toBeInTheDocument()
+    expect(getByRole "heading", { name: /コピーできる互換性レポートテンプレート/ }).toBeInTheDocument()

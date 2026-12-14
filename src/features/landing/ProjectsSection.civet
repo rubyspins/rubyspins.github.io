@@ -1,0 +1,113 @@
+ExternalLink from lucide-solid/icons/external-link
+{ LINKS } from ../../data/links.civet
+{ VERSIONS } from ../../data/versions.civet
+type { SiteCopy } from ../../i18n/index.civet
+s from ./ProjectsSection.module.sass
+
+export interface ProjectsSectionProps
+  copy: SiteCopy
+
+export ProjectsSection = (props: ProjectsSectionProps) =>
+  p := => props.copy.projects
+
+  <section #projects .section .{s.root}>
+    <div .container>
+      <p .eyebrow>{p().eyebrow}
+      <h2 .section-title>{p().title}
+      <p .section-lead>{p().lead}
+
+      <div .{s.grid}>
+        <article .{s.card}>
+          <div .{s.cardTop}>
+            <div .{s.nameRow}>
+              <h3 .{s.name}>{p().road.name}
+              <span .{s.tag}>{VERSIONS.road.tag}
+            <p .{s.tagline}>{p().road.tagline}
+          <p .{s.desc}>{p().road.description}
+
+          <dl .{s.meta}>
+            <div .{s.metaItem}>
+              <dt .{s.metaTerm}>{p().gemLabel}
+              <dd .{s.metaDef}>
+                <code>{VERSIONS.road.gemName}
+            <div .{s.metaItem}>
+              <dt .{s.metaTerm}>{p().requireLabel}
+              <dd .{s.metaDef}>
+                <code>require "{VERSIONS.road.requirePath}"
+
+          <p .{s.status}>
+            <strong>{p().statusLabel}: 
+            {p().road.status}
+
+          <div .{s.limitsBox}>
+            <h4 .{s.limitsTitle}>{p().limitsHeading}
+            <ul .{s.limitsList}>
+              {p().road.limits.map (limit) =>
+                <li>{limit}
+              }
+
+          <div .{s.links}>
+            <a .{s.extLink} href=LINKS.road.repo rel="noopener noreferrer">
+              <span>{p().links.source}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.road.docs rel="noopener noreferrer">
+              <span>{p().links.docs}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.road.contract rel="noopener noreferrer">
+              <span>{p().links.contract}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.road.changelog rel="noopener noreferrer">
+              <span>{p().links.changelog}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.road.issues rel="noopener noreferrer">
+              <span>{p().links.issues}
+              <ExternalLink size=14 aria-hidden="true">
+
+        <article .{s.card}>
+          <div .{s.cardTop}>
+            <div .{s.nameRow}>
+              <h3 .{s.name}>{p().spinoff.name}
+              <span .{s.tag}>{VERSIONS.spinoff.tag}
+            <p .{s.tagline}>{p().spinoff.tagline}
+          <p .{s.desc}>{p().spinoff.description}
+
+          <dl .{s.meta}>
+            <div .{s.metaItem}>
+              <dt .{s.metaTerm}>{p().gemLabel}
+              <dd .{s.metaDef}>
+                <code>{VERSIONS.spinoff.gemName}
+            <div .{s.metaItem}>
+              <dt .{s.metaTerm}>{p().requireLabel}
+              <dd .{s.metaDef}>
+                <code>require "{VERSIONS.spinoff.requirePath}"
+
+          <p .{s.status}>
+            <strong>{p().statusLabel}: 
+            {p().spinoff.status}
+
+          <div .{s.limitsBox}>
+            <h4 .{s.limitsTitle}>{p().limitsHeading}
+            <ul .{s.limitsList}>
+              {p().spinoff.limits.map (limit) =>
+                <li>{limit}
+              }
+
+          <div .{s.links}>
+            <a .{s.extLink} href=LINKS.spinoff.repo rel="noopener noreferrer">
+              <span>{p().links.source}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.spinoff.docs rel="noopener noreferrer">
+              <span>{p().links.docs}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.spinoff.comingFromSequel rel="noopener noreferrer">
+              <span>{p().links.migrationGuide}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.spinoff.contract rel="noopener noreferrer">
+              <span>{p().links.contract}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.spinoff.changelog rel="noopener noreferrer">
+              <span>{p().links.changelog}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.spinoff.issues rel="noopener noreferrer">
+              <span>{p().links.issues}
+              <ExternalLink size=14 aria-hidden="true">

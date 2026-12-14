@@ -1,0 +1,82 @@
+@use "../styles/abstracts/breakpoints" as *
+@use "../styles/abstracts/palette" as palette
+
+.root
+  border-radius: var(--radius-md)
+  border: 1px solid var(--border)
+  background: var(--surface-code)
+  color: #f3eff7
+  overflow: hidden
+  max-inline-size: 100%
+
+  &__head
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: space-between
+    gap: 0.5rem
+    padding: 0.6rem 0.9rem
+    border-block-end: 1px solid rgba(255, 255, 255, 0.12)
+    background: rgba(255, 255, 255, 0.03)
+
+  &__title
+    font-size: 0.85rem
+    font-weight: 600
+    color: #e4dce9
+    min-inline-size: 0
+
+  &__badge
+    padding: 0.18rem 0.55rem
+    border-radius: var(--radius-pill)
+    background: rgba(225, 29, 72, 0.22)
+    border: 1px solid rgba(251, 113, 133, 0.35)
+    color: palette.$ruby-300
+    font-family: var(--font-mono)
+    font-size: 0.75rem
+    font-weight: 600
+
+  &__headActions
+    display: flex
+    align-items: center
+    gap: 0.5rem
+    margin-inline-start: auto
+
+  &__copyBtn
+    display: inline-flex
+    align-items: center
+    gap: 0.35rem
+    min-block-size: 2.75rem
+    padding: 0.35rem 0.8rem
+    border-radius: var(--radius-pill)
+    border: 1px solid rgba(255, 255, 255, 0.22)
+    background: rgba(255, 255, 255, 0.06)
+    color: #f8f5fb
+    font-size: 0.82rem
+    font-weight: 600
+    cursor: pointer
+    transition: background-color 0.15s ease, border-color 0.15s ease
+    &:hover
+      background: rgba(225, 29, 72, 0.28)
+      border-color: rgba(251, 113, 133, 0.55)
+
+  &__pre
+    margin: 0
+    padding: 1rem 1.05rem
+    overflow-x: auto
+    font-size: 0.84rem
+    line-height: 1.62
+    color: #f5f1f8
+    -webkit-overflow-scrolling: touch
+    +tablet
+      font-size: 0.875rem
+      padding: 1.15rem 1.25rem
+
+@media (forced-colors: active)
+  .root
+    border: 2px solid ButtonText
+    background: Canvas
+    color: CanvasText
+  .root__copyBtn
+    border: 2px solid ButtonText
+    background: ButtonFace
+    color: ButtonText

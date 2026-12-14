@@ -1,0 +1,49 @@
+{ createSignal, Show } from solid-js
+Check from lucide-solid/icons/check
+Copy from lucide-solid/icons/copy
+type { SiteCopy } from ../i18n/index.civet
+s from ./CodeBlock.module.sass
+
+export interface CodeBlockProps
+  code: string
+  caption: string
+  badge?: string
+  copy: SiteCopy
+
+export CodeBlock = (props: CodeBlockProps) =>
+  [copied, setCopied] := createSignal false
+  [announcement, setAnnouncement] := createSignal ""
+  let timer: ReturnType<typeof setTimeout> | null = null
+
+  handleCopy := async =>
+    try
+      await navigator.clipboard?.writeText props.code.trim()
+      setCopied true
+      setAnnouncement props.copy.common.copiedAnnouncement props.caption
+      clearTimeout timer if timer?
+      timer = setTimeout
+        =>
+          setCopied false
+          setAnnouncement ""
+        2200
+    catch
+      # Fallback if clipboard API is restricted.
+
+  <figure .{s.root}>
+    <figcaption .{s.head}>
+      <span .{s.title}>{props.caption}
+      <div .{s.headActions}>
+        <Show when=props.badge>
+          <span .{s.badge}>{props.badge}
+        <button
+          type="button"
+          .{s.copyBtn}
+          aria-label=props.copy.common.copyAria(props.caption)
+          onClick=handleCopy
+        >
+          {copied() ? <Check size=15 aria-hidden="true" /> : <Copy size=15 aria-hidden="true" />}
+          <span>{copied() ? props.copy.common.copied : props.copy.common.copy}
+    <pre .{s.pre}>
+      <code>{props.code.trim()}
+    <span .visually-hidden aria-live="polite" aria-atomic="true">
+      {announcement()}

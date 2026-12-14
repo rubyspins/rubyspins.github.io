@@ -1,0 +1,30 @@
+@use "../../styles/abstracts/breakpoints" as *
+
+.root
+  border-block-start: 1px solid var(--border)
+
+  &__grid
+    display: grid
+    gap: 1.15rem
+    margin-block-start: 2rem
+    +tablet
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+      gap: 1.35rem
+
+  &__card
+    display: grid
+    gap: 0.55rem
+    align-content: start
+    padding: 1.35rem
+    border-radius: var(--radius-md)
+    border: 1px solid var(--border)
+    background: var(--surface)
+    box-shadow: var(--shadow-card)
+
+  &__cardTitle
+    font-size: 1.1rem
+    font-weight: 700
+
+  &__cardBody
+    color: var(--text-muted)
+    font-size: 0.95rem
