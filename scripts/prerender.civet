@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+# Prerenders English (/) and Japanese (/ja/) into dist/ after `vite build`,
+# ensuring complete static HTML, navigation, hreflang, sitemap, and no-JS availability.
+{ mkdirSync, readFileSync, writeFileSync } from node:fs
+{ dirname, join, resolve } from node:path
+{ fileURLToPath } from node:url
+{ createServer } from vite
+
+ROOT := dirname dirname fileURLToPath import.meta.url
+DIST := resolve ROOT, process.argv[2] ?? "dist"
+
+shell := readFileSync join(DIST, "index.html"), "utf8"
+
+server := await createServer
+  root: ROOT
+  configFile: join ROOT, "vite.config.ts"
+  appType: "custom"
+  server: { middlewareMode: true, hmr: false }
+  logLevel: "warn"
+
+try
+  { renderPage } := await server.ssrLoadModule "/src/prerender/renderPage.civet"
+  { buildSitemap, withJsonLd, withPageMeta, withRoot } := await server.ssrLoadModule "/src/prerender/seo.civet"
+  { copyFor } := await server.ssrLoadModule "/src/i18n/index.civet"
+  { LINKS, SITE_ORIGIN } := await server.ssrLoadModule "/src/data/links.civet"
+
+  pages: Array<{ locale: "en" | "ja", path: string, outFile: string }> := [
+    { locale: "en", path: "/", outFile: "index.html" }
+    { locale: "ja", path: "/ja/", outFile: "ja/index.html" }
+  ]
+
+  for page of pages
+    copy := copyFor page.locale
+    markup := await renderPage page.locale
+    throw new Error `Empty prerender output for ${page.path}` unless markup.includes 'id="mission"'
+    jsonLd :=
+      "@context": "https://schema.org"
+      "@type": "Organization"
+      name: "Ruby Spins"
+      url: SITE_ORIGIN
+      description: copy.meta.description
+      sameAs: [LINKS.org, LINKS.road.repo, LINKS.spinoff.repo]
+    html := withJsonLd
+      withPageMeta
+        withRoot shell, markup
+        {
+          locale: page.locale
+          path: page.path
+          title: copy.meta.title
+          description: copy.meta.description
+          image: "/assets/og-card.png"
+        }
+        SITE_ORIGIN
+      jsonLd
+    dest := join DIST, page.outFile
+    mkdirSync dirname(dest), { recursive: true }
+    writeFileSync dest, html
+
+  notFoundHtml := """
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Page Not Found — Ruby Spins</title>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <style>
+          body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0810; color: #f6f2f8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; padding: 1.5rem; }
+          main { max-width: 32rem; text-align: center; }
+          a { color: #ff859d; margin: 0 0.65rem; font-weight: 600; }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>Ruby Spins — 404</h1>
+          <p>The page you requested was not found. / お探しのページは見つかりませんでした。</p>
+          <p><a href="/">English home</a><a href="/ja/" lang="ja">日本語トップ</a></p>
+        </main>
+      </body>
+    </html>
+  """
+  writeFileSync join(DIST, "404.html"), notFoundHtml
+  writeFileSync join(DIST, "sitemap.xml"), buildSitemap SITE_ORIGIN
+  writeFileSync join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
+  writeFileSync join(DIST, ".nojekyll"), ""
+  console.log `Prerendered EN (/) and JA (/ja/) into ${DIST}`
+finally
+  await server.close()

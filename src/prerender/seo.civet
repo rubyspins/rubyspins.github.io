@@ -1,0 +1,87 @@
+# Static HTML SEO metadata, hreflang alternates, JSON-LD, and Solid SSR markup cleanup.
+{ SITE_ORIGIN } from ../data/links.civet
+type { Locale } from ../i18n/index.civet
+
+export interface PageMeta
+  locale: Locale
+  path: string
+  title: string
+  description: string
+  image: string
+
+export escapeHtml = (value: string): string =>
+  value
+    .replaceAll "&", "&amp;"
+    .replaceAll "<", "&lt;"
+    .replaceAll ">", "&gt;"
+    .replaceAll '"', "&quot;"
+
+setTag := (html: string, pattern: RegExp, tag: string): string =>
+  pattern.test(html) ? html.replace(pattern, => tag) : html.replace("</head>", => `  ${tag}\n</head>`)
+
+setMeta := (html: string, attr: "name" | "property", key: string, content: string): string =>
+  setTag html, new RegExp(`<meta ${attr}="${key}"[^>]*>`), `<meta ${attr}="${key}" content="${escapeHtml content}" />`
+
+export cleanMarkup = (markup: string): string =>
+  markup
+    .replace(/\s(?:data-hk="[^"]*"|_hk=(?:"[^"]*"|[^\s>]+))/g, "")
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
+
+export withRoot = (html: string, markup: string): string =>
+  html.replace '<div id="root"></div>', => `<div id="root">${markup}</div>`
+
+export withPageMeta = (html: string, page: PageMeta, origin: string = SITE_ORIGIN): string =>
+  url := `${origin}${page.path}`
+  enUrl := `${origin}/`
+  jaUrl := `${origin}/ja/`
+  imageUrl := /^https?:\/\//.test(page.image) ? page.image : `${origin}${page.image}`
+
+  out = html.replace /<html\s+lang="[^"]*"/, => `<html lang="${page.locale}"`
+  out = out.replace /<title>[\s\S]*?<\/title>/, => `<title>${escapeHtml page.title}</title>`
+  out = setMeta out, "name", "description", page.description
+  out = setTag out, /<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escapeHtml url}" />`
+
+  alternates := [
+    `<link rel="alternate" hreflang="en" href="${escapeHtml enUrl}" />`
+    `<link rel="alternate" hreflang="ja" href="${escapeHtml jaUrl}" />`
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml enUrl}" />`
+  ].join "\n    "
+  out = out.replace "</head>", => `    ${alternates}\n  </head>`
+
+  out = setMeta out, "property", "og:type", "website"
+  out = setMeta out, "property", "og:locale", page.locale is "ja" ? "ja_JP" : "en_US"
+  out = setMeta out, "property", "og:title", page.title
+  out = setMeta out, "property", "og:description", page.description
+  out = setMeta out, "property", "og:url", url
+  out = setMeta out, "property", "og:image", imageUrl
+  out = setMeta out, "property", "og:image:alt", page.title
+  out = setMeta out, "name", "twitter:title", page.title
+  out = setMeta out, "name", "twitter:description", page.description
+  out = setMeta out, "name", "twitter:image", imageUrl
+  out
+
+export withJsonLd = (html: string, data: object): string =>
+  json := JSON.stringify(data).replaceAll "<", "\\u003c"
+  html.replace "</head>", => `    <script type="application/ld+json">${json}</script>\n  </head>`
+
+export buildSitemap = (origin: string = SITE_ORIGIN): string =>
+  enUrl := escapeHtml `${origin}/`
+  jaUrl := escapeHtml `${origin}/ja/`
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+    "  <url>"
+    `    <loc>${enUrl}</loc>`
+    `    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />`
+    `    <xhtml:link rel="alternate" hreflang="ja" href="${jaUrl}" />`
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${enUrl}" />`
+    "  </url>"
+    "  <url>"
+    `    <loc>${jaUrl}</loc>`
+    `    <xhtml:link rel="alternate" hreflang="en" href="${enUrl}" />`
+    `    <xhtml:link rel="alternate" hreflang="ja" href="${jaUrl}" />`
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${enUrl}" />`
+    "  </url>"
+    "</urlset>"
+    ""
+  ].join "\n"

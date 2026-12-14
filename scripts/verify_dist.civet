@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+# Verifies built Pages output in dist/: bilingual static HTML, anchors, assets, hreflang,
+# zero private/local path leaks, and Safari 15 bundle safety.
+{ existsSync, readdirSync, readFileSync } from node:fs
+{ dirname, join, resolve } from node:path
+{ fileURLToPath } from node:url
+
+ROOT := dirname dirname fileURLToPath import.meta.url
+DIST := resolve ROOT, process.argv[2] ?? "dist"
+
+errors: string[] := []
+assert := (cond: boolean, msg: string) =>
+  errors.push msg unless cond
+
+requiredFiles := [
+  "index.html"
+  "ja/index.html"
+  "404.html"
+  "sitemap.xml"
+  "robots.txt"
+  ".nojekyll"
+  "favicon.svg"
+  "assets/ruby.glb"
+  "assets/ruby-still.webp"
+  "assets/ruby-still.png"
+  "assets/og-card.png"
+  "assets/ruby-spins-logo-top.svg"
+]
+
+for rel of requiredFiles
+  assert existsSync(join DIST, rel), `Missing required output file: ${rel}`
+
+verifyHtmlPage := (rel: string, expectedLang: "en" | "ja", expectedHeading: string) =>
+  full := join DIST, rel
+  return unless existsSync full
+  html := readFileSync full, "utf8"
+  assert html.includes(`<html lang="${expectedLang}"`), `${rel}: missing lang="${expectedLang}"`
+  assert html.includes(expectedHeading), `${rel}: missing prerendered headline "${expectedHeading}"`
+  assert html.includes('hreflang="en"'), `${rel}: missing hreflang="en"`
+  assert html.includes('hreflang="ja"'), `${rel}: missing hreflang="ja"`
+  assert html.includes('hreflang="x-default"'), `${rel}: missing hreflang="x-default"`
+  assert html.includes('rel="canonical"'), `${rel}: missing canonical link`
+  assert html.includes("/assets/ruby-still.png"), `${rel}: missing static Blender ruby fallback`
+  assert html.includes("<table"), `${rel}: missing runtime matrix table`
+  assert not html.includes("data-hk="), `${rel}: stray hydration key found`
+
+  # Verify every internal hash anchor (#id) points to a real id in the same document
+  ids := new Set<string>()
+  for m of html.matchAll /\bid="([^"]+)"/g
+    ids.add m[1]!
+  for m of html.matchAll /href="#([^"]+)"/g
+    target := m[1]!
+    assert ids.has(target), `${rel}: broken internal anchor #${target}`
+
+  # Verify every local asset reference exists in dist/
+  for m of html.matchAll /(?:src|href|srcset)="(\/(?:assets\/[^"\s,]+|favicon\.svg))"/g
+    assetRel := m[1]!.replace /^\//, ""
+    assert existsSync(join DIST, assetRel), `${rel}: missing referenced local asset ${m[1]}`
+
+verifyHtmlPage "index.html", "en", "Write Ruby."
+verifyHtmlPage "ja/index.html", "ja", "Ruby で書く。"
+
+# Scan built files for private/local path leaks and Safari 15 lookbehind syntax hazards
+forbiddenPatterns := [
+  /\/Users\//
+  /japan_dojo_games/
+  /dojo-platform/
+  /ruby-spins\/docs/
+  /ballet|mise\.japan|jibiki\.japan/i
+]
+
+walk := (dir: string): string[] =>
+  out: string[] := []
+  for entry of readdirSync(dir, { withFileTypes: true })
+    full := join dir, entry.name
+    if entry.isDirectory()
+      out.push ...walk full
+    else
+      out.push full
+  out
+
+for file of walk DIST
+  if /\.(?:html|js|css|xml|txt)$/.test file
+    content := readFileSync file, "utf8"
+    for pat of forbiddenPatterns
+      assert not pat.test(content), `${file}: matched forbidden internal pattern ${pat}`
+  if /\.js$/.test file
+    js := readFileSync file, "utf8"
+    assert not /\(\?<[=!]/.test(js), `${file}: contains regex lookbehind unsupported in Safari 15.6`
+
+if errors.length > 0
+  console.error "dist verification failed:"
+  for err of errors
+    console.error `  - ${err}`
+  process.exit 1
+
+console.log `Verified ${DIST}: EN (/), JA (/ja/), anchors, assets, hreflang, hygiene, and Safari 15 safety passed.`

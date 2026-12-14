@@ -1,0 +1,40 @@
+{ describe, expect, it } from vitest
+{ buildSitemap, cleanMarkup, escapeHtml, withJsonLd, withPageMeta, withRoot } from ../src/prerender/seo.civet
+
+describe "SEO and prerender helpers", =>
+  it "escapes HTML special characters safely", =>
+    expect(escapeHtml 'A & "B" <C>').toBe "A &amp; &quot;B&quot; &lt;C&gt;"
+
+  it "strips Solid hydration keys and inline scripts from static markup", =>
+    raw := '<div data-hk="0-1" _hk="1"><p>Hello</p><script>alert(1)</script></div>'
+    expect(cleanMarkup raw).toBe "<div><p>Hello</p></div>"
+
+  it "injects locale lang, canonical, hreflang alternates, OG tags, and JSON-LD", =>
+    shell := '<!doctype html><html lang="en"><head><title>Old</title></head><body><div id="root"></div></body></html>'
+    out := withJsonLd
+      withPageMeta
+        withRoot shell, "<main>Hi</main>"
+        {
+          locale: "ja"
+          path: "/ja/"
+          title: "Ruby Spins 日本語"
+          description: "説明"
+          image: "/assets/og-card.png"
+        }
+        "https://rubyspins.org"
+      { "@type": "Organization", name: "Ruby Spins" }
+
+    expect(out).toContain '<html lang="ja">'
+    expect(out).toContain "<title>Ruby Spins 日本語</title>"
+    expect(out).toContain '<link rel="canonical" href="https://rubyspins.org/ja/" />'
+    expect(out).toContain 'hreflang="en" href="https://rubyspins.org/"'
+    expect(out).toContain 'hreflang="ja" href="https://rubyspins.org/ja/"'
+    expect(out).toContain 'property="og:locale" content="ja_JP"'
+    expect(out).toContain "<div id=\"root\"><main>Hi</main></div>"
+    expect(out).toContain 'application/ld+json'
+
+  it "builds a bilingual sitemap with xhtml hreflang links", =>
+    xml := buildSitemap "https://rubyspins.org"
+    expect(xml).toContain "<loc>https://rubyspins.org/</loc>"
+    expect(xml).toContain "<loc>https://rubyspins.org/ja/</loc>"
+    expect(xml).toContain 'hreflang="x-default"'

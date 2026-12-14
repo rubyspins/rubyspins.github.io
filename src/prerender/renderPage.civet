@@ -1,0 +1,9 @@
+# Server-renders the full page markup for one locale during static prerendering.
+{ renderToStream } from @solidjs/web
+App from ../app/App.civet
+type { Locale } from ../i18n/index.civet
+{ cleanMarkup } from ./seo.civet
+
+export renderPage = async (locale: Locale): Promise<string> =>
+  html := await renderToStream (=> <App {locale} />), { noScripts: true }
+  cleanMarkup html
