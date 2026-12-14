@@ -29,3 +29,25 @@
     transition: opacity 0.28s ease
     &--ready
       opacity: 1
+
+  // Visually hidden by default to preserve clean stage; appears cleanly on keyboard focus
+  &__srMotionBtn
+    &:focus-visible
+      position: absolute
+      inset-block-end: 0.75rem
+      inset-inline-start: 50%
+      transform: translateX(-50%)
+      z-index: 4
+      display: inline-flex
+      align-items: center
+      justify-content: center
+      min-block-size: 2.75rem
+      padding: 0.45rem 1rem
+      border-radius: var(--radius-pill)
+      border: 1px solid var(--border-strong)
+      background: var(--surface)
+      color: var(--text)
+      font-size: 0.88rem
+      font-weight: 600
+      white-space: nowrap
+      cursor: pointer

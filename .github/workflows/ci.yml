@@ -22,3 +22,45 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: bin/test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-dist
+          path: dist
+
+  verify-snippets:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      SPINEL_SHA: 2cee0d0120746651d799d2841bee69864037b041
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-dist
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libffi-dev bison rake
+      - name: Cache pinned Spinel build
+        id: spinel-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/spinel-pin
+          key: spinel-${{ runner.os }}-${{ env.SPINEL_SHA }}
+      - name: Build pinned Spinel if not cached
+        if: steps.spinel-cache.outputs.cache-hit != 'true'
+        run: |
+          git clone https://github.com/matz/spinel.git ~/spinel-pin
+          cd ~/spinel-pin
+          git checkout "$SPINEL_SHA"
+          rake
+      - name: Verify extracted EN/JA homepage snippets on CRuby and Spinel
+        env:
+          SPINEL_ROOT: /home/runner/spinel-pin
+          REQUIRE_SPINEL: "1"
+        run: node ./scripts/verify_snippets.mjs dist

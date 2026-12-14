@@ -1,0 +1,104 @@
+{
+  COMPLETE_APP_RB
+  COMPLETE_CLEANUP_COMMANDS
+  COMPLETE_CONFIG_RU
+  COMPLETE_CRUBY_COMMANDS
+  COMPLETE_CURL_COMMANDS
+  COMPLETE_DB_RB
+  COMPLETE_GEMFILE
+  COMPLETE_SERVER_RB
+  COMPLETE_SPINEL_COMMANDS
+} from ../../data/codeExamples.civet
+type { SiteCopy } from ../../i18n/index.civet
+{ CodeBlock } from ../../ui/CodeBlock.civet
+s from ./CompleteExampleSection.module.sass
+
+export interface CompleteExampleSectionProps
+  copy: SiteCopy
+
+export CompleteExampleSection = (props: CompleteExampleSectionProps) =>
+  ex := => props.copy.completeExample
+
+  <section #complete-example .section .{s.root}>
+    <div .container>
+      <h2 .section-title>{ex().title}
+      <p .section-lead>{ex().lead}
+
+      <aside .{s.note}>
+        <h3 .{s.noteTitle}>{ex().noteTitle}
+        <p .{s.noteBody}>{ex().noteBody}
+
+      <div .{s.group}>
+        <h3 .{s.subTitle}>{ex().layoutTitle}
+        <p .{s.subBody}>{ex().layoutBody}
+
+        <div .{s.grid}>
+          <CodeBlock
+            code=COMPLETE_GEMFILE
+            caption=ex().captions.gemfile
+            snippetId="complete-gemfile"
+            copy=props.copy
+          >
+          <CodeBlock
+            code=COMPLETE_CONFIG_RU
+            caption=ex().captions.configRu
+            snippetId="complete-config-ru"
+            copy=props.copy
+          >
+
+        <div .{s.grid}>
+          <CodeBlock
+            code=COMPLETE_DB_RB
+            caption=ex().captions.db
+            snippetId="complete-db"
+            copy=props.copy
+          >
+          <CodeBlock
+            code=COMPLETE_APP_RB
+            caption=ex().captions.app
+            snippetId="complete-app"
+            copy=props.copy
+          >
+
+        <CodeBlock
+          code=COMPLETE_SERVER_RB
+          caption=ex().captions.server
+          snippetId="complete-server"
+          copy=props.copy
+        >
+
+      <div .{s.group}>
+        <h3 .{s.subTitle}>{ex().runTitle}
+        <div .{s.grid}>
+          <CodeBlock
+            code=COMPLETE_CRUBY_COMMANDS
+            caption=ex().captions.cruby
+            language="shell"
+            snippetId="complete-cruby"
+            copy=props.copy
+          >
+          <CodeBlock
+            code=COMPLETE_SPINEL_COMMANDS
+            caption=ex().captions.spinel
+            language="shell"
+            snippetId="complete-spinel"
+            copy=props.copy
+          >
+
+      <div .{s.group}>
+        <h3 .{s.subTitle}>{ex().verifyTitle}
+        <div .{s.grid}>
+          <CodeBlock
+            code=COMPLETE_CURL_COMMANDS
+            caption=ex().captions.curl
+            language="shell"
+            snippetId="complete-curl"
+            copy=props.copy
+          >
+          <CodeBlock
+            code=COMPLETE_CLEANUP_COMMANDS
+            caption=ex().captions.cleanup
+            language="shell"
+            snippetId="complete-cleanup"
+            copy=props.copy
+          >

@@ -9,6 +9,8 @@ export interface CodeBlockProps
   code: string
   caption: string
   badge?: string
+  language?: "ruby" | "shell"
+  snippetId?: string
   copy: SiteCopy
 
 tokenClass := (kind: RubyTokenKind): string | undefined =>
@@ -24,16 +26,23 @@ tokenClass := (kind: RubyTokenKind): string | undefined =>
     when "operator" then s.tokOperator
     else undefined
 
+highlightShellLines := (source: string): Array<{ comment: boolean, text: string }> =>
+  lines := source.split "\n"
+  lines.map (line, idx) =>
+    suffix := idx < lines.length - 1 ? "\n" : ""
+    { comment: /^\s*#/.test(line), text: `${line}${suffix}` }
+
 export CodeBlock = (props: CodeBlockProps) =>
   [copied, setCopied] := createSignal false
   [announcement, setAnnouncement] := createSignal ""
   let timer: ReturnType<typeof setTimeout> | null = null
 
-  tokens := => highlightRuby props.code.trim()
+  trimmed := => props.code.trim()
+  lang := => props.language ?? "ruby"
 
   handleCopy := async =>
     try
-      await navigator.clipboard?.writeText props.code.trim()
+      await navigator.clipboard?.writeText trimmed()
       setCopied true
       setAnnouncement props.copy.common.copiedAnnouncement props.caption
       clearTimeout timer if timer?
@@ -45,7 +54,7 @@ export CodeBlock = (props: CodeBlockProps) =>
     catch
       # Fallback if clipboard API is restricted.
 
-  <figure .{s.root}>
+  <figure .{s.root} data-snippet=props.snippetId>
     <figcaption .{s.head}>
       <span .{s.title}>{props.caption}
       <div .{s.headActions}>
@@ -61,9 +70,12 @@ export CodeBlock = (props: CodeBlockProps) =>
           <span>{copied() ? props.copy.common.copied : props.copy.common.copy}
     <pre .{s.pre}>
       <code>
-        {tokens().map (tok) =>
-          cls := tokenClass tok.kind
-          cls? ? <span class=cls>{tok.text}</span> : tok.text
+        {lang() is "shell"
+          ? highlightShellLines(trimmed()).map (seg) =>
+              seg.comment ? <span class=s.tokComment>{seg.text}</span> : seg.text
+          : highlightRuby(trimmed()).map (tok) =>
+              cls := tokenClass tok.kind
+              cls? ? <span class=cls>{tok.text}</span> : tok.text
         }
     <span .visually-hidden aria-live="polite" aria-atomic="true">
       {announcement()}

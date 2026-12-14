@@ -1,0 +1,44 @@
+@use "../../styles/abstracts/breakpoints" as *
+
+.root
+  border-block-start: 1px solid var(--border)
+
+  &__note
+    margin-block-start: 1.5rem
+    padding: 1rem 1.2rem
+    border-radius: var(--radius-md)
+    border: 1px solid var(--accent-border)
+    background: var(--accent-soft)
+
+  &__noteTitle
+    font-size: 0.96rem
+    font-weight: 700
+    margin-block-end: 0.35rem
+
+  &__noteBody
+    color: var(--text-muted)
+    font-size: 0.93rem
+    line-height: 1.6
+
+  &__group
+    display: grid
+    gap: 1rem
+    margin-block-start: 2rem
+    min-inline-size: 0
+
+  &__subTitle
+    font-size: 1.08rem
+    font-weight: 700
+
+  &__subBody
+    color: var(--text-muted)
+    font-size: 0.95rem
+    max-inline-size: 68ch
+
+  &__grid
+    display: grid
+    gap: 1rem
+    min-inline-size: 0
+    +desktop
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+      align-items: start

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // End-to-end browser verification for Ruby Spins against `bin/preview` (dist/).
-// Checks viewports (1280, 768, 375, 320), EN & JA, dark & light themes, 200% zoom,
-// live Three.js click-to-spin-faster, pause/resume persistence, reduced motion,
-// disabled JavaScript, WebGL failure fallback, keyboard nav, and captures visual media.
+// Checks viewports (1440, 1280, 768, 375, 320), EN & JA, dark & light themes, 200% zoom,
+// live Three.js click-to-spin-faster, keyboard pause/resume persistence, Copy button parity,
+// snippet caption & complete-example anchor, reduced motion, disabled JS, and WebGL fallback.
 import { spawn } from "node:child_process"
 import { copyFileSync, mkdirSync, rmSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -52,14 +52,16 @@ try {
     browser = await chromium.launch({ headless: true, channel: "chrome", args: launchArgs })
   }
 
-  // 1. Viewport, theme, and locale layout matrix (including iPhone SE 1st gen 320x568)
+  // 1. Viewport, theme, and locale layout matrix (including 1440px, 375px dark/light, and 320px iPhone SE)
   const matrix = [
-    { name: "en-desktop-dark", path: "/", width: 1280, height: 800, theme: "dark", save: true },
-    { name: "en-desktop-light", path: "/", width: 1280, height: 800, theme: "light", save: true },
-    { name: "ja-desktop-dark", path: "/ja/", width: 1280, height: 800, theme: "dark", save: true },
+    { name: "en-1440-dark", path: "/", width: 1440, height: 900, theme: "dark", save: true },
+    { name: "en-1440-light", path: "/", width: 1440, height: 900, theme: "light", save: true },
+    { name: "ja-1440-dark", path: "/ja/", width: 1440, height: 900, theme: "dark", save: true },
+    { name: "ja-1440-light", path: "/ja/", width: 1440, height: 900, theme: "light", save: false },
     { name: "en-tablet", path: "/", width: 768, height: 1024, theme: "dark", save: false },
-    { name: "en-mobile-375", path: "/", width: 375, height: 667, theme: "dark", save: true },
-    { name: "ja-mobile-375", path: "/ja/", width: 375, height: 667, theme: "dark", save: true },
+    { name: "en-mobile-375-dark", path: "/", width: 375, height: 667, theme: "dark", save: true },
+    { name: "en-mobile-375-light", path: "/", width: 375, height: 667, theme: "light", save: true },
+    { name: "ja-mobile-375-dark", path: "/ja/", width: 375, height: 667, theme: "dark", save: true },
     { name: "en-iphone-se-320", path: "/", width: 320, height: 568, theme: "dark", save: true },
     { name: "en-iphone-se-320-light", path: "/", width: 320, height: 568, theme: "light", save: false },
     { name: "ja-iphone-se-320", path: "/ja/", width: 320, height: 568, theme: "dark", save: false },
@@ -86,18 +88,21 @@ try {
 
     await page.goto(`${BASE}${item.path}`, { waitUntil: "networkidle" })
     await page.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
-    await page.waitForTimeout(1350)
+    await page.waitForTimeout(1600)
 
     const metrics = await page.evaluate(() => {
       const html = document.documentElement
       const h1 = document.querySelector("h1")
       const cta = document.querySelector('a[href="#projects"]')
+      const caption = document.querySelector('[data-testid="snippet-caption"]')
+      const captionLink = caption?.querySelector('a[href="#complete-example"]')
       const headerBtns = Array.from(document.querySelectorAll("header button, header a[lang]"))
       const minTouch = headerBtns.reduce((min, el) => {
         const r = el.getBoundingClientRect()
         if (r.width === 0 || r.height === 0) return min
         return Math.min(min, r.height)
       }, 999)
+      const captionRect = caption ? caption.getBoundingClientRect() : null
       return {
         overflow: html.scrollWidth - window.innerWidth,
         h1Top: h1 ? h1.getBoundingClientRect().top : -1,
@@ -106,6 +111,9 @@ try {
         minTouch,
         theme: html.getAttribute("data-theme"),
         lang: html.getAttribute("lang"),
+        captionVisible: Boolean(captionRect && captionRect.width > 100 && captionRect.height > 12),
+        hasCompleteLink: Boolean(captionLink),
+        hasCompleteSection: Boolean(document.querySelector("#complete-example")),
       }
     })
 
@@ -113,6 +121,8 @@ try {
     assert(metrics.overflow <= 0, `${item.name}: horizontal overflow of ${metrics.overflow}px`)
     assert(metrics.theme === item.theme, `${item.name}: expected theme ${item.theme}, got ${metrics.theme}`)
     assert(metrics.minTouch >= 43.5, `${item.name}: header touch target ${metrics.minTouch}px < 44px`)
+    assert(metrics.captionVisible && metrics.hasCompleteLink, `${item.name}: snippet caption or #complete-example link missing`)
+    assert(metrics.hasCompleteSection, `${item.name}: #complete-example section missing`)
     if (item.width <= 375) {
       assert(metrics.h1Top >= 0 && metrics.h1Top < 220, `${item.name}: H1 not above fold (top=${metrics.h1Top})`)
       assert(metrics.ctaBottom <= metrics.innerHeight, `${item.name}: primary CTA below fold (${metrics.ctaBottom} > ${metrics.innerHeight})`)
@@ -125,14 +135,27 @@ try {
     await ctx.close()
   }
 
-  // 2. Interactive 3D click-to-spin-faster + video recording of rotation and acceleration
+  // 2. Interactive 3D click-to-spin-faster, Copy button parity (EN vs JA), keyboard pause/resume, & video
   rmSync(videoTmpDir, { recursive: true, force: true })
   mkdirSync(videoTmpDir, { recursive: true })
   const recCtx = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
-    recordVideo: CAPTURE_DIR ? { dir: videoTmpDir, size: { width: 1280, height: 800 } } : undefined,
+    viewport: { width: 1440, height: 900 },
+    recordVideo: CAPTURE_DIR ? { dir: videoTmpDir, size: { width: 1440, height: 900 } } : undefined,
   })
   const recPage = await recCtx.newPage()
+  await recPage.addInitScript(() => {
+    window.localStorage.setItem("rubyspins:theme", "dark")
+    window.__copied = []
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text) => {
+          window.__copied.push(text)
+        },
+      },
+      configurable: true,
+    })
+  })
+
   await recPage.goto(`${BASE}/`, { waitUntil: "networkidle" })
   await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
   await recPage.waitForTimeout(1800)
@@ -143,15 +166,15 @@ try {
   const beamBox = await recPage.locator('[data-testid="hero-beam"] canvas').boundingBox()
   assert(beamBox && beamBox.width > 600 && beamBox.height > 400, "Hero beam WebGL canvas missing or failed to compile")
 
-  // Click directly on the spinning ruby 3 times to accelerate spin and brighten refracted rays
+  // Click directly on the spinning ruby 3 times to accelerate spin and intensify dispersion
   const cx = canvasBox.x + canvasBox.width / 2
   const cy = canvasBox.y + canvasBox.height / 2
   await recPage.mouse.click(cx, cy)
-  await recPage.waitForTimeout(450)
+  await recPage.waitForTimeout(400)
   await recPage.mouse.click(cx, cy)
-  await recPage.waitForTimeout(450)
+  await recPage.waitForTimeout(400)
   await recPage.mouse.click(cx, cy)
-  await recPage.waitForTimeout(2200)
+  await recPage.waitForTimeout(1800)
 
   const clicksAttr = await recPage.locator('[data-testid="ruby-stage"]').getAttribute("data-clicks")
   assert(Number(clicksAttr) >= 3, `Expected >= 3 ruby clicks registered, got ${clicksAttr}`)
@@ -159,21 +182,38 @@ try {
     await recPage.screenshot({ path: join(CAPTURE_DIR, "en-ruby-boosted.png"), fullPage: false })
   }
 
-  // Verify zero buttons, zero speed-counter text, and zero static-image swap inside the live 3D ruby stage
-  const stageButtons = await recPage.locator('[data-testid="ruby-stage"] button').count()
-  const stageText = (await recPage.locator('[data-testid="ruby-stage"]').textContent())?.trim() || ""
+  // Verify zero static fallback <img> during live 3D playback and motion button is visually hidden when unfocused
   const liveImgs = await recPage.locator('[data-testid="ruby-stage"] img').count()
-  assert(stageButtons === 0, `Expected 0 control buttons in ruby stage, got ${stageButtons}`)
-  assert(stageText === "", `Expected zero counter/caption text in ruby stage, got "${stageText}"`)
   assert(liveImgs === 0, `Expected 0 static fallback <img> elements during live 3D playback, got ${liveImgs}`)
+  const motionBtnSizeUnfocused = await recPage.locator('[data-testid="motion-toggle"]').boundingBox()
+  assert(motionBtnSizeUnfocused && motionBtnSizeUnfocused.width <= 2 && motionBtnSizeUnfocused.height <= 2, "Motion toggle should remain visually hidden until keyboard focus")
 
-  // Language switch preserving active section hash
-  await recPage.goto(`${BASE}/#contribute`, { waitUntil: "networkidle" })
-  const jaSwitchHref = await recPage.getByRole("link", { name: "Switch to Japanese" }).getAttribute("href")
-  assert(jaSwitchHref === "/ja/#contribute", `Expected /ja/#contribute, got ${jaSwitchHref}`)
+  // Keyboard pause/resume persistence via focus + Enter
+  await recPage.locator('[data-testid="motion-toggle"]').focus()
+  await recPage.keyboard.press("Enter")
+  await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="paused"]')
+  await recPage.reload({ waitUntil: "networkidle" })
+  const pausedAfterReload = await recPage.locator('[data-testid="ruby-stage"]').getAttribute("data-motion-state")
+  assert(pausedAfterReload === "paused", `Expected paused state to persist across reload, got ${pausedAfterReload}`)
+  await recPage.locator('[data-testid="motion-toggle"]').focus()
+  await recPage.keyboard.press("Enter")
+  await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
+
+  // Copy button verification on EN hero cards
+  await recPage.locator('[data-snippet="hero-app"] button').click()
+  await recPage.locator('[data-snippet="hero-db"] button').click()
+  const enCopied = await recPage.evaluate(() => window.__copied.slice())
+  assert(enCopied.length === 2 && enCopied[0].includes('require "road"') && enCopied[1].includes('require "spinoff"'), "EN Copy buttons did not copy expected Ruby snippets")
+
+  // Switch to JA preserving #complete-example hash and verify identical Copy contents
+  await recPage.goto(`${BASE}/#complete-example`, { waitUntil: "networkidle" })
   await recPage.getByRole("link", { name: "Switch to Japanese" }).click()
   await recPage.waitForLoadState("networkidle")
-  assert(recPage.url().endsWith("/ja/#contribute"), `Expected URL ending in /ja/#contribute, got ${recPage.url()}`)
+  assert(recPage.url().endsWith("/ja/#complete-example"), `Expected URL ending in /ja/#complete-example, got ${recPage.url()}`)
+  await recPage.locator('[data-snippet="hero-app"] button').click()
+  await recPage.locator('[data-snippet="hero-db"] button').click()
+  const jaCopied = await recPage.evaluate(() => window.__copied.slice())
+  assert(jaCopied[0] === enCopied[0] && jaCopied[1] === enCopied[1], "JA Copy button contents differed from EN")
 
   const videoPath = CAPTURE_DIR ? await recPage.video()?.path() : null
   await recCtx.close()
@@ -181,10 +221,10 @@ try {
     copyFileSync(videoPath, join(CAPTURE_DIR, "ruby-rotation.webm"))
   }
   rmSync(videoTmpDir, { recursive: true, force: true })
-  console.log(`PASS live 3D click-boost (clicks=${clicksAttr}), zero stage clutter, and hash-preserving EN->JA switch`)
+  console.log(`PASS live 3D click-boost (clicks=${clicksAttr}), keyboard pause/resume persistence, EN/JA Copy parity, and hash switch`)
 
   // 3. Reduced motion defaults to paused with Blender still
-  const rmCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" })
+  const rmCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" })
   const rmPage = await rmCtx.newPage()
   await rmPage.goto(`${BASE}/`, { waitUntil: "networkidle" })
   const rmState = await rmPage.locator('[data-testid="ruby-stage"]').getAttribute("data-motion-state")
@@ -192,8 +232,8 @@ try {
   await rmCtx.close()
   console.log("PASS prefers-reduced-motion defaults to paused Blender still")
 
-  // 4. Disabled JavaScript renders complete EN & JA content, still fallback, and both code blocks
-  const noJsCtx = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false })
+  // 4. Disabled JavaScript renders complete EN & JA content, still fallback, caption, and complete example
+  const noJsCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false })
   const noJsPage = await noJsCtx.newPage()
   await noJsPage.goto(`${BASE}/`, { waitUntil: "domcontentloaded" })
   const noJsCheck = await noJsPage.evaluate(() => {
@@ -201,20 +241,21 @@ try {
     const img = document.querySelector('[data-testid="ruby-stage"] img')
     const imgRect = img ? img.getBoundingClientRect() : null
     const codeBlocks = document.querySelectorAll("pre code").length
-    return { h1, imgHeight: imgRect?.height ?? 0, codeBlocks }
+    const hasComplete = Boolean(document.querySelector("#complete-example"))
+    return { h1, imgHeight: imgRect?.height ?? 0, codeBlocks, hasComplete }
   })
-  assert(noJsCheck.h1.includes("Write Ruby. Ship native binaries."), "No-JS EN page missing headline")
+  assert(noJsCheck.h1.includes("Let's spin up Ruby!"), "No-JS EN page missing headline")
   assert(noJsCheck.imgHeight > 200, `No-JS fallback still collapsed (height=${noJsCheck.imgHeight})`)
-  assert(noJsCheck.codeBlocks === 2, `Expected 2 code blocks visible without JS, got ${noJsCheck.codeBlocks}`)
+  assert(noJsCheck.codeBlocks >= 10 && noJsCheck.hasComplete, `Expected hero + complete example code blocks without JS, got ${noJsCheck.codeBlocks}`)
   await noJsPage.locator('header a[lang="ja"]').click()
   await noJsPage.waitForLoadState("domcontentloaded")
   const jaNoJsH1 = await noJsPage.locator("h1").textContent()
-  assert(jaNoJsH1?.includes("Ruby で書く。ネイティブバイナリで届ける。"), "No-JS language switch to /ja/ failed")
+  assert(jaNoJsH1?.includes("さあ、Ruby をスピンアップ！"), "No-JS language switch to /ja/ failed")
   await noJsCtx.close()
-  console.log("PASS no-JS full content, 1:1 Blender still fallback, both Ruby examples, and EN->JA navigation")
+  console.log("PASS no-JS full content, Blender still fallback, complete example, and EN->JA navigation")
 
-  // 5. Missing WebGL graphics failure gracefully falls back while preserving layout space
-  const noGlCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  // 5. Missing WebGL gracefully falls back while preserving layout space
+  const noGlCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   const noGlPage = await noGlCtx.newPage()
   await noGlPage.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null

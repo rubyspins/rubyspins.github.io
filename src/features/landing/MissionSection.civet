@@ -9,6 +9,7 @@ export MissionSection = (props: MissionSectionProps) =>
     <div .container>
       <h2 .section-title>{props.copy.mission.title}
       <p .section-lead>{props.copy.mission.lead}
+      <p .section-lead .{s.leadSecondary}>{props.copy.mission.leadSecondary}
 
       <div .{s.grid}>
         {props.copy.mission.pillars.map (pillar) =>

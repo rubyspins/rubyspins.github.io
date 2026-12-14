@@ -1,19 +1,28 @@
 { describe, expect, it, afterEach, vi } from vitest
-{ cleanup, render } from @solidjs/testing-library
+{ cleanup, fireEvent, render } from @solidjs/testing-library
 { RubyStage } from ../src/features/rubyStage/RubyStage.civet
+{ EN } from ../src/i18n/en.civet
+{ MOTION_STORAGE_KEY } from ../src/domain/rubyPhysics.civet
 
 afterEach =>
   cleanup()
   vi.restoreAllMocks()
+  window.localStorage.removeItem MOTION_STORAGE_KEY
 
 describe "RubyStage", =>
-  it "does not mount a static fallback image during normal 3D load and keeps zero control clutter", =>
-    { container } := render => <RubyStage>
-    # Only the <noscript> tag holds the static image for no-JS; normal JS renders no <img> before 3D loads
+  it "does not mount a static fallback image during normal 3D load and provides a visually-hidden keyboard motion toggle", async =>
+    onMotionChange := vi.fn()
+    { container, getByRole } := render => <RubyStage copy=EN onMotionChange=onMotionChange>
     expect(container.querySelectorAll "img").toHaveLength 0
     expect(container.querySelector "noscript").not.toBeNull()
-    expect(container.querySelectorAll "button").toHaveLength 0
-    expect(container.textContent?.trim()).toBe ""
+
+    btn := getByRole "button", { name: EN.hero.pauseAnimation }
+    expect(btn.className).toContain "visually-hidden"
+    fireEvent.click btn
+    await Promise.resolve()
+    expect(window.localStorage.getItem MOTION_STORAGE_KEY).toBe "paused"
+    expect(onMotionChange).toHaveBeenCalledWith false
+    expect(getByRole "button", { name: EN.hero.resumeAnimation }).toBeInTheDocument()
 
   it "mounts the static Blender still when prefers-reduced-motion is active", =>
     vi.spyOn(window, "matchMedia").mockImplementation (query: string) =>
@@ -28,7 +37,7 @@ describe "RubyStage", =>
         dispatchEvent: => false
       }) as MediaQueryList
 
-    { container } := render => <RubyStage>
+    { container } := render => <RubyStage copy=EN>
     img := container.querySelector "img"
     expect(img).toHaveAttribute "src", "/assets/ruby-still.png"
     expect(img).toHaveAttribute "alt", ""

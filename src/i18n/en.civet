@@ -8,8 +8,8 @@ export EN :=
   switchAriaLabel: "Switch to Japanese"
   switchPath: "/ja/"
   meta:
-    title: "Ruby Spins — Write Ruby. Ship native binaries."
-    description: "Build fast web applications with familiar Ruby APIs. Run them on CRuby or compile them with Spinel."
+    title: "Ruby Spins — Let's spin up Ruby!"
+    description: "Write the Ruby you know and love. Ship native binaries. Small, independent Ruby libraries for CRuby and Spinel."
   nav:
     skipToMain: "Skip to main content"
     primaryAria: "Primary"
@@ -19,23 +19,30 @@ export EN :=
     mobileMenuTitle: "Navigation"
     projects: "Projects"
     mission: "Mission"
+    completeExample: "Quick start"
     contribute: "Contribute"
     themeToLight: "Switch to light theme"
     themeToDark: "Switch to dark theme"
     themeLightShort: "Light"
     themeDarkShort: "Dark"
   hero:
-    headline: "Write Ruby. Ship native binaries."
-    lead: "Build fast web applications with familiar Ruby APIs. Run them on CRuby or compile them with Spinel."
+    headline: "Let's spin up Ruby!"
+    lead: "Write the Ruby you know and love. Ship native binaries."
     primaryCta: "Explore projects"
     secondaryCta: "GitHub"
     roadSnippetCaption: "app.rb"
     roadSnippetBadge: `Road ${VERSIONS.road.tag}`
     spinoffSnippetCaption: "db.rb"
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
+    snippetCaptionPrefix: "Examples assume an existing "
+    snippetCaptionTable: "items"
+    snippetCaptionMiddle: " table and a configured database. "
+    snippetCaptionLink: "Run the complete example →"
+    pauseAnimation: "Pause ruby animation"
+    resumeAnimation: "Resume ruby animation"
   projects:
     title: "Projects"
-    lead: "Small, independent Ruby libraries designed to compile natively with Spinel."
+    lead: "Small, independent Ruby libraries — run on CRuby or compile natively with Spinel. Road works standalone without Spinoff."
     links:
       source: "GitHub"
       docs: "Docs"
@@ -43,27 +50,47 @@ export EN :=
       migrationGuide: "From Sequel"
     road:
       name: "Road"
-      description: "Minimal web framework with Sinatra-like routes, typed params, sessions, and precompiled ERB — on Rack or as a native binary."
+      description: "Minimal web framework with Sinatra-like routes, typed params, sessions, and precompiled ERB — runs on CRuby (Rack) or compiles into a native binary with Spinel. Works standalone without Spinoff."
     spinoff:
       name: "Spinoff"
-      description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history."
+      description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history. Use it with Road or on its own."
   mission:
     title: "Less is better."
-    lead: "Simple interfaces, native speed, and room to grow beyond the web."
+    lead: "We build small, independent libraries that bring Ruby's simplicity to native applications."
+    leadSecondary: "We believe familiar APIs, predictable behaviour and minimal dependencies make software easier to build, understand and maintain."
     pillars: [
       {
-        title: "Fast by default"
-        body: "Plain Ruby designed for Spinel ahead-of-time compilation, delivering native performance without leaving Ruby."
+        title: "Ruby first."
+        body: "Write idiomatic Ruby with familiar, expressive APIs."
       }
       {
-        title: "Built for humans & agents"
-        body: "Small, predictable APIs with zero hidden magic — pleasant to write by hand and effortless for coding agents."
+        title: "Fast by default."
+        body: "Run on CRuby or compile ahead of time with Spinel."
       }
       {
-        title: "Web first, then beyond"
-        body: "Focused on a solid Ruby web stack today, with future ambitions toward WebAssembly and native graphics."
+        title: "Small by design."
+        body: "Use what you need. Leave the rest behind."
       }
     ]
+  completeExample:
+    title: "Complete runnable example"
+    lead: `Start from an empty directory using tested source tags (Road ${VERSIONS.road.tag}, Spinoff ${VERSIONS.spinoff.tag}, Spinel ${VERSIONS.road.spinelPin}).`
+    noteTitle: "Database lifecycle & safety"
+    noteBody: "The homepage db.rb excerpt shows a one-time insert. Never repeat inserts on every boot or worker fork: open SQLite lazily inside the serving process and run the idempotent setup command once (safe to re-run — it prints the seeded ID without creating duplicates)."
+    layoutTitle: "1. File layout & loading order"
+    layoutBody: "Place Gemfile, db.rb, app.rb, config.ru, and server.rb in one directory. app.rb loads db.rb via require_relative \"db\", and both entry points load app.rb via require_relative \"app\" using literal requires only."
+    runTitle: "2. Run on CRuby (Rack) or build with Spinel"
+    verifyTitle: "3. Verify responses & reset"
+    captions:
+      gemfile: "Gemfile"
+      db: "db.rb"
+      app: "app.rb"
+      configRu: "config.ru"
+      server: "server.rb"
+      cruby: "CRuby (Rack / Puma)"
+      spinel: "Native Spinel binary"
+      curl: "Sample requests & expected JSON"
+      cleanup: "Cleanup & reset"
   contribute:
     title: "Build with us"
     lead: "Open source from day one. Try the gems, file an issue, or send a small pull request."

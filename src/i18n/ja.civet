@@ -9,8 +9,8 @@ export JA: SiteCopy :=
   switchAriaLabel: "英語ページへ切り替え"
   switchPath: "/"
   meta:
-    title: "Ruby Spins — Ruby で書く。ネイティブバイナリで届ける。"
-    description: "なじみのある Ruby API で高速な Web アプリを構築。CRuby で動かし、Spinel でネイティブにコンパイルできます。"
+    title: "Ruby Spins — さあ、Ruby をスピンアップ！"
+    description: "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。CRuby でも Spinel でも動く、小さく独立した Ruby ライブラリ群。"
   nav:
     skipToMain: "本文へスキップ"
     primaryAria: "メインナビゲーション"
@@ -20,23 +20,30 @@ export JA: SiteCopy :=
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
     mission: "方針"
+    completeExample: "完全なサンプル"
     contribute: "参加する"
     themeToLight: "ライトテーマに切り替え"
     themeToDark: "ダークテーマに切り替え"
     themeLightShort: "ライト"
     themeDarkShort: "ダーク"
   hero:
-    headline: "Ruby で書く。ネイティブバイナリで届ける。"
-    lead: "なじみのある Ruby API で高速な Web アプリを構築。CRuby で動かし、Spinel でネイティブにコンパイルできます。"
+    headline: "さあ、Ruby をスピンアップ！"
+    lead: "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。"
     primaryCta: "ライブラリを見る"
     secondaryCta: "GitHub"
     roadSnippetCaption: "app.rb"
     roadSnippetBadge: `Road ${VERSIONS.road.tag}`
     spinoffSnippetCaption: "db.rb"
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
+    snippetCaptionPrefix: "これらの例は既存の "
+    snippetCaptionTable: "items"
+    snippetCaptionMiddle: " テーブルと設定済みのデータベースを前提としています。"
+    snippetCaptionLink: "完全なサンプルを実行する →"
+    pauseAnimation: "ルビーのアニメーションを一時停止"
+    resumeAnimation: "ルビーのアニメーションを再開"
   projects:
     title: "ライブラリ"
-    lead: "Spinel でネイティブにコンパイルできる、小さく独立した Ruby ライブラリ。"
+    lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さく独立した Ruby ライブラリ。Road は Spinoff なしでも単独動作します。"
     links:
       source: "GitHub"
       docs: "ドキュメント"
@@ -44,27 +51,47 @@ export JA: SiteCopy :=
       migrationGuide: "Sequel から移行"
     road:
       name: "Road"
-      description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。Rack でもネイティブバイナリでも動作します。"
+      description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。CRuby（Rack）でも Spinel の単一ネイティブバイナリでも動作し、Spinoff なしで単独利用できます。"
     spinoff:
       name: "Spinoff"
-      description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供します。"
+      description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供。Road と組み合わせても単体でも使えます。"
   mission:
     title: "少ないほど、いい。"
-    lead: "素直なインターフェースとネイティブの速さで、Web のその先へ。"
+    lead: "Ruby のシンプルさをネイティブアプリケーションへ届ける、小さく独立したライブラリを作っています。"
+    leadSecondary: "なじみのある API、予測可能な振る舞い、最小限の依存関係こそが、作りやすく理解しやすく保守しやすいソフトウェアを生むと考えています。"
     pillars: [
       {
-        title: "速さを標準に"
-        body: "Spinel による事前コンパイルを前提とした素直な Ruby。Ruby のままネイティブの速さを引き出します。"
+        title: "Ruby ファースト。"
+        body: "なじみがあり表現力豊かな API で、素直な Ruby を書けます。"
       }
       {
-        title: "人にもエージェントにも心地よく"
-        body: "隠れた魔術のない小さく予測可能な API。人が書いて楽しく、コーディングエージェントも迷わず扱えます。"
+        title: "標準で高速。"
+        body: "CRuby で動かすことも、Spinel で事前コンパイルすることもできます。"
       }
       {
-        title: "Web から、その先へ"
-        body: "まずは確かな Ruby Web スタックに注力し、将来的には WebAssembly やネイティブグラフィックスも視野に入れています。"
+        title: "小さく設計。"
+        body: "必要なものだけを使い、余計なものは残しません。"
       }
     ]
+  completeExample:
+    title: "ゼロから動かせる完全なサンプル"
+    lead: `空のディレクトリから、検証済みソースタグ（Road ${VERSIONS.road.tag}・Spinoff ${VERSIONS.spinoff.tag}・Spinel ${VERSIONS.road.spinelPin}）でそのまま実行できます。`
+    noteTitle: "データベース接続と安全なセットアップ"
+    noteBody: "トップページの db.rb は 1 回限りの INSERT を示す抜粋です。起動やワーカーフォークのたびに INSERT を繰り返さないでください。SQLite 接続は各サービングプロセス内で遅延オープンし、冪等な setup コマンドを実行します（再実行しても重複行を作らず、投入済み ID を表示します）。"
+    layoutTitle: "1. ファイル構成と読み込み順"
+    layoutBody: "Gemfile・db.rb・app.rb・config.ru・server.rb を同じディレクトリに置きます。リテラルな require のみを使い、app.rb が require_relative \"db\" を、各エントリポイントが require_relative \"app\" を読み込みます。"
+    runTitle: "2. CRuby（Rack）で起動 / Spinel でネイティブビルド"
+    verifyTitle: "3. レスポンス確認とリセット"
+    captions:
+      gemfile: "Gemfile"
+      db: "db.rb"
+      app: "app.rb"
+      configRu: "config.ru"
+      server: "server.rb"
+      cruby: "CRuby（Rack / Puma）"
+      spinel: "Spinel ネイティブバイナリ"
+      curl: "リクエスト例と期待される JSON"
+      cleanup: "停止とリセット"
   contribute:
     title: "一緒に作る"
     lead: "初日からオープンソースです。gem を試す、Issue を開く、小さな PR を送るだけでも歓迎します。"

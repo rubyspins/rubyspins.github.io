@@ -1,13 +1,37 @@
 { createEffect, createSignal, Show } from solid-js
-{ resolveInitialMotion } from ../../domain/rubyPhysics.civet
+{
+  MOTION_STORAGE_KEY
+  resolveInitialMotion
+  type StoredMotionPref
+} from ../../domain/rubyPhysics.civet
+type { SiteCopy } from ../../i18n/index.civet
 type { RubySceneController } from ./rubyScene.civet
 s from ./RubyStage.module.sass
 
 export interface RubyStageProps
+  copy: SiteCopy
   onReady?: => void
   onFrame?: (angle: number, energy: number) => void
+  onMotionChange?: (playing: boolean) => void
   onFallbackChange?: (fallback: boolean) => void
   stageRef?: (el: HTMLDivElement) => void
+
+function readStoredMotion(): StoredMotionPref
+  return null if typeof window is "undefined"
+  try
+    val := window.localStorage.getItem MOTION_STORAGE_KEY
+    return "playing" if val is "playing"
+    return "paused" if val is "paused"
+  catch
+    # Ignore storage errors.
+  null
+
+function saveStoredMotion(playing: boolean): void
+  return if typeof window is "undefined"
+  try
+    window.localStorage.setItem MOTION_STORAGE_KEY, playing ? "playing" : "paused"
+  catch
+    # Ignore storage errors.
 
 function readPrefersReducedMotion(): boolean
   return false if typeof window is "undefined" or typeof window.matchMedia is not "function"
@@ -15,9 +39,10 @@ function readPrefersReducedMotion(): boolean
 
 export RubyStage = (props: RubyStageProps) =>
   isClient := typeof window is not "undefined"
+  storedMotion := isClient ? readStoredMotion() : null
   reducedMotion := isClient and readPrefersReducedMotion()
   initialPlaying := resolveInitialMotion
-    stored: null
+    stored: storedMotion
     prefersReducedMotion: reducedMotion
 
   [playing, setPlaying] := createSignal initialPlaying
@@ -53,7 +78,10 @@ export RubyStage = (props: RubyStageProps) =>
         onFrame: (angle, energy) => props.onFrame? angle, energy
         onBoost: (_mult, clicks) =>
           setClickCount clicks
-          setPlaying true unless playing()
+          if not playing()
+            setPlaying true
+            saveStoredMotion true
+            props.onMotionChange? true
       if ctrl?
         controller = ctrl
       else
@@ -72,9 +100,19 @@ export RubyStage = (props: RubyStageProps) =>
       controller?.dispose()
       controller = null
 
-  # Only render static Blender image when 3D is unsupported or reduced-motion is requested.
-  # Normal JS+WebGL loads never flash a static still before switching to 3D.
-  showStaticFallback := => fallbackActive() or reducedMotion
+  handleMotionToggle := =>
+    next := not playing()
+    setPlaying next
+    saveStoredMotion next
+    props.onMotionChange? next
+    if controller?
+      controller.setPlaying next
+    else if next and not fallbackFlag
+      void startScene true
+
+  # Only render static Blender image when 3D is unsupported or started paused (reduced-motion / saved pause)
+  # before 3D has mounted. Normal JS+WebGL loads never flash a static still before switching to 3D.
+  showStaticFallback := => fallbackActive() or (not playing() and not sceneReady())
 
   stateAttr := =>
     return "fallback" if fallbackActive()
@@ -120,3 +158,12 @@ export RubyStage = (props: RubyStageProps) =>
         .{sceneReady() and not fallbackActive() and s.canvasHostReady}
         aria-hidden="true"
       >
+      <Show when={not fallbackActive()}>
+        <button
+          type="button"
+          .visually-hidden
+          .{s.srMotionBtn}
+          data-testid="motion-toggle"
+          onClick=handleMotionToggle
+        >
+          {playing() ? props.copy.hero.pauseAnimation : props.copy.hero.resumeAnimation}

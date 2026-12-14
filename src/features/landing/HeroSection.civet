@@ -3,6 +3,7 @@ ArrowRight from lucide-solid/icons/arrow-right
 ExternalLink from lucide-solid/icons/external-link
 { ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE } from ../../data/codeExamples.civet
 { LINKS } from ../../data/links.civet
+{ MOTION_STORAGE_KEY, resolveInitialMotion, type StoredMotionPref } from ../../domain/rubyPhysics.civet
 { currentTheme } from ../../domain/theme.civet
 type { SiteCopy } from ../../i18n/index.civet
 { CodeBlock } from ../../ui/CodeBlock.civet
@@ -12,6 +13,16 @@ s from ./HeroSection.module.sass
 
 export interface HeroSectionProps
   copy: SiteCopy
+
+function readStoredMotion(): StoredMotionPref
+  return null if typeof window is "undefined"
+  try
+    val := window.localStorage.getItem MOTION_STORAGE_KEY
+    return "playing" if val is "playing"
+    return "paused" if val is "paused"
+  catch
+    # Ignore storage errors.
+  null
 
 function measureBeamLayout(
   beamEl: HTMLElement
@@ -98,6 +109,9 @@ export HeroSection = (props: HeroSectionProps) =>
     return if typeof window is "undefined" or not beamHost?
     prefersReduced := typeof window.matchMedia is "function" and
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    initialPlaying := resolveInitialMotion
+      stored: readStoredMotion()
+      prefersReducedMotion: prefersReduced
 
     cancelled = false
     let ro: ResizeObserver | null = null
@@ -106,10 +120,10 @@ export HeroSection = (props: HeroSectionProps) =>
       return if cancelled or not beamHost?
       ctrl := mountHeroBeam
         container: beamHost
-        initialPlaying: not prefersReduced
+        initialPlaying: initialPlaying
         initialLightMode: currentTheme() is "light"
         initialLayout: measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
-        initialReveal: prefersReduced ? 1 : 0
+        initialReveal: initialPlaying ? 0 : 1
       return unless ctrl?
       beamCtrl = ctrl
       ro = new ResizeObserver syncLayout
@@ -119,7 +133,7 @@ export HeroSection = (props: HeroSectionProps) =>
       ro.observe copyEl if copyEl?
       window.addEventListener "resize", syncLayout
       requestAnimationFrame syncLayout
-      scheduleBeamReveal() if rubyReady
+      scheduleBeamReveal() if rubyReady and initialPlaying
 
     =>
       cancelled = true
@@ -138,6 +152,10 @@ export HeroSection = (props: HeroSectionProps) =>
 
   handleRubyFrame := (angle: number, energy: number) =>
     beamCtrl?.updateRubyState angle, energy
+
+  handleMotionChange := (playing: boolean) =>
+    beamCtrl?.setPlaying playing
+    beamCtrl?.triggerReveal() if playing
 
   <section .{s.root}>
     <div
@@ -165,9 +183,11 @@ export HeroSection = (props: HeroSectionProps) =>
 
         <div .{s.stageCol}>
           <RubyStage
+            copy=props.copy
             stageRef={(el) => stageEl = el}
             onReady=handleRubyReady
             onFrame=handleRubyFrame
+            onMotionChange=handleMotionChange
           >
 
       <div
@@ -179,11 +199,19 @@ export HeroSection = (props: HeroSectionProps) =>
             code=ROAD_HERO_EXAMPLE
             caption=props.copy.hero.roadSnippetCaption
             badge=props.copy.hero.roadSnippetBadge
+            snippetId="hero-app"
             copy=props.copy
           >
           <CodeBlock
             code=SPINOFF_HERO_EXAMPLE
             caption=props.copy.hero.spinoffSnippetCaption
             badge=props.copy.hero.spinoffSnippetBadge
+            snippetId="hero-db"
             copy=props.copy
           >
+
+      <p .{s.snippetCaption} data-testid="snippet-caption">
+        {props.copy.hero.snippetCaptionPrefix}
+        <code .{s.inlineCode}>{props.copy.hero.snippetCaptionTable}
+        {props.copy.hero.snippetCaptionMiddle}
+        <a .{s.captionLink} href="#complete-example">{props.copy.hero.snippetCaptionLink}
