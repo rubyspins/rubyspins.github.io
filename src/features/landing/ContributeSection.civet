@@ -23,6 +23,29 @@ export ContributeSection = (props: ContributeSectionProps) =>
       <h2 .section-title>{c().title}
       <p .section-lead>{c().lead}
 
+      <div .{s.paths}>
+        <article .{s.card}>
+          <h3 .{s.cardTitle}>{c().paths.buildGem.title}
+          <p .{s.cardBody}>{c().paths.buildGem.body}
+          <div .{s.cardLinks}>
+            <a .{s.extLink} href=LINKS.ecosystem.spinelLibraryGuide rel="noopener noreferrer">
+              <span>{c().paths.buildGem.libraryGuide}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.ecosystem.spinelLimitations rel="noopener noreferrer">
+              <span>{c().paths.buildGem.limitations}
+              <ExternalLink size=14 aria-hidden="true">
+
+        <article .{s.card}>
+          <h3 .{s.cardTitle}>{c().paths.suggestLibrary.title}
+          <p .{s.cardBody}>{c().paths.suggestLibrary.body}
+          <div .{s.cardLinks}>
+            <a .{s.extLink} href=LINKS.org rel="noopener noreferrer">
+              <span>{c().paths.suggestLibrary.github}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.ecosystem.spinelContributing rel="noopener noreferrer">
+              <span>{c().paths.suggestLibrary.upstreamGuide}
+              <ExternalLink size=14 aria-hidden="true">
+
       <ul .{s.links} role="list">
         {items().map (item) =>
           <li>

@@ -72,6 +72,17 @@ export JA: SiteCopy :=
   contribute:
     title: "一緒に作る"
     lead: "初日からオープンソースです。gem を試す、Issue を開く、小さな PR を送るだけでも歓迎します。"
+    paths:
+      buildGem:
+        title: "Spinel 互換の gem を作る"
+        body: "小さな Ruby メソッド 1 つから始めましょう。CRuby で動かし、それを呼ぶプログラムを Spinel でコンパイルして結果を比べ、検証したバージョンを共有してください。"
+        libraryGuide: "ライブラリ作成ガイド"
+        limitations: "Spinel の制限事項"
+      suggestLibrary:
+        title: "ライブラリを提案する"
+        body: "何を作りたかったですか？動いてほしい最小の Ruby コードと、試したこと・うまくいかなかった点を教えてください。既存 gem の小さな再現例も歓迎します。"
+        github: "GitHub"
+        upstreamGuide: "Spinel 本体への報告ガイド"
     links:
       roadIssues: "Road Issues"
       spinoffIssues: "Spinoff Issues"

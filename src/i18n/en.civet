@@ -71,6 +71,17 @@ export EN :=
   contribute:
     title: "Build with us"
     lead: "Open source from day one. Try the gems, file an issue, or send a small pull request."
+    paths:
+      buildGem:
+        title: "Build a compatible gem"
+        body: "Start with one small Ruby method. Run it on CRuby and compile a program that calls it with Spinel. Compare the results, then tell others which versions you tested."
+        libraryGuide: "Library guide"
+        limitations: "Spinel limitations"
+      suggestLibrary:
+        title: "Suggest a library"
+        body: "What did you want to build? Show the smallest Ruby example you wish worked. Tell us what you tried and where it fell short. A failing example for an existing gem is welcome too."
+        github: "GitHub"
+        upstreamGuide: "Upstream Spinel guide"
     links:
       roadIssues: "Road Issues"
       spinoffIssues: "Spinoff Issues"

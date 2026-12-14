@@ -38,6 +38,9 @@ export LINKS :=
     ci: `${SPINOFF_REPO}/actions`
   ecosystem:
     spinel: "https://github.com/matz/spinel"
+    spinelLibraryGuide: "https://github.com/matz/spinel/blob/master/docs/spin.md#starting-a-library"
+    spinelLimitations: "https://github.com/matz/spinel/blob/master/docs/limitations.md"
+    spinelContributing: "https://github.com/matz/spinel/blob/master/CONTRIBUTING.md"
     spinelGems: "https://spinelgems.org"
     spinIndex: "https://github.com/matz/spin-index"
     awesomeSpinel: "https://github.com/aristotelesbr/awesome-spinel"
@@ -68,6 +71,9 @@ export function allExternalUrls(): string[]
     LINKS.spinoff.issues
     LINKS.spinoff.security
     LINKS.ecosystem.spinel
+    LINKS.ecosystem.spinelLibraryGuide
+    LINKS.ecosystem.spinelLimitations
+    LINKS.ecosystem.spinelContributing
     LINKS.ecosystem.spinelGems
     LINKS.ecosystem.spinIndex
     LINKS.ecosystem.awesomeSpinel

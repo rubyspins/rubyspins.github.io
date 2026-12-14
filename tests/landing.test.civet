@@ -15,6 +15,10 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { name: "Fast by default.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Small by design.", level: 3 }).toBeInTheDocument()
     expect(getByRole "link", { name: "Examples" }).toHaveAttribute "href", "https://github.com/rubyspins/road/tree/main/examples"
+    expect(getByRole "heading", { name: "Build a compatible gem", level: 3 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: "Suggest a library", level: 3 }).toBeInTheDocument()
+    expect(getByRole "link", { name: "Library guide" }).toHaveAttribute "href", "https://github.com/matz/spinel/blob/master/docs/spin.md#starting-a-library"
+    expect(getByRole "link", { name: "Spinel limitations" }).toHaveAttribute "href", "https://github.com/matz/spinel/blob/master/docs/limitations.md"
     expect(getByRole "link", { name: "Spinel" }).toHaveAttribute "href", "https://github.com/matz/spinel"
     expect(getByRole "link", { name: "spin-index" }).toHaveAttribute "href", "https://github.com/matz/spin-index"
     expect(queryByTestId "snippet-caption").toBeNull()
@@ -27,6 +31,9 @@ describe "Bilingual minimalist landing page", =>
     expect(getByText "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。").toBeInTheDocument()
     expect(getByRole "heading", { name: "少ないほど、いい。", level: 2 }).toBeInTheDocument()
     expect(getByRole "link", { name: "サンプル" }).toHaveAttribute "href", "https://github.com/rubyspins/road/tree/main/examples"
+    expect(getByRole "heading", { name: "Spinel 互換の gem を作る", level: 3 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: "ライブラリを提案する", level: 3 }).toBeInTheDocument()
+    expect(getByRole "link", { name: "ライブラリ作成ガイド" }).toHaveAttribute "href", "https://github.com/matz/spinel/blob/master/docs/spin.md#starting-a-library"
     expect(queryByTestId "snippet-caption").toBeNull()
     expect(container.querySelector "#complete-example").toBeNull()
     expect(container.textContent).not.toMatch /WebAssembly|グラフィックス|shogi-dojo/i
