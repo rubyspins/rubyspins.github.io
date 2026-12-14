@@ -1,32 +1,59 @@
-# SSR-safe dark/light theme signal persisted under localStorage.
+# SSR-safe auto theme signal following browser prefers-color-scheme
+# while remembering explicit user overrides in localStorage.
 { createSignal } from solid-js
 
 export type Theme = "dark" | "light"
 export THEME_STORAGE_KEY := "rubyspins:theme"
 
-export function readInitialTheme(): Theme
-  return "dark" if typeof window is "undefined"
-  attr := document.documentElement.getAttribute "data-theme"
-  return "light" if attr is "light"
+export function readSavedTheme(): Theme | null
+  return null if typeof window is "undefined"
   try
     saved := window.localStorage.getItem THEME_STORAGE_KEY
     return "light" if saved is "light"
     return "dark" if saved is "dark"
   catch
     # Storage may be unavailable in restricted contexts.
-  "dark"
+  null
 
-[theme, setThemeSignal] := createSignal<Theme> readInitialTheme()
+export function readSystemTheme(): Theme
+  return "dark" if typeof window is "undefined" or typeof window.matchMedia is not "function"
+  window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"
 
-export function currentTheme(): Theme
-  theme()
+export function readInitialTheme(): Theme
+  return "dark" if typeof window is "undefined"
+  saved := readSavedTheme()
+  return saved if saved?
+  attr := document.documentElement.getAttribute "data-theme"
+  return "light" if attr is "light"
+  return "dark" if attr is "dark"
+  readSystemTheme()
 
-export function applyTheme(next: Theme): void
-  setThemeSignal next
+function syncDocumentTheme(next: Theme): void
   return if typeof document is "undefined"
   document.documentElement.setAttribute "data-theme", next
   meta := document.querySelector 'meta[name="theme-color"]'
   meta?.setAttribute "content", next is "light" ? "#fbf9f7" : "#0a090d"
+
+[theme, setThemeSignal] := createSignal<Theme> readInitialTheme()
+
+# Follow live OS/browser theme changes when the user has not saved a manual override.
+if typeof window is not "undefined" and typeof window.matchMedia is "function"
+  mql := window.matchMedia "(prefers-color-scheme: light)"
+  onSystemChange := (ev: MediaQueryListEvent) =>
+    return if readSavedTheme()?
+    next: Theme := ev.matches ? "light" : "dark"
+    setThemeSignal next
+    syncDocumentTheme next
+  if typeof mql.addEventListener is "function"
+    mql.addEventListener "change", onSystemChange
+
+export function currentTheme(): Theme
+  theme()
+
+export function applyTheme(next: Theme, persist: boolean = true): void
+  setThemeSignal next
+  syncDocumentTheme next
+  return unless persist and typeof window is not "undefined"
   try
     window.localStorage.setItem THEME_STORAGE_KEY, next
   catch
@@ -34,5 +61,5 @@ export function applyTheme(next: Theme): void
 
 export function toggleTheme(): Theme
   next: Theme := theme() is "dark" ? "light" : "dark"
-  applyTheme next
+  applyTheme next, true
   next

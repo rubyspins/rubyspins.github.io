@@ -47,7 +47,7 @@
   --container-max: 64rem
   --header-height: 4rem
 
-[data-theme="light"]
+=light-tokens
   color-scheme: light
   --bg: #fbf9f7
   --surface: #ffffff
@@ -84,6 +84,13 @@
   --focus-ring: #c41236
   --shadow-card: 0 10px 26px rgba(24, 18, 27, 0.06)
   --header-bg: rgba(251, 249, 247, 0.72)
+
+[data-theme="light"]
+  +light-tokens
+
+@media (prefers-color-scheme: light)
+  :root:not([data-theme="dark"])
+    +light-tokens
 
 @media (forced-colors: active)
   :root,
