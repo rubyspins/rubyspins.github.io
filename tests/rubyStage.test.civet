@@ -1,0 +1,31 @@
+{ describe, expect, it, afterEach } from vitest
+{ cleanup, fireEvent, render } from @solidjs/testing-library
+{ RubyStage } from ../src/features/rubyStage/RubyStage.civet
+{ EN } from ../src/i18n/en.civet
+{ JA } from ../src/i18n/ja.civet
+{ MOTION_STORAGE_KEY } from ../src/domain/rubyPhysics.civet
+
+afterEach =>
+  cleanup()
+  window.localStorage.removeItem MOTION_STORAGE_KEY
+
+describe "RubyStage", =>
+  it "renders the decorative Blender still fallback and accessible pause/resume button", async =>
+    window.localStorage.setItem MOTION_STORAGE_KEY, "paused"
+    { getByRole, container } := render => <RubyStage copy=EN>
+    img := container.querySelector "img"
+    expect(img).toHaveAttribute "src", "/assets/ruby-still.png"
+    expect(img).toHaveAttribute "alt", ""
+
+    resumeBtn := getByRole "button", { name: EN.hero.resumeLabel }
+    expect(resumeBtn).not.toHaveAttribute "aria-pressed"
+    fireEvent.click resumeBtn
+    await Promise.resolve()
+    expect(window.localStorage.getItem MOTION_STORAGE_KEY).toBe "playing"
+    expect(getByRole "button", { name: EN.hero.pauseLabel }).toBeInTheDocument()
+
+  it "renders Japanese motion controls when locale is ja", =>
+    window.localStorage.setItem MOTION_STORAGE_KEY, "paused"
+    { getByRole } := render => <RubyStage copy=JA>
+    expect(getByRole "button", { name: JA.hero.resumeLabel }).toBeInTheDocument()
+    expect(getByRole "button", { name: JA.hero.boostLabel }).toBeInTheDocument()

@@ -1,0 +1,169 @@
+{ createEffect, createSignal, Show } from solid-js
+Pause from lucide-solid/icons/pause
+Play from lucide-solid/icons/play
+Zap from lucide-solid/icons/zap
+{
+  MOTION_STORAGE_KEY
+  resolveInitialMotion
+  type StoredMotionPref
+} from ../../domain/rubyPhysics.civet
+type { SiteCopy } from ../../i18n/index.civet
+type { RubySceneController } from ./rubyScene.civet
+s from ./RubyStage.module.sass
+
+export interface RubyStageProps
+  copy: SiteCopy
+
+function readStoredMotion(): StoredMotionPref
+  return null if typeof window is "undefined"
+  try
+    val := window.localStorage.getItem MOTION_STORAGE_KEY
+    return "playing" if val is "playing"
+    return "paused" if val is "paused"
+  catch
+    # Ignore storage errors.
+  null
+
+function saveStoredMotion(playing: boolean): void
+  return if typeof window is "undefined"
+  try
+    window.localStorage.setItem MOTION_STORAGE_KEY, playing ? "playing" : "paused"
+  catch
+    # Ignore storage errors.
+
+function readPrefersReducedMotion(): boolean
+  return false if typeof window is "undefined" or typeof window.matchMedia is not "function"
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+export RubyStage = (props: RubyStageProps) =>
+  initialPlaying := resolveInitialMotion
+    stored: readStoredMotion()
+    prefersReducedMotion: readPrefersReducedMotion()
+
+  [playing, setPlaying] := createSignal initialPlaying
+  [sceneReady, setSceneReady] := createSignal false
+  [fallbackActive, setFallbackActive] := createSignal false
+  [speedLabel, setSpeedLabel] := createSignal ""
+  [liveStatus, setLiveStatus] := createSignal ""
+  [clickCount, setClickCount] := createSignal 0
+
+  let canvasHost: HTMLDivElement | undefined = undefined
+  let controller: RubySceneController | null = null
+  loading = false
+  mounted = true
+
+  startScene := async (autoPlay: boolean) =>
+    return if typeof window is "undefined" or not canvasHost? or controller? or loading or fallbackActive()
+    loading = true
+    try
+      { mountRubyScene } := await import("./rubyScene.civet")
+      return unless mounted and canvasHost?
+      ctrl := await mountRubyScene
+        container: canvasHost
+        initialPlaying: autoPlay
+        onReady: => setSceneReady true
+        onFallback: =>
+          setSceneReady false
+          setFallbackActive true
+        onBoost: (mult, clicks) =>
+          formatted := mult.toFixed 1
+          setClickCount clicks
+          setSpeedLabel `${formatted}×`
+          setLiveStatus props.copy.hero.boostStatus formatted
+          if not playing()
+            setPlaying true
+            saveStoredMotion true
+      if ctrl?
+        controller = ctrl
+      else
+        setFallbackActive true
+    catch
+      setFallbackActive true
+    finally
+      loading = false
+
+  createEffect (=> true), =>
+    mounted = true
+    if initialPlaying
+      void startScene true
+    =>
+      mounted = false
+      controller?.dispose()
+      controller = null
+
+  handleToggle := =>
+    next := not playing()
+    setPlaying next
+    saveStoredMotion next
+    if controller?
+      controller.setPlaying next
+    else if next and not fallbackActive()
+      void startScene true
+
+  handleBoostClick := =>
+    if not playing()
+      setPlaying true
+      saveStoredMotion true
+    if controller?
+      controller.setPlaying true
+      controller.boost()
+    else if not fallbackActive()
+      void startScene(true).then => controller?.boost()
+
+  stateAttr := =>
+    return "fallback" if fallbackActive()
+    return "playing" if playing() and sceneReady()
+    return "paused" unless playing()
+    "loading"
+
+  <div
+    .{s.root}
+    data-testid="ruby-stage"
+    data-motion-state=stateAttr()
+    data-clicks=String(clickCount())
+  >
+    <div .{s.frame}>
+      <picture aria-hidden="true">
+        <source srcset="/assets/ruby-still.webp" type="image/webp">
+        <img
+          .{s.still}
+          .{sceneReady() and not fallbackActive() and s.stillHidden}
+          src="/assets/ruby-still.png"
+          alt=""
+          width="1024"
+          height="1024"
+          decoding="async"
+          fetchpriority="high"
+        >
+      <div
+        ref={(el) => canvasHost = el}
+        .{s.canvasHost}
+        .{sceneReady() and not fallbackActive() and s.canvasHostReady}
+        aria-hidden="true"
+      >
+      <Show when={speedLabel() and playing() and not fallbackActive()}>
+        <span .{s.badge} aria-hidden="true">{speedLabel()}
+
+    <div .{s.controls}>
+      <button
+        type="button"
+        .{s.ctrlBtn}
+        onClick=handleToggle
+      >
+        {playing() ? <Pause size=16 aria-hidden="true" /> : <Play size=16 aria-hidden="true" />}
+        <span>{playing() ? props.copy.hero.pauseLabel : props.copy.hero.resumeLabel}
+
+      <Show when={not fallbackActive()}>
+        <button
+          type="button"
+          .{s.ctrlBtn}
+          onClick=handleBoostClick
+        >
+          <Zap size=16 aria-hidden="true">
+          <span>{props.copy.hero.boostLabel}
+
+    <p .{s.hint}>
+      {fallbackActive() ? props.copy.hero.fallbackNotice : playing() ? props.copy.hero.rubyHint : props.copy.hero.rubyHintPaused}
+
+    <p .visually-hidden aria-live="polite" aria-atomic="true">
+      {liveStatus()}

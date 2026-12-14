@@ -1,0 +1,551 @@
+# Real-time Three.js cut-ruby stage with incoming light beam, multi-directional refracted rays,
+# and click-to-spin-faster angular momentum physics. Loaded lazily on the client only.
+* as THREE from three
+{ GLTFLoader } from three/examples/jsm/loaders/GLTFLoader.js
+{
+  applyClickBoost
+  computeBeamEnergies
+  createSpinState
+  speedMultiplier
+  stepSpin
+  type SpinState
+} from ../../domain/rubyPhysics.civet
+
+export interface RubySceneController
+  boost: => number
+  setPlaying: (playing: boolean) => void
+  getSpeedMultiplier: => number
+  dispose: => void
+
+export interface RubySceneOptions
+  container: HTMLElement
+  initialPlaying: boolean
+  onReady: => void
+  onFallback: => void
+  onBoost: (multiplier: number, clicks: number) => void
+
+BEAM_VERTEX_SHADER := """
+  varying vec2 vUv;
+  varying float vFacing;
+
+  void main() {
+    vUv = uv;
+    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+    vec3 viewDir = normalize(-mvPos.xyz);
+    vec3 n = normalize(normalMatrix * normal);
+    vFacing = abs(dot(n, viewDir));
+    gl_Position = projectionMatrix * mvPos;
+  }
+"""
+
+BEAM_FRAGMENT_SHADER := """
+  uniform vec3 uColor;
+  uniform float uIntensity;
+  uniform float uEdgePower;
+  varying vec2 vUv;
+  varying float vFacing;
+
+  void main() {
+    float axialIn = smoothstep(0.0, 0.10, vUv.y);
+    float axialOut = pow(max(0.0, 1.0 - vUv.y), 1.65);
+    float radial = pow(clamp(vFacing, 0.0, 1.0), uEdgePower);
+    float alpha = axialIn * axialOut * radial * uIntensity;
+    gl_FragColor = vec4(uColor * alpha, alpha);
+  }
+"""
+
+interface BeamSpec
+  origin: [number, number, number]
+  direction: [number, number, number]
+  length: number
+  rStart: number
+  rEnd: number
+  color: number
+  baseIntensity: number
+  edgePower: number
+
+interface DynamicBeam
+  pivot: THREE.Group
+  mesh: THREE.Mesh
+  material: THREE.ShaderMaterial
+  baseDir: THREE.Vector3
+  baseIntensity: number
+  baseLength: number
+  sweepAxis: THREE.Vector3
+
+# Builds a studio light-box environment scene for crisp facet reflections via PMREM.
+function buildStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture
+  pmrem := new THREE.PMREMGenerator renderer
+  pmrem.compileEquirectangularShader()
+  envScene := new THREE.Scene()
+  envScene.background = new THREE.Color 0x0b0510
+
+  panels: Array<{ pos: [number, number, number], size: [number, number, number], color: number }> := [
+    { pos: [-5.5, 4.5, 3.0], size: [1.6, 5.5, 0.2], color: 0xfff5f8 }
+    { pos: [5.0, 3.5, 2.5], size: [1.4, 5.0, 0.2], color: 0xffb3c6 }
+    { pos: [0.5, 2.2, -5.5], size: [5.5, 3.8, 0.2], color: 0xff2248 }
+    { pos: [-4.5, -2.0, -3.5], size: [4.2, 2.8, 0.2], color: 0xd91038 }
+    { pos: [4.8, -1.8, -2.5], size: [3.6, 2.6, 0.2], color: 0xff4d6d }
+    { pos: [0.0, 6.0, 0.5], size: [4.0, 0.2, 3.2], color: 0xffe0e8 }
+    { pos: [0.0, -4.5, 1.5], size: [3.5, 0.2, 3.5], color: 0x7a081e }
+  ]
+
+  for panel of panels
+    geom := new THREE.BoxGeometry panel.size[0], panel.size[1], panel.size[2]
+    mat := new THREE.MeshBasicMaterial { color: panel.color }
+    mesh := new THREE.Mesh geom, mat
+    mesh.position.set panel.pos[0], panel.pos[1], panel.pos[2]
+    mesh.lookAt 0, 0, 0
+    envScene.add mesh
+
+  target := pmrem.fromScene envScene, 0.02
+  for child of envScene.children
+    if child instanceof THREE.Mesh
+      child.geometry.dispose()
+      (child.material as THREE.Material).dispose()
+  pmrem.dispose()
+  target.texture
+
+# Soft radial glow texture for impact flare and grounding caustic pool.
+function createRadialTexture(innerHex: string, midHex: string): THREE.CanvasTexture
+  canvas := document.createElement "canvas"
+  canvas.width = 256
+  canvas.height = 256
+  ctx := canvas.getContext "2d"
+  if ctx?
+    grad := ctx.createRadialGradient 128, 128, 0, 128, 128, 128
+    grad.addColorStop 0, innerHex
+    grad.addColorStop 0.35, midHex
+    grad.addColorStop 1, "rgba(0, 0, 0, 0)"
+    ctx.fillStyle = grad
+    ctx.fillRect 0, 0, 256, 256
+  tex := new THREE.CanvasTexture canvas
+  tex.needsUpdate = true
+  tex
+
+# Procedural fallback cut-ruby geometry matching Blender's proportions if GLB fetch ever fails.
+function buildFallbackRubyGeometry(): THREE.BufferGeometry
+  geom := new THREE.OctahedronGeometry 0.96, 1
+  geom.scale 1.0, 0.68, 1.0
+  geom.computeVertexNormals()
+  geom
+
+function makeBeamMesh(spec: BeamSpec): { group: THREE.Group, mesh: THREE.Mesh, mat: THREE.ShaderMaterial }
+  geom := new THREE.CylinderGeometry spec.rEnd, spec.rStart, spec.length, 32, 1, true
+  # Shift cylinder so its base sits at local origin (y = 0) and extends along +Y
+  geom.translate 0, spec.length * 0.5, 0
+
+  mat := new THREE.ShaderMaterial
+    vertexShader: BEAM_VERTEX_SHADER
+    fragmentShader: BEAM_FRAGMENT_SHADER
+    uniforms:
+      uColor: { value: new THREE.Color spec.color }
+      uIntensity: { value: spec.baseIntensity }
+      uEdgePower: { value: spec.edgePower }
+    transparent: true
+    blending: THREE.AdditiveBlending
+    depthWrite: false
+    side: THREE.DoubleSide
+
+  mesh := new THREE.Mesh geom, mat
+  group := new THREE.Group()
+  group.position.set spec.origin[0], spec.origin[1], spec.origin[2]
+  dir := new THREE.Vector3(spec.direction[0], spec.direction[1], spec.direction[2]).normalize()
+  group.quaternion.setFromUnitVectors new THREE.Vector3(0, 1, 0), dir
+  group.add mesh
+  { group, mesh, mat }
+
+export async function mountRubyScene(options: RubySceneOptions): Promise<RubySceneController | null>
+  { container, onReady, onFallback, onBoost } := options
+
+  let renderer: THREE.WebGLRenderer
+  try
+    renderer = new THREE.WebGLRenderer
+      antialias: true
+      alpha: true
+      powerPreference: "high-performance"
+  catch
+    onFallback()
+    return null
+
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.22
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+
+  updatePixelRatio := =>
+    isMobile := typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
+    cap := isMobile ? 1.5 : 2
+    renderer.setPixelRatio Math.min(window.devicePixelRatio or 1, cap)
+
+  updatePixelRatio()
+
+  canvas := renderer.domElement
+  canvas.style.width = "100%"
+  canvas.style.height = "100%"
+  canvas.style.display = "block"
+  container.appendChild canvas
+
+  scene := new THREE.Scene()
+  envTex := buildStudioEnvironment renderer
+  scene.environment = envTex
+
+  camera := new THREE.PerspectiveCamera 34, 1, 0.1, 30
+  camera.position.set 0, 1.38, 4.95
+  camera.lookAt 0, -0.02, 0
+
+  # Studio lights reinforcing dark-edge depth and vivid crimson fire
+  keyLight := new THREE.DirectionalLight 0xfff5f8, 3.2
+  keyLight.position.set -3.8, 3.6, 3.2
+  scene.add keyLight
+
+  backFireLight := new THREE.PointLight 0xff1744, 16, 12, 1.6
+  backFireLight.position.set 0.8, 1.2, -3.0
+  scene.add backFireLight
+
+  rimLight := new THREE.DirectionalLight 0xffa6bd, 2.2
+  rimLight.position.set 3.6, 2.4, 2.2
+  scene.add rimLight
+
+  underCausticLight := new THREE.PointLight 0xd90429, 7, 7, 1.8
+  underCausticLight.position.set 0, -1.5, 0.8
+  scene.add underCausticLight
+
+  # Tilted axis hierarchy: outer tiltGroup sets the graceful tilt, spinGroup rotates around local Y
+  tiltGroup := new THREE.Group()
+  tiltGroup.rotation.set 0.24, 0, -0.26
+  scene.add tiltGroup
+
+  spinGroup := new THREE.Group()
+  tiltGroup.add spinGroup
+
+  # Invisible generous hit sphere so clicking or tapping the spinning ruby feels effortless
+  hitGeom := new THREE.SphereGeometry 1.22, 16, 16
+  hitMat := new THREE.MeshBasicMaterial { visible: false }
+  hitSphere := new THREE.Mesh hitGeom, hitMat
+  scene.add hitSphere
+
+  # Load Blender-generated 57-facet cut ruby GLB (with procedural fallback)
+  let rubyGeom: THREE.BufferGeometry
+  try
+    loader := new GLTFLoader()
+    gltf := await loader.loadAsync "/assets/ruby.glb"
+    let foundGeom: THREE.BufferGeometry | null = null
+    gltf.scene.traverse (node) =>
+      if not foundGeom? and node instanceof THREE.Mesh
+        foundGeom = node.geometry.clone()
+    rubyGeom = foundGeom ?? buildFallbackRubyGeometry()
+  catch
+    rubyGeom = buildFallbackRubyGeometry()
+
+  # Outer physically-based corundum ruby material (IOR 1.77, flat facet normals)
+  rubyMat := new THREE.MeshPhysicalMaterial
+    color: 0xe61034
+    emissive: 0x3b030e
+    emissiveIntensity: 0.42
+    roughness: 0.04
+    metalness: 0.06
+    ior: 1.77
+    transmission: 0.82
+    thickness: 2.1
+    attenuationColor: new THREE.Color 0x8a041a
+    attenuationDistance: 0.72
+    clearcoat: 1.0
+    clearcoatRoughness: 0.025
+    envMapIntensity: 2.8
+    flatShading: true
+
+  rubyMesh := new THREE.Mesh rubyGeom, rubyMat
+  spinGroup.add rubyMesh
+
+  # Inner deep-garnet refraction core adds rich internal facet darkness at every rotation angle
+  innerCoreMat := new THREE.MeshStandardMaterial
+    color: 0x520312
+    emissive: 0x70061a
+    emissiveIntensity: 0.55
+    roughness: 0.14
+    metalness: 0.42
+    side: THREE.BackSide
+    flatShading: true
+  innerCore := new THREE.Mesh rubyGeom, innerCoreMat
+  innerCore.scale.setScalar 0.945
+  spinGroup.add innerCore
+
+  # Crisp dark-crimson facet ridge outline keeps the silhouette and edges razor-legible
+  edgesGeom := new THREE.EdgesGeometry rubyGeom, 12
+  edgesMat := new THREE.LineBasicMaterial
+    color: 0xff8da6
+    transparent: true
+    opacity: 0.24
+  edgesLines := new THREE.LineSegments edgesGeom, edgesMat
+  edgesLines.scale.setScalar 1.003
+  spinGroup.add edgesLines
+
+  # Grounding shadow + subtle crimson caustic glow pool beneath the floating ruby
+  causticTex := createRadialTexture "rgba(235, 22, 68, 0.42)", "rgba(140, 8, 36, 0.14)"
+  causticGeom := new THREE.PlaneGeometry 2.9, 2.9
+  causticMat := new THREE.MeshBasicMaterial
+    map: causticTex
+    transparent: true
+    blending: THREE.AdditiveBlending
+    depthWrite: false
+    opacity: 0.58
+  causticPlane := new THREE.Mesh causticGeom, causticMat
+  causticPlane.rotation.x = -Math.PI / 2
+  causticPlane.position.set 0, -1.18, 0
+  scene.add causticPlane
+
+  # Focused incoming white-rose beam of light hitting the ruby crown from upper-left
+  incomingCore := makeBeamMesh
+    origin: [-0.22, 0.26, 0.04]
+    direction: [-0.78, 0.62, -0.10]
+    length: 4.4
+    rStart: 0.045
+    rEnd: 0.22
+    color: 0xfff5f8
+    baseIntensity: 0.92
+    edgePower: 2.6
+  scene.add incomingCore.group
+
+  incomingHalo := makeBeamMesh
+    origin: [-0.22, 0.26, 0.04]
+    direction: [-0.78, 0.62, -0.10]
+    length: 4.2
+    rStart: 0.12
+    rEnd: 0.52
+    color: 0xff7597
+    baseIntensity: 0.34
+    edgePower: 2.2
+  scene.add incomingHalo.group
+
+  # Crisp radial impact hotspot where the incoming beam strikes the ruby crown
+  flareTex := createRadialTexture "rgba(255, 250, 252, 0.95)", "rgba(255, 92, 132, 0.32)"
+  flareMat := new THREE.SpriteMaterial
+    map: flareTex
+    transparent: true
+    blending: THREE.AdditiveBlending
+    depthWrite: false
+    opacity: 0.85
+  impactFlare := new THREE.Sprite flareMat
+  impactFlare.position.set -0.22, 0.28, 0.16
+  impactFlare.scale.set 0.68, 0.68, 1
+  scene.add impactFlare
+
+  # Seven multi-directional refracted & reflected exit beams fanning outward from the ruby
+  exitSpecs: BeamSpec[] := [
+    { origin: [0.12, 0.20, 0.04], direction: [0.84, 0.48, 0.14], length: 4.2, rStart: 0.055, rEnd: 0.38, color: 0xff2452, baseIntensity: 0.62, edgePower: 2.4 }
+    { origin: [0.22, 0.02, 0.02], direction: [0.98, -0.02, 0.08], length: 4.4, rStart: 0.055, rEnd: 0.40, color: 0xe60c38, baseIntensity: 0.66, edgePower: 2.4 }
+    { origin: [0.14, -0.14, 0.06], direction: [0.88, -0.28, 0.14], length: 3.9, rStart: 0.05, rEnd: 0.34, color: 0xff5a36, baseIntensity: 0.50, edgePower: 2.3 }
+    { origin: [-0.10, -0.18, 0.05], direction: [-0.86, -0.30, 0.12], length: 3.7, rStart: 0.05, rEnd: 0.34, color: 0xec144c, baseIntensity: 0.54, edgePower: 2.4 }
+    { origin: [-0.22, -0.02, 0.04], direction: [-0.98, -0.05, 0.14], length: 3.8, rStart: 0.05, rEnd: 0.32, color: 0xd92678, baseIntensity: 0.48, edgePower: 2.3 }
+    { origin: [0.02, 0.26, 0.04], direction: [0.34, 0.92, 0.10], length: 3.8, rStart: 0.04, rEnd: 0.28, color: 0xfff0f5, baseIntensity: 0.64, edgePower: 2.7 }
+    { origin: [0.14, 0.22, 0.02], direction: [0.64, 0.76, -0.06], length: 3.9, rStart: 0.045, rEnd: 0.32, color: 0xff6b8b, baseIntensity: 0.54, edgePower: 2.5 }
+  ]
+
+  dynamicBeams: DynamicBeam[] := exitSpecs.map (spec, idx) =>
+    built := makeBeamMesh spec
+    scene.add built.group
+    baseDir := new THREE.Vector3(spec.direction[0], spec.direction[1], spec.direction[2]).normalize()
+    sweepAxis := new THREE.Vector3(Math.sin(idx * 1.4), 0.35, Math.cos(idx * 1.4)).normalize()
+    {
+      pivot: built.group
+      mesh: built.mesh
+      material: built.mat
+      baseDir
+      baseIntensity: spec.baseIntensity
+      baseLength: spec.length
+      sweepAxis
+    }
+
+  # Restrained optical dust motes drifting softly inside the light beams
+  moteCount := 44
+  motePositions := new Float32Array moteCount * 3
+  for i of [0...moteCount]
+    radius := 1.15 + Math.random() * 2.1
+    theta := Math.random() * Math.PI * 2
+    phi := (Math.random() - 0.5) * 1.35
+    motePositions[i * 3] = Math.cos(theta) * radius
+    motePositions[i * 3 + 1] = Math.sin(phi) * radius * 0.75
+    motePositions[i * 3 + 2] = Math.sin(theta) * radius * 0.5 - 0.2
+
+  moteGeom := new THREE.BufferGeometry()
+  moteGeom.setAttribute "position", new THREE.BufferAttribute(motePositions, 3)
+  moteMat := new THREE.PointsMaterial
+    color: 0xffc2d1
+    size: 0.045
+    transparent: true
+    opacity: 0.52
+    blending: THREE.AdditiveBlending
+    depthWrite: false
+  motes := new THREE.Points moteGeom, moteMat
+  scene.add motes
+
+  # Resize handling
+  resize := =>
+    rect := container.getBoundingClientRect()
+    w := Math.max 1, Math.round rect.width
+    h := Math.max 1, Math.round rect.height
+    updatePixelRatio()
+    renderer.setSize w, h, false
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+
+  resize()
+  ro := new ResizeObserver resize
+  ro.observe container
+
+  # Spin physics & animation loop state
+  let spinState: SpinState = createSpinState()
+  playing = options.initialPlaying
+  inView = true
+  tabVisible = document.visibilityState is not "hidden"
+  disposed = false
+  let rafId: number | null = null
+  let lastTimestamp: number | null = null
+  tempDir := new THREE.Vector3()
+  upAxis := new THREE.Vector3 0, 1, 0
+
+  renderFrame := =>
+    spinGroup.rotation.y = spinState.angle
+    ratio := speedMultiplier spinState
+    energies := computeBeamEnergies spinState.angle, ratio, spinState.burstEnergy, dynamicBeams.length
+
+    for i of [0...dynamicBeams.length]
+      beam := dynamicBeams[i]!
+      energy := energies[i]!
+      beam.material.uniforms.uIntensity!.value = beam.baseIntensity * energy.intensity
+      beam.mesh.scale.set 1 + spinState.burstEnergy * 0.16, energy.lengthScale, 1 + spinState.burstEnergy * 0.16
+      tempDir.copy(beam.baseDir).applyAxisAngle(beam.sweepAxis, energy.angleOffset).normalize()
+      beam.pivot.quaternion.setFromUnitVectors upAxis, tempDir
+
+    incomingCore.mat.uniforms.uIntensity!.value = 0.92 + spinState.burstEnergy * 0.32
+    flareScale := 0.68 + spinState.burstEnergy * 0.34 + 0.06 * Math.sin spinState.angle * 4
+    impactFlare.scale.set flareScale, flareScale, 1
+    causticMat.opacity = 0.52 + spinState.burstEnergy * 0.25 + 0.08 * Math.sin spinState.angle * 2
+    motes.rotation.y = spinState.angle * 0.18
+
+    renderer.render scene, camera
+
+  stopLoop := =>
+    if rafId?
+      cancelAnimationFrame rafId
+      rafId = null
+    lastTimestamp = null
+
+  shouldAnimate := => playing and inView and tabVisible and not disposed
+
+  tick := (ts: number) =>
+    return unless shouldAnimate()
+    if lastTimestamp?
+      dt := (ts - lastTimestamp) / 1000
+      spinState = stepSpin spinState, dt
+    lastTimestamp = ts
+    renderFrame()
+    rafId = requestAnimationFrame tick
+
+  syncLoop := =>
+    if shouldAnimate()
+      unless rafId?
+        lastTimestamp = null
+        rafId = requestAnimationFrame tick
+    else
+      stopLoop()
+
+  # Pointer raycasting: hover cursor + click/tap on ruby accelerates rotation
+  raycaster := new THREE.Raycaster()
+  pointer := new THREE.Vector2()
+
+  hitTestPointer := (ev: PointerEvent): boolean =>
+    rect := canvas.getBoundingClientRect()
+    return false if rect.width is 0 or rect.height is 0
+    pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1
+    pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1
+    raycaster.setFromCamera pointer, camera
+    raycaster.intersectObject(hitSphere, false).length > 0
+
+  boost := =>
+    spinState = applyClickBoost spinState
+    mult := speedMultiplier spinState
+    onBoost mult, spinState.clickCount
+    renderFrame() unless shouldAnimate()
+    mult
+
+  onPointerMove := (ev: PointerEvent) =>
+    canvas.style.cursor = hitTestPointer(ev) ? "pointer" : "default"
+
+  onPointerDown := (ev: PointerEvent) =>
+    return if ev.button is not 0
+    return unless hitTestPointer ev
+    if not playing
+      playing = true
+      syncLoop()
+    boost()
+
+  canvas.addEventListener "pointermove", onPointerMove
+  canvas.addEventListener "pointerdown", onPointerDown
+
+  # Stop animation offscreen & in background tabs
+  io := new IntersectionObserver
+    (entries) =>
+      inView = entries.some &.isIntersecting
+      syncLoop()
+    { threshold: 0.05 }
+  io.observe container
+
+  onVisibilityChange := =>
+    tabVisible = document.visibilityState is not "hidden"
+    syncLoop()
+  document.addEventListener "visibilitychange", onVisibilityChange
+
+  onContextLost := (ev: Event) =>
+    ev.preventDefault()
+    stopLoop()
+    onFallback()
+  canvas.addEventListener "webglcontextlost", onContextLost
+
+  # Render initial frame immediately and reveal live canvas
+  renderFrame()
+  onReady()
+  syncLoop()
+
+  dispose := =>
+    disposed = true
+    stopLoop()
+    ro.disconnect()
+    io.disconnect()
+    document.removeEventListener "visibilitychange", onVisibilityChange
+    canvas.removeEventListener "pointermove", onPointerMove
+    canvas.removeEventListener "pointerdown", onPointerDown
+    canvas.removeEventListener "webglcontextlost", onContextLost
+    rubyGeom.dispose()
+    rubyMat.dispose()
+    innerCoreMat.dispose()
+    edgesGeom.dispose()
+    edgesMat.dispose()
+    hitGeom.dispose()
+    hitMat.dispose()
+    causticGeom.dispose()
+    causticMat.dispose()
+    causticTex.dispose()
+    flareTex.dispose()
+    flareMat.dispose()
+    incomingCore.mesh.geometry.dispose()
+    incomingCore.mat.dispose()
+    incomingHalo.mesh.geometry.dispose()
+    incomingHalo.mat.dispose()
+    for beam of dynamicBeams
+      beam.mesh.geometry.dispose()
+      beam.material.dispose()
+    moteGeom.dispose()
+    moteMat.dispose()
+    envTex.dispose()
+    renderer.dispose()
+    canvas.remove()
+
+  {
+    boost
+    setPlaying: (next: boolean) =>
+      playing = next
+      syncLoop()
+    getSpeedMultiplier: => speedMultiplier spinState
+    dispose
+  }

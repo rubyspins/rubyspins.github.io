@@ -1,0 +1,95 @@
+@use "../../styles/abstracts/breakpoints" as *
+@use "../../styles/abstracts/palette" as palette
+
+.root
+  display: grid
+  gap: 0.85rem
+  justify-items: center
+  inline-size: 100%
+
+  &__frame
+    position: relative
+    inline-size: 100%
+    max-inline-size: 29rem
+    aspect-ratio: 1 / 1
+    border-radius: var(--radius-lg)
+    border: 1px solid var(--border)
+    background: var(--surface-stage)
+    box-shadow: var(--shadow-stage)
+    overflow: hidden
+    isolation: isolate
+
+  &__still
+    position: absolute
+    inset: 0
+    inline-size: 100%
+    block-size: 100%
+    object-fit: cover
+    transition: opacity 0.35s ease
+    &--hidden
+      opacity: 0
+      pointer-events: none
+
+  &__canvasHost
+    position: absolute
+    inset: 0
+    inline-size: 100%
+    block-size: 100%
+    opacity: 0
+    transition: opacity 0.35s ease
+    &--ready
+      opacity: 1
+
+  &__badge
+    position: absolute
+    inset-block-start: 0.75rem
+    inset-inline-end: 0.75rem
+    z-index: 2
+    padding: 0.25rem 0.65rem
+    border-radius: var(--radius-pill)
+    border: 1px solid rgba(251, 113, 133, 0.45)
+    background: rgba(11, 8, 16, 0.78)
+    color: palette.$ruby-300
+    font-family: var(--font-mono)
+    font-size: 0.8rem
+    font-weight: 650
+    pointer-events: none
+
+  &__controls
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    justify-content: center
+    gap: 0.5rem
+    inline-size: 100%
+    max-inline-size: 29rem
+
+  &__ctrlBtn
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    gap: 0.45rem
+    min-block-size: 2.75rem
+    padding: 0.45rem 0.95rem
+    border-radius: var(--radius-pill)
+    border: 1px solid var(--border-strong)
+    background: var(--surface-elevated)
+    color: var(--text)
+    font-size: 0.875rem
+    font-weight: 600
+    cursor: pointer
+    transition: background-color 0.15s ease, border-color 0.15s ease
+    &:hover
+      background: var(--accent-soft)
+      border-color: var(--accent-border)
+
+  &__hint
+    color: var(--text-subtle)
+    font-size: 0.85rem
+    text-align: center
+
+@media (forced-colors: active)
+  .root__ctrlBtn
+    border: 2px solid ButtonText
+    background: ButtonFace
+    color: ButtonText
