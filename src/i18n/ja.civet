@@ -14,6 +14,7 @@ export JA: SiteCopy :=
   nav:
     skipToMain: "本文へスキップ"
     primaryAria: "メインナビゲーション"
+    footerAria: "フッターナビゲーション"
     mobileMenuOpen: "メニューを開く"
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"

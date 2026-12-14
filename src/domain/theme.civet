@@ -1,0 +1,38 @@
+# SSR-safe dark/light theme signal persisted under localStorage.
+{ createSignal } from solid-js
+
+export type Theme = "dark" | "light"
+export THEME_STORAGE_KEY := "rubyspins:theme"
+
+export function readInitialTheme(): Theme
+  return "dark" if typeof window is "undefined"
+  attr := document.documentElement.getAttribute "data-theme"
+  return "light" if attr is "light"
+  try
+    saved := window.localStorage.getItem THEME_STORAGE_KEY
+    return "light" if saved is "light"
+    return "dark" if saved is "dark"
+  catch
+    # Storage may be unavailable in restricted contexts.
+  "dark"
+
+[theme, setThemeSignal] := createSignal<Theme> readInitialTheme()
+
+export function currentTheme(): Theme
+  theme()
+
+export function applyTheme(next: Theme): void
+  setThemeSignal next
+  return if typeof document is "undefined"
+  document.documentElement.setAttribute "data-theme", next
+  meta := document.querySelector 'meta[name="theme-color"]'
+  meta?.setAttribute "content", next is "light" ? "#faf7f5" : "#0b0810"
+  try
+    window.localStorage.setItem THEME_STORAGE_KEY, next
+  catch
+    # Ignore storage errors in private browsing.
+
+export function toggleTheme(): Theme
+  next: Theme := theme() is "dark" ? "light" : "dark"
+  applyTheme next
+  next

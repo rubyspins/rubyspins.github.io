@@ -1,6 +1,32 @@
-export App = (props: {locale?: "en" | "ja"}) =>
-  locale := props.locale ?? "en"
-  <main data-locale=locale>
-    <h1>Ruby Spins
+{ createEffect, createSignal } from solid-js
+{ buildSwitchHref, copyFor, type Locale } from ../i18n/index.civet
+{ Header } from ../ui/Header.civet
+{ Footer } from ../ui/Footer.civet
+
+export interface AppProps
+  locale?: Locale
+
+export App = (props: AppProps) =>
+  locale := => props.locale ?? "en"
+  copy := => copyFor locale()
+  targetLocale := => locale() is "en" ? "ja" : "en"
+
+  [activeHash, setActiveHash] := createSignal ""
+
+  createEffect (=> true), =>
+    return if typeof window is "undefined"
+    syncHash := => setActiveHash window.location.hash
+    syncHash()
+    window.addEventListener "hashchange", syncHash
+    => window.removeEventListener "hashchange", syncHash
+
+  switchHref := => buildSwitchHref targetLocale(), activeHash()
+
+  <div data-locale=locale()>
+    <Header copy=copy() switchHref=switchHref()>
+    <main>
+      <div .container .section>
+        <h1 #main-content tabindex="-1">{copy().hero.headline}
+    <Footer copy=copy() switchHref=switchHref()>
 
 export default App

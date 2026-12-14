@@ -1,0 +1,21 @@
+// Responsive breakpoints matching dojo-platform mobile-first discipline (320px SE -> 1280px desktop)
+
+@mixin from($px)
+  @media (min-width: $px)
+    @content
+
+@mixin up-to($px)
+  @media (max-width: $px)
+    @content
+
+@mixin tablet
+  @media (min-width: 720px)
+    @content
+
+@mixin desktop
+  @media (min-width: 960px)
+    @content
+
+@mixin wide
+  @media (min-width: 1200px)
+    @content

@@ -1,0 +1,108 @@
+{ createSignal } from solid-js
+{ Dialog } from @kobalte/core/dialog
+Menu from lucide-solid/icons/menu
+Moon from lucide-solid/icons/moon
+Sun from lucide-solid/icons/sun
+X from lucide-solid/icons/x
+{ currentTheme, toggleTheme } from ../domain/theme.civet
+type { SiteCopy } from ../i18n/index.civet
+s from ./Header.module.sass
+
+export interface HeaderProps
+  copy: SiteCopy
+  switchHref: string
+
+export Header = (props: HeaderProps) =>
+  [menuOpen, setMenuOpen] := createSignal false
+  navItems := =>
+    [
+      { href: "#mission", label: props.copy.nav.mission }
+      { href: "#projects", label: props.copy.nav.projects }
+      { href: "#quickstart", label: props.copy.nav.quickStart }
+      { href: "#contribute", label: props.copy.nav.contribute }
+    ]
+
+  themeLabel := =>
+    currentTheme() is "dark" ? props.copy.nav.themeToLight : props.copy.nav.themeToDark
+
+  homeHref := => props.copy.locale is "ja" ? "/ja/" : "/"
+  otherLang := => props.copy.locale is "en" ? "ja" : "en"
+
+  <header #top .{s.root}>
+    <a .skip-link .visually-hidden href="#main-content">
+      {props.copy.nav.skipToMain}
+    <div .container .{s.inner}>
+      <a .{s.brand} href=homeHref() aria-current="page">
+        <img
+          .{s.logo}
+          src="/assets/ruby-spins-logo-top.svg"
+          alt=""
+          width="32"
+          height="32"
+          aria-hidden="true"
+        >
+        <span>Ruby Spins
+
+      <nav .{s.nav} aria-label=props.copy.nav.primaryAria>
+        <ul .{s.list} role="list">
+          {navItems().map (item) =>
+            <li>
+              <a .{s.link} {item.href}>{item.label}
+          }
+
+      <div .{s.actions}>
+        <a
+          .{s.lang}
+          href=props.switchHref
+          lang=otherLang()
+          aria-label=props.copy.switchAriaLabel
+        >
+          {props.copy.switchLabel}
+
+        <button
+          type="button"
+          .{s.iconBtn}
+          aria-label=themeLabel()
+          onClick={=> toggleTheme()}
+        >
+          {currentTheme() is "dark" ? <Sun size=18 aria-hidden="true" /> : <Moon size=18 aria-hidden="true" />}
+
+        <button
+          type="button"
+          .{s.menuBtn}
+          aria-label=props.copy.nav.mobileMenuOpen
+          aria-expanded={menuOpen() ? "true" : "false"}
+          onClick={=> setMenuOpen true}
+        >
+          <Menu size=20 aria-hidden="true">
+
+    <Dialog open=menuOpen() onOpenChange=setMenuOpen>
+      <Dialog.Portal>
+        <Dialog.Overlay .{s.overlay}>
+        <Dialog.Content .{s.drawer}>
+          <div .{s.drawerHead}>
+            <Dialog.Title .{s.drawerTitle}>{props.copy.nav.mobileMenuTitle}
+            <Dialog.CloseButton .{s.iconBtn} aria-label=props.copy.nav.mobileMenuClose>
+              <X size=20 aria-hidden="true">
+          <nav aria-label=props.copy.nav.mobileMenuTitle>
+            <ul .{s.drawerList} role="list">
+              {navItems().map (item) =>
+                <li>
+                  <a .{s.drawerLink} {item.href} onClick={=> setMenuOpen false}>
+                    {item.label}
+              }
+          <div .{s.drawerFooter}>
+            <a
+              .{s.lang}
+              href=props.switchHref
+              lang=otherLang()
+              aria-label=props.copy.switchAriaLabel
+            >
+              {props.copy.switchLabel}
+            <button
+              type="button"
+              .{s.lang}
+              aria-label=themeLabel()
+              onClick={=> toggleTheme()}
+            >
+              {currentTheme() is "dark" ? props.copy.nav.themeLightShort : props.copy.nav.themeDarkShort}

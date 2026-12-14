@@ -1,7 +1,10 @@
 { render } from @solidjs/web
 App from ./app/App.civet
+{ detectLocaleFromPath } from ./i18n/index.civet
+import ./styles/index.sass
 
 root = document.getElementById "root"
 throw new Error "#root element missing" unless root?
+locale := detectLocaleFromPath window.location.pathname
 root.replaceChildren()
-render (=> <App />), root
+render (=> <App {locale} />), root

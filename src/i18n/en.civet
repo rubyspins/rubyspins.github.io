@@ -13,6 +13,7 @@ export EN :=
   nav:
     skipToMain: "Skip to main content"
     primaryAria: "Primary"
+    footerAria: "Footer"
     mobileMenuOpen: "Open menu"
     mobileMenuClose: "Close menu"
     mobileMenuTitle: "Navigation"

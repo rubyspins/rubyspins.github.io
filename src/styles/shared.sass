@@ -1,0 +1,115 @@
+// Shared layout and accessible primitive classes used across sections.
+@use "./abstracts/breakpoints" as *
+@use "./abstracts/palette" as palette
+
+.container
+  inline-size: 100%
+  max-inline-size: var(--container-max)
+  margin-inline: auto
+  padding-inline: 1rem
+  +tablet
+    padding-inline: 1.5rem
+  +desktop
+    padding-inline: 2rem
+
+.section
+  padding-block: 3.5rem
+  +tablet
+    padding-block: 4.5rem
+  +desktop
+    padding-block: 5.5rem
+
+.eyebrow
+  display: inline-flex
+  align-items: center
+  gap: 0.45rem
+  margin-block-end: 0.75rem
+  color: var(--accent-text)
+  font-size: 0.875rem
+  font-weight: 650
+  letter-spacing: 0.04em
+  text-transform: uppercase
+
+:lang(ja) .eyebrow
+  letter-spacing: 0.06em
+  text-transform: none
+
+.section-title
+  font-size: clamp(1.55rem, 1.15rem + 1.8vw, 2.35rem)
+  margin-block-end: 0.85rem
+
+.section-lead
+  max-inline-size: 62ch
+  color: var(--text-muted)
+  font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem)
+
+.btn
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  gap: 0.5rem
+  min-block-size: 2.75rem
+  min-inline-size: 2.75rem
+  padding: 0.65rem 1.25rem
+  border-radius: var(--radius-pill)
+  border: 1px solid var(--border-strong)
+  background: var(--surface-elevated)
+  color: var(--text)
+  font-size: 0.95rem
+  font-weight: 600
+  text-decoration: none
+  cursor: pointer
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease
+  &:hover
+    border-color: var(--accent-border)
+    background: var(--accent-soft)
+    color: var(--text)
+
+.btn--primary
+  background: var(--accent)
+  border-color: var(--accent)
+  color: palette.$white
+  &:hover
+    background: var(--accent-hover)
+    border-color: var(--accent-hover)
+    color: palette.$white
+
+.btn--ghost
+  background: transparent
+  border-color: var(--border)
+  &:hover
+    background: var(--surface-elevated)
+    border-color: var(--border-strong)
+
+.visually-hidden
+  &:where(:not(:focus-within, :active))
+    position: absolute
+    clip-path: inset(50%)
+    overflow: hidden
+    inline-size: 1px
+    block-size: 1px
+    margin: -1px
+    padding: 0
+    border: 0
+    white-space: nowrap
+
+.skip-link
+  position: fixed
+  inset-block-start: 0.75rem
+  inset-inline-start: 0.75rem
+  z-index: 100
+  padding: 0.65rem 1.1rem
+  border-radius: var(--radius-sm)
+  background: var(--accent)
+  color: palette.$white
+  font-weight: 650
+  text-decoration: none
+  &:hover
+    color: palette.$white
+
+@media (forced-colors: active)
+  .btn,
+  .btn--primary
+    border: 2px solid ButtonText
+    background: ButtonFace
+    color: ButtonText

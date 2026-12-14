@@ -1,0 +1,205 @@
+@use "../styles/abstracts/breakpoints" as *
+@use "../styles/abstracts/palette" as palette
+
+.root
+  position: sticky
+  inset-block-start: 0
+  z-index: 40
+  border-block-end: 1px solid var(--border)
+  background: var(--header-bg)
+  backdrop-filter: blur(14px)
+
+  &__inner
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 0.5rem
+    min-block-size: var(--header-height)
+
+  &__brand
+    display: inline-flex
+    align-items: center
+    gap: 0.55rem
+    min-block-size: 2.75rem
+    color: var(--text)
+    font-weight: 750
+    font-size: 1.02rem
+    letter-spacing: -0.02em
+    text-decoration: none
+    white-space: nowrap
+    flex-shrink: 0
+    &:hover
+      color: var(--text)
+
+  &__logo
+    inline-size: 1.85rem
+    block-size: 1.85rem
+    flex-shrink: 0
+    +tablet
+      inline-size: 2.05rem
+      block-size: 2.05rem
+
+  &__nav
+    display: none
+    +desktop
+      display: flex
+      align-items: center
+
+  &__list
+    display: flex
+    align-items: center
+    gap: 0.25rem
+    list-style: none
+    margin: 0
+    padding: 0
+
+  &__link
+    display: inline-flex
+    align-items: center
+    min-block-size: 2.75rem
+    padding: 0.4rem 0.85rem
+    border-radius: var(--radius-pill)
+    color: var(--text-muted)
+    font-size: 0.94rem
+    font-weight: 550
+    text-decoration: none
+    transition: background-color 0.15s ease, color 0.15s ease
+    &:hover
+      background: var(--surface-elevated)
+      color: var(--text)
+
+  &__actions
+    display: flex
+    align-items: center
+    gap: 0.35rem
+    flex-shrink: 0
+    +tablet
+      gap: 0.5rem
+
+  &__lang
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-block-size: 2.75rem
+    min-inline-size: 2.75rem
+    padding: 0.35rem 0.7rem
+    border-radius: var(--radius-pill)
+    border: 1px solid var(--border-strong)
+    background: var(--surface-elevated)
+    color: var(--text)
+    font-size: 0.85rem
+    font-weight: 650
+    text-decoration: none
+    white-space: nowrap
+    transition: border-color 0.15s ease, background-color 0.15s ease
+    &:hover
+      border-color: var(--accent-border)
+      background: var(--accent-soft)
+      color: var(--text)
+
+  &__iconBtn
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-block-size: 2.75rem
+    min-inline-size: 2.75rem
+    padding: 0.45rem
+    border-radius: var(--radius-pill)
+    border: 1px solid var(--border)
+    background: transparent
+    color: var(--text)
+    cursor: pointer
+    transition: background-color 0.15s ease, border-color 0.15s ease
+    &:hover
+      background: var(--surface-elevated)
+      border-color: var(--border-strong)
+
+  &__menuBtn
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-block-size: 2.75rem
+    min-inline-size: 2.75rem
+    padding: 0.45rem
+    border-radius: var(--radius-pill)
+    border: 1px solid var(--border)
+    background: transparent
+    color: var(--text)
+    cursor: pointer
+    +desktop
+      display: none
+    &:hover
+      background: var(--surface-elevated)
+      border-color: var(--border-strong)
+
+  &__overlay
+    position: fixed
+    inset: 0
+    z-index: 60
+    background: rgba(6, 4, 10, 0.72)
+
+  &__drawer
+    position: fixed
+    inset-block: 0
+    inset-inline-end: 0
+    z-index: 70
+    display: flex
+    flex-direction: column
+    gap: 1.25rem
+    inline-size: min(86vw, 20rem)
+    padding: 1.25rem 1.25rem 2rem
+    border-inline-start: 1px solid var(--border-strong)
+    background: var(--surface)
+    color: var(--text)
+    box-shadow: var(--shadow-stage)
+    overflow-y: auto
+
+  &__drawerHead
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 0.75rem
+    padding-block-end: 0.75rem
+    border-block-end: 1px solid var(--border)
+
+  &__drawerTitle
+    font-size: 1rem
+    font-weight: 700
+    margin: 0
+
+  &__drawerList
+    display: grid
+    gap: 0.35rem
+    list-style: none
+    margin: 0
+    padding: 0
+
+  &__drawerLink
+    display: flex
+    align-items: center
+    min-block-size: 2.85rem
+    padding: 0.55rem 0.85rem
+    border-radius: var(--radius-sm)
+    color: var(--text)
+    font-size: 1rem
+    font-weight: 600
+    text-decoration: none
+    &:hover
+      background: var(--accent-soft)
+      color: var(--text)
+
+  &__drawerFooter
+    margin-block-start: auto
+    display: flex
+    flex-wrap: wrap
+    gap: 0.6rem
+    padding-block-start: 1rem
+    border-block-start: 1px solid var(--border)
+
+@media (forced-colors: active)
+  .root__lang,
+  .root__iconBtn,
+  .root__menuBtn
+    border: 2px solid ButtonText
+    background: ButtonFace
+    color: ButtonText

@@ -1,0 +1,35 @@
+{ describe, expect, it, afterEach } from vitest
+{ cleanup, fireEvent, render } from @solidjs/testing-library
+{ App } from ../src/app/App.civet
+{ applyTheme } from ../src/domain/theme.civet
+
+afterEach =>
+  cleanup()
+  applyTheme "dark"
+  window.location.hash = ""
+
+describe "Page chrome (Header, Footer, theme, locale)", =>
+  it "renders English navigation, skip link, language switch, and disclaimer", =>
+    { getByRole, getByText } := render => <App locale="en">
+    expect(getByText "Skip to main content").toHaveAttribute "href", "#main-content"
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Write Ruby."
+    expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/"
+    expect(getByText /independent open-source maintainer group/i).toBeInTheDocument()
+
+  it "renders natural Japanese navigation and switch link back to English", =>
+    { getByRole, getByText } := render => <App locale="ja">
+    expect(getByText "本文へスキップ").toHaveAttribute "href", "#main-content"
+    expect(getByRole "link", { name: "英語ページへ切り替え" }).toHaveAttribute "href", "/"
+
+  it "preserves active section hash when switching languages", =>
+    window.location.hash = "#contribute"
+    { getByRole } := render => <App locale="en">
+    expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/#contribute"
+
+  it "toggles between dark and light theme and persists attribute", async =>
+    { getByRole } := render => <App locale="en">
+    btn := getByRole "button", { name: "Switch to light theme" }
+    fireEvent.click btn
+    await Promise.resolve()
+    expect(document.documentElement.getAttribute "data-theme").toBe "light"
+    expect(getByRole "button", { name: "Switch to dark theme" }).toBeInTheDocument()
