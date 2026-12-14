@@ -28,6 +28,9 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
             <a .{s.extLink} href=LINKS.road.docs rel="noopener noreferrer">
               <span>{p().links.docs}
               <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.road.examples rel="noopener noreferrer">
+              <span>{p().links.examples}
+              <ExternalLink size=14 aria-hidden="true">
             <a .{s.extLink} href=LINKS.road.contract rel="noopener noreferrer">
               <span>{p().links.contract}
               <ExternalLink size=14 aria-hidden="true">

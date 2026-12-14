@@ -5,11 +5,15 @@
 { buildSwitchHref, copyFor, detectLocaleFromPath } from ../src/i18n/index.civet
 
 describe "links and i18n", =>
-  it "keeps all external links as valid https URLs without broken spin-index root", =>
+  it "keeps all external links as valid https URLs under rubyspins org without shogi-dojo", =>
     urls := allExternalUrls()
     expect(urls.length).toBeGreaterThan 15
     for url of urls
       expect(url.startsWith "https://").toBe true
+      expect(url).not.toContain "shogi-dojo"
+    expect(LINKS.road.repo).toBe "https://github.com/rubyspins/road"
+    expect(LINKS.road.examples).toBe "https://github.com/rubyspins/road/tree/main/examples"
+    expect(LINKS.spinoff.repo).toBe "https://github.com/rubyspins/spinoff"
     expect(LINKS.ecosystem.spinIndex).toBe "https://github.com/matz/spin-index"
 
   it "detects locale from pathname and preserves active section hash when switching", =>

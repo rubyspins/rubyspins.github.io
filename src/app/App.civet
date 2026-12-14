@@ -5,7 +5,6 @@
 { HeroSection } from ../features/landing/HeroSection.civet
 { ProjectsSection } from ../features/landing/ProjectsSection.civet
 { MissionSection } from ../features/landing/MissionSection.civet
-{ CompleteExampleSection } from ../features/landing/CompleteExampleSection.civet
 { ContributeSection } from ../features/landing/ContributeSection.civet
 
 export interface AppProps
@@ -33,7 +32,6 @@ export App = (props: AppProps) =>
       <HeroSection copy=copy()>
       <ProjectsSection copy=copy()>
       <MissionSection copy=copy()>
-      <CompleteExampleSection copy=copy()>
       <ContributeSection copy=copy()>
     <Footer copy=copy() switchHref=switchHref()>
 

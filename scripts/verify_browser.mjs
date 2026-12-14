@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // End-to-end browser verification for Ruby Spins against `bin/preview` (dist/).
 // Checks viewports (1440, 1280, 768, 375, 320), EN & JA, dark & light themes, 200% zoom,
-// live Three.js click-to-spin-faster, keyboard pause/resume persistence, Copy button parity,
-// snippet caption & complete-example anchor, reduced motion, disabled JS, and WebGL fallback.
+// live Three.js click-to-spin-faster, keyboard pause/resume, blur/focus WebGL teardown, Copy parity,
+// repo examples link, reduced motion, disabled JS, and WebGL fallback.
 import { spawn } from "node:child_process"
 import { copyFileSync, mkdirSync, rmSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
@@ -94,15 +94,13 @@ try {
       const html = document.documentElement
       const h1 = document.querySelector("h1")
       const cta = document.querySelector('a[href="#projects"]')
-      const caption = document.querySelector('[data-testid="snippet-caption"]')
-      const captionLink = caption?.querySelector('a[href="#complete-example"]')
+      const examplesLink = document.querySelector('a[href="https://github.com/rubyspins/road/tree/main/examples"]')
       const headerBtns = Array.from(document.querySelectorAll("header button, header a[lang]"))
       const minTouch = headerBtns.reduce((min, el) => {
         const r = el.getBoundingClientRect()
         if (r.width === 0 || r.height === 0) return min
         return Math.min(min, r.height)
       }, 999)
-      const captionRect = caption ? caption.getBoundingClientRect() : null
       return {
         overflow: html.scrollWidth - window.innerWidth,
         h1Top: h1 ? h1.getBoundingClientRect().top : -1,
@@ -111,9 +109,8 @@ try {
         minTouch,
         theme: html.getAttribute("data-theme"),
         lang: html.getAttribute("lang"),
-        captionVisible: Boolean(captionRect && captionRect.width > 100 && captionRect.height > 12),
-        hasCompleteLink: Boolean(captionLink),
-        hasCompleteSection: Boolean(document.querySelector("#complete-example")),
+        hasExamplesLink: Boolean(examplesLink),
+        hasBloat: Boolean(document.querySelector("#complete-example") || document.querySelector('[data-testid="snippet-caption"]')),
       }
     })
 
@@ -121,8 +118,8 @@ try {
     assert(metrics.overflow <= 0, `${item.name}: horizontal overflow of ${metrics.overflow}px`)
     assert(metrics.theme === item.theme, `${item.name}: expected theme ${item.theme}, got ${metrics.theme}`)
     assert(metrics.minTouch >= 43.5, `${item.name}: header touch target ${metrics.minTouch}px < 44px`)
-    assert(metrics.captionVisible && metrics.hasCompleteLink, `${item.name}: snippet caption or #complete-example link missing`)
-    assert(metrics.hasCompleteSection, `${item.name}: #complete-example section missing`)
+    assert(metrics.hasExamplesLink, `${item.name}: repo examples link missing`)
+    assert(!metrics.hasBloat, `${item.name}: unexpected complete-example section or disclaimer caption present`)
     if (item.width <= 375) {
       assert(metrics.h1Top >= 0 && metrics.h1Top < 220, `${item.name}: H1 not above fold (top=${metrics.h1Top})`)
       assert(metrics.ctaBottom <= metrics.innerHeight, `${item.name}: primary CTA below fold (${metrics.ctaBottom} > ${metrics.innerHeight})`)
@@ -226,11 +223,11 @@ try {
   const enCopied = await recPage.evaluate(() => window.__copied.slice())
   assert(enCopied.length === 2 && enCopied[0].includes('require "road"') && enCopied[1].includes('require "spinoff"'), "EN Copy buttons did not copy expected Ruby snippets")
 
-  // Switch to JA preserving #complete-example hash and verify identical Copy contents
-  await recPage.goto(`${BASE}/#complete-example`, { waitUntil: "networkidle" })
+  // Switch to JA preserving #projects hash and verify identical Copy contents
+  await recPage.goto(`${BASE}/#projects`, { waitUntil: "networkidle" })
   await recPage.getByRole("link", { name: "Switch to Japanese" }).click()
   await recPage.waitForLoadState("networkidle")
-  assert(recPage.url().endsWith("/ja/#complete-example"), `Expected URL ending in /ja/#complete-example, got ${recPage.url()}`)
+  assert(recPage.url().endsWith("/ja/#projects"), `Expected URL ending in /ja/#projects, got ${recPage.url()}`)
   await recPage.locator('[data-snippet="hero-app"] button').click()
   await recPage.locator('[data-snippet="hero-db"] button').click()
   const jaCopied = await recPage.evaluate(() => window.__copied.slice())
@@ -253,7 +250,7 @@ try {
   await rmCtx.close()
   console.log("PASS prefers-reduced-motion defaults to paused Blender still")
 
-  // 4. Disabled JavaScript renders complete EN & JA content, still fallback, caption, and complete example
+  // 4. Disabled JavaScript renders complete EN & JA content, still fallback, and EN->JA navigation
   const noJsCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false })
   const noJsPage = await noJsCtx.newPage()
   await noJsPage.goto(`${BASE}/`, { waitUntil: "domcontentloaded" })
@@ -262,12 +259,11 @@ try {
     const img = document.querySelector('[data-testid="ruby-stage"] img')
     const imgRect = img ? img.getBoundingClientRect() : null
     const codeBlocks = document.querySelectorAll("pre code").length
-    const hasComplete = Boolean(document.querySelector("#complete-example"))
-    return { h1, imgHeight: imgRect?.height ?? 0, codeBlocks, hasComplete }
+    return { h1, imgHeight: imgRect?.height ?? 0, codeBlocks }
   })
   assert(noJsCheck.h1.includes("Let's spin up Ruby!"), "No-JS EN page missing headline")
   assert(noJsCheck.imgHeight > 200, `No-JS fallback still collapsed (height=${noJsCheck.imgHeight})`)
-  assert(noJsCheck.codeBlocks >= 10 && noJsCheck.hasComplete, `Expected hero + complete example code blocks without JS, got ${noJsCheck.codeBlocks}`)
+  assert(noJsCheck.codeBlocks === 2, `Expected exactly 2 minimalist hero code blocks without JS, got ${noJsCheck.codeBlocks}`)
   await noJsPage.locator('header a[lang="ja"]').click()
   await noJsPage.waitForLoadState("domcontentloaded")
   const jaNoJsH1 = await noJsPage.locator("h1").textContent()

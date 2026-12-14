@@ -65,6 +65,7 @@ forbiddenPatterns := [
   /japan_dojo_games/
   /dojo-platform/
   /ruby-spins\/docs/
+  /shogi-dojo/i
   /ballet|mise\.japan|jibiki\.japan/i
   /WebAssembly/i
 ]

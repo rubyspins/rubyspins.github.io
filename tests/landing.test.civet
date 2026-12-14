@@ -5,26 +5,28 @@
 afterEach =>
   cleanup()
 
-describe "Bilingual landing page (Task 12)", =>
-  it "renders exact English hero, mission principles, connected caption, complete example, and omits WebAssembly/graphics", =>
-    { getByRole, getByText, container } := render => <App locale="en">
+describe "Bilingual minimalist landing page", =>
+  it "renders exact English hero, mission principles, repo examples link, and omits bloated sections", =>
+    { getByRole, getByText, queryByTestId, container } := render => <App locale="en">
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByText "Write the Ruby you know and love. Ship native binaries.").toBeInTheDocument()
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Ruby first.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Fast by default.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Small by design.", level: 3 }).toBeInTheDocument()
-    expect(getByRole "link", { name: "Run the complete example →" }).toHaveAttribute "href", "#complete-example"
-    expect(getByRole "heading", { name: "Complete runnable example", level: 2 }).toBeInTheDocument()
+    expect(getByRole "link", { name: "Examples" }).toHaveAttribute "href", "https://github.com/rubyspins/road/tree/main/examples"
     expect(getByRole "link", { name: "Spinel" }).toHaveAttribute "href", "https://github.com/matz/spinel"
     expect(getByRole "link", { name: "spin-index" }).toHaveAttribute "href", "https://github.com/matz/spin-index"
-    expect(container.textContent).not.toMatch /WebAssembly|graphics/i
+    expect(queryByTestId "snippet-caption").toBeNull()
+    expect(container.querySelector "#complete-example").toBeNull()
+    expect(container.textContent).not.toMatch /WebAssembly|graphics|shogi-dojo/i
 
-  it "renders natural Japanese hero, mission principles, connected caption, and complete example on locale ja", =>
-    { getByRole, getByText, container } := render => <App locale="ja">
+  it "renders natural Japanese hero, mission principles, and repo examples link on locale ja", =>
+    { getByRole, getByText, queryByTestId, container } := render => <App locale="ja">
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "さあ、Ruby をスピンアップ！"
     expect(getByText "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。").toBeInTheDocument()
     expect(getByRole "heading", { name: "少ないほど、いい。", level: 2 }).toBeInTheDocument()
-    expect(getByRole "link", { name: "完全なサンプルを実行する →" }).toHaveAttribute "href", "#complete-example"
-    expect(getByRole "heading", { name: "ゼロから動かせる完全なサンプル", level: 2 }).toBeInTheDocument()
-    expect(container.textContent).not.toMatch /WebAssembly|グラフィックス/
+    expect(getByRole "link", { name: "サンプル" }).toHaveAttribute "href", "https://github.com/rubyspins/road/tree/main/examples"
+    expect(queryByTestId "snippet-caption").toBeNull()
+    expect(container.querySelector "#complete-example").toBeNull()
+    expect(container.textContent).not.toMatch /WebAssembly|グラフィックス|shogi-dojo/i

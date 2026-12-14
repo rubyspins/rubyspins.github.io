@@ -16,7 +16,7 @@ pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 
 ## Updating Content, Links, and Versions
 
-- **Repository transfer (single-file edit):** Update `REPO_ORG` in `src/data/links.civet` (currently `"shogi-dojo"`) once `road` and `spinoff` transfer to `rubyspins`. Every repo, doc, contract, issue, security, and changelog URL updates automatically.
+- **External links:** Manage repository, docs, examples, and ecosystem URLs in `src/data/links.civet` (`REPO_ORG = "rubyspins"`).
 - **Tested versions & Spinel pin:** Update `src/data/versions.civet`. Code examples and runtime matrix entries read from it.
 - **Code snippets & report templates:** Edit `src/data/codeExamples.civet`.
 - **English & Japanese copy:** Edit `src/i18n/en.civet` and `src/i18n/ja.civet` together (`SiteCopy` typechecks key parity).

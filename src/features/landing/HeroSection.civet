@@ -261,9 +261,3 @@ export HeroSection = (props: HeroSectionProps) =>
             snippetId="hero-db"
             copy=props.copy
           >
-
-      <p .{s.snippetCaption} data-testid="snippet-caption">
-        {props.copy.hero.snippetCaptionPrefix}
-        <code .{s.inlineCode}>{props.copy.hero.snippetCaptionTable}
-        {props.copy.hero.snippetCaptionMiddle}
-        <a .{s.captionLink} href="#complete-example">{props.copy.hero.snippetCaptionLink}

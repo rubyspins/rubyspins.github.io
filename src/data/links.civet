@@ -1,7 +1,6 @@
 # Single source of truth for every external repository, documentation, and ecosystem link.
-# When Road and Spinoff transfer to the rubyspins GitHub organization, update REPO_ORG here once.
 
-export REPO_ORG := "shogi-dojo"
+export REPO_ORG := "rubyspins"
 export SITE_ORIGIN := "https://rubyspins.org"
 export SITE_REPO_ORG := "rubyspins"
 export SITE_REPO := `https://github.com/${SITE_REPO_ORG}/rubyspins.github.io`
@@ -16,6 +15,7 @@ export LINKS :=
   road:
     repo: ROAD_REPO
     docs: `${ROAD_REPO}/blob/main/docs/README.md`
+    examples: `${ROAD_REPO}/tree/main/examples`
     gettingStarted: `${ROAD_REPO}/blob/main/docs/getting-started.md`
     api: `${ROAD_REPO}/blob/main/docs/road-api.md`
     contract: `${ROAD_REPO}/blob/main/docs/contract.md`
@@ -49,6 +49,7 @@ export function allExternalUrls(): string[]
     LINKS.org
     LINKS.road.repo
     LINKS.road.docs
+    LINKS.road.examples
     LINKS.road.gettingStarted
     LINKS.road.api
     LINKS.road.contract

@@ -19,7 +19,6 @@ export EN :=
     mobileMenuTitle: "Navigation"
     projects: "Projects"
     mission: "Mission"
-    completeExample: "Quick start"
     contribute: "Contribute"
     themeToLight: "Switch to light theme"
     themeToDark: "Switch to dark theme"
@@ -34,10 +33,6 @@ export EN :=
     roadSnippetBadge: `Road ${VERSIONS.road.tag}`
     spinoffSnippetCaption: "db.rb"
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
-    snippetCaptionPrefix: "Examples assume an existing "
-    snippetCaptionTable: "items"
-    snippetCaptionMiddle: " table and a configured database. "
-    snippetCaptionLink: "Run the complete example →"
     pauseAnimation: "Pause ruby animation"
     resumeAnimation: "Resume ruby animation"
   projects:
@@ -46,6 +41,7 @@ export EN :=
     links:
       source: "GitHub"
       docs: "Docs"
+      examples: "Examples"
       contract: "Contract"
       migrationGuide: "From Sequel"
     road:
@@ -72,25 +68,6 @@ export EN :=
         body: "Use what you need. Leave the rest behind."
       }
     ]
-  completeExample:
-    title: "Complete runnable example"
-    lead: `Start from an empty directory using tested source tags (Road ${VERSIONS.road.tag}, Spinoff ${VERSIONS.spinoff.tag}, Spinel ${VERSIONS.road.spinelPin}).`
-    noteTitle: "Database lifecycle & safety"
-    noteBody: "The homepage db.rb excerpt shows a one-time insert. Never repeat inserts on every boot or worker fork: open SQLite lazily inside the serving process and run the idempotent setup command once (safe to re-run — it prints the seeded ID without creating duplicates)."
-    layoutTitle: "1. File layout & loading order"
-    layoutBody: "Place Gemfile, db.rb, app.rb, config.ru, and server.rb in one directory. app.rb loads db.rb via require_relative \"db\", and both entry points load app.rb via require_relative \"app\" using literal requires only."
-    runTitle: "2. Run on CRuby (Rack) or build with Spinel"
-    verifyTitle: "3. Verify responses & reset"
-    captions:
-      gemfile: "Gemfile"
-      db: "db.rb"
-      app: "app.rb"
-      configRu: "config.ru"
-      server: "server.rb"
-      cruby: "CRuby (Rack / Puma)"
-      spinel: "Native Spinel binary"
-      curl: "Sample requests & expected JSON"
-      cleanup: "Cleanup & reset"
   contribute:
     title: "Build with us"
     lead: "Open source from day one. Try the gems, file an issue, or send a small pull request."
