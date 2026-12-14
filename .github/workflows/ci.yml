@@ -45,7 +45,7 @@ jobs:
         with:
           ruby-version: "3.4"
       - name: Install native build dependencies
-        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libffi-dev bison rake
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libffi-dev pkg-config
       - name: Cache pinned Spinel build
         id: spinel-cache
         uses: actions/cache@v4
@@ -60,7 +60,8 @@ jobs:
           git init -q
           git fetch --depth 1 https://github.com/matz/spinel.git "$SPINEL_SHA"
           git checkout --detach FETCH_HEAD
-          rake
+          make deps
+          make -j"$(nproc)"
       - name: Verify extracted EN/JA homepage snippets on CRuby and Spinel
         env:
           SPINEL_ROOT: /home/runner/spinel-pin
