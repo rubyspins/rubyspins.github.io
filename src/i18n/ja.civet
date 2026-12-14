@@ -36,7 +36,7 @@ export JA: SiteCopy :=
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
   projects:
     title: "ライブラリ"
-    lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さな独立ライブラリ。"
+    lead: "Spinel でネイティブにコンパイルできる、小さく独立した Ruby ライブラリ。"
     links:
       source: "GitHub"
       docs: "ドキュメント"
@@ -54,7 +54,7 @@ export JA: SiteCopy :=
     pillars: [
       {
         title: "速さを標準に"
-        body: "CRuby で自然に動き、Spinel の事前コンパイルでそのままネイティブ性能を引き出せる素直な Ruby。"
+        body: "Spinel による事前コンパイルを前提とした素直な Ruby。Ruby のままネイティブの速さを引き出します。"
       }
       {
         title: "人にもエージェントにも心地よく"

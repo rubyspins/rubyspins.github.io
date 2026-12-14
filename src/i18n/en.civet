@@ -35,7 +35,7 @@ export EN :=
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
   projects:
     title: "Projects"
-    lead: "Small, independent Ruby libraries — running on CRuby and compiling natively with Spinel."
+    lead: "Small, independent Ruby libraries designed to compile natively with Spinel."
     links:
       source: "GitHub"
       docs: "Docs"
@@ -53,7 +53,7 @@ export EN :=
     pillars: [
       {
         title: "Fast by default"
-        body: "Plain Ruby that runs cleanly on CRuby today and compiles ahead of time with Spinel for native speed."
+        body: "Plain Ruby designed for Spinel ahead-of-time compilation, delivering native performance without leaving Ruby."
       }
       {
         title: "Built for humans & agents"

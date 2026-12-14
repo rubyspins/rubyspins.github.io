@@ -1,7 +1,7 @@
-# Concise, verified Ruby examples for Road and Spinoff (CRuby & Spinel).
+# Concise, verified Ruby examples for Road and Spinoff.
 
 export ROAD_HERO_EXAMPLE := """
-  # app.rb — Road (CRuby & Spinel)
+  # app.rb — Road web app
   require "road"
 
   class App < Road
@@ -10,8 +10,9 @@ export ROAD_HERO_EXAMPLE := """
     end
 
     get "/items/:id(int)" do |id|
-      rt = defined?(Spinel) ? "native" : "cruby"
-      { id: id, runtime: rt }
+      item = DB[:items].where(id: id).first
+      halt 404, { error: "not_found" } unless item
+      { id: item["id"], name: item["name"] }
     end
   end
 """
