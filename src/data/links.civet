@@ -37,6 +37,7 @@ export LINKS :=
     security: `${SPINOFF_REPO}/security`
     ci: `${SPINOFF_REPO}/actions`
   ecosystem:
+    gemTemplate: "https://github.com/rubyspins/spin-gem-template"
     spinel: "https://github.com/matz/spinel"
     spinelLibraryGuide: "https://github.com/matz/spinel/blob/master/docs/spin.md#starting-a-library"
     spinelLimitations: "https://github.com/matz/spinel/blob/master/docs/limitations.md"
@@ -71,6 +72,7 @@ export function allExternalUrls(): string[]
     LINKS.spinoff.issues
     LINKS.spinoff.security
     LINKS.ecosystem.spinel
+    LINKS.ecosystem.gemTemplate
     LINKS.ecosystem.spinelLibraryGuide
     LINKS.ecosystem.spinelLimitations
     LINKS.ecosystem.spinelContributing

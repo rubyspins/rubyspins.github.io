@@ -75,6 +75,7 @@ export EN :=
       buildGem:
         title: "Build a compatible gem"
         body: "Start with one small Ruby method. Run it on CRuby and compile a program that calls it with Spinel. Compare the results, then tell others which versions you tested."
+        gemTemplate: "Use the gem template"
         libraryGuide: "Library guide"
         limitations: "Spinel limitations"
       suggestLibrary:

@@ -76,6 +76,7 @@ export JA: SiteCopy :=
       buildGem:
         title: "Spinel 互換の gem を作る"
         body: "小さな Ruby メソッド 1 つから始めましょう。CRuby で動かし、それを呼ぶプログラムを Spinel でコンパイルして結果を比べ、検証したバージョンを共有してください。"
+        gemTemplate: "gem テンプレートを使う"
         libraryGuide: "ライブラリ作成ガイド"
         limitations: "Spinel の制限事項"
       suggestLibrary:

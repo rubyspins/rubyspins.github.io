@@ -28,6 +28,9 @@ export ContributeSection = (props: ContributeSectionProps) =>
           <h3 .{s.cardTitle}>{c().paths.buildGem.title}
           <p .{s.cardBody}>{c().paths.buildGem.body}
           <div .{s.cardLinks}>
+            <a .{s.extLink} href=LINKS.ecosystem.gemTemplate rel="noopener noreferrer">
+              <span>{c().paths.buildGem.gemTemplate}
+              <ExternalLink size=14 aria-hidden="true">
             <a .{s.extLink} href=LINKS.ecosystem.spinelLibraryGuide rel="noopener noreferrer">
               <span>{c().paths.buildGem.libraryGuide}
               <ExternalLink size=14 aria-hidden="true">
