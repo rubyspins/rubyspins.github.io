@@ -1,0 +1,66 @@
+{ describe, expect, it } from vitest
+{
+  applyClickBoost
+  BASE_ANGULAR_SPEED
+  BASE_REVOLUTION_SECONDS
+  computeBeamEnergies
+  createSpinState
+  MAX_ANGULAR_SPEED
+  resolveInitialMotion
+  speedMultiplier
+  stepSpin
+} from ../src/domain/rubyPhysics.civet
+
+describe "rubyPhysics", =>
+  it "completes one full revolution in 18 seconds at base speed", =>
+    expect(BASE_REVOLUTION_SECONDS).toBeGreaterThanOrEqual 15
+    expect(BASE_REVOLUTION_SECONDS).toBeLessThanOrEqual 20
+    expect(BASE_ANGULAR_SPEED * BASE_REVOLUTION_SECONDS).toBeCloseTo 2 * Math.PI, 6
+
+  it "accelerates smoothly on repeated clicks and clamps at MAX_ANGULAR_SPEED", =>
+    state = createSpinState()
+    expect(speedMultiplier state).toBeCloseTo 1, 6
+
+    once := applyClickBoost state
+    expect(once.angularSpeed).toBeGreaterThan state.angularSpeed
+    expect(once.burstEnergy).toBeGreaterThan 0
+    expect(once.clickCount).toBe 1
+
+    state = once
+    for _i of [0...20]
+      state = applyClickBoost state
+    expect(state.angularSpeed).toBeLessThanOrEqual MAX_ANGULAR_SPEED
+    expect(state.burstEnergy).toBeLessThanOrEqual 1
+
+  it "integrates angle and smoothly damps excess speed back toward base", =>
+    boosted := applyClickBoost applyClickBoost createSpinState()
+    afterStep := stepSpin boosted, 0.05
+    expect(afterStep.angle).toBeGreaterThan 0
+    expect(afterStep.angularSpeed).toBeLessThan boosted.angularSpeed
+    expect(afterStep.angularSpeed).toBeGreaterThan BASE_ANGULAR_SPEED
+
+    coasted = boosted
+    for _i of [0...400]
+      coasted = stepSpin coasted, 0.05
+    expect(coasted.angularSpeed).toBeCloseTo BASE_ANGULAR_SPEED, 2
+    expect(coasted.burstEnergy).toBe 0
+
+  it "clamps huge dt values so background-tab resumes never jump", =>
+    start := createSpinState()
+    stepped := stepSpin start, 30
+    expect(stepped.angle).toBeLessThan 0.2
+
+  it "modulates multi-directional beams smoothly and increases energy when boosted", =>
+    baseBeams := computeBeamEnergies 0.4, 1, 0, 7
+    fastBeams := computeBeamEnergies 0.4, 4, 0.8, 7
+    expect(baseBeams).toHaveLength 7
+    expect(fastBeams).toHaveLength 7
+    for i of [0...7]
+      expect(fastBeams[i]!.intensity).toBeGreaterThan baseBeams[i]!.intensity
+      expect(fastBeams[i]!.lengthScale).toBeGreaterThan baseBeams[i]!.lengthScale
+
+  it "resolves initial motion honoring stored preference over reduced-motion media query", =>
+    expect(resolveInitialMotion { stored: null, prefersReducedMotion: false }).toBe true
+    expect(resolveInitialMotion { stored: null, prefersReducedMotion: true }).toBe false
+    expect(resolveInitialMotion { stored: "paused", prefersReducedMotion: false }).toBe false
+    expect(resolveInitialMotion { stored: "playing", prefersReducedMotion: true }).toBe true

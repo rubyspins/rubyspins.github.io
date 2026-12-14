@@ -1,0 +1,29 @@
+{ describe, expect, it } from vitest
+{ allExternalUrls, LINKS } from ../src/data/links.civet
+{ EN } from ../src/i18n/en.civet
+{ JA } from ../src/i18n/ja.civet
+{ buildSwitchHref, copyFor, detectLocaleFromPath } from ../src/i18n/index.civet
+
+describe "links and i18n", =>
+  it "keeps all external links as valid https URLs without broken spin-index root", =>
+    urls := allExternalUrls()
+    expect(urls.length).toBeGreaterThan 15
+    for url of urls
+      expect(url.startsWith "https://").toBe true
+    expect(LINKS.ecosystem.spinIndex).toBe "https://github.com/matz/spin-index"
+
+  it "detects locale from pathname and preserves active section hash when switching", =>
+    expect(detectLocaleFromPath "/").toBe "en"
+    expect(detectLocaleFromPath "/ja").toBe "ja"
+    expect(detectLocaleFromPath "/ja/").toBe "ja"
+    expect(buildSwitchHref "ja", "#contribute").toBe "/ja/#contribute"
+    expect(buildSwitchHref "en", "#projects").toBe "/#projects"
+    expect(buildSwitchHref "ja", "").toBe "/ja/"
+
+  it "provides full EN and JA catalogs with matching structure", =>
+    expect(copyFor("en").locale).toBe "en"
+    expect(copyFor("ja").locale).toBe "ja"
+    expect(EN.mission.pillars.length).toBe JA.mission.pillars.length
+    expect(EN.contribute.paths.length).toBe JA.contribute.paths.length
+    expect(EN.quickStart.matrixRows.length).toBe JA.quickStart.matrixRows.length
+    expect(EN.contribute.ecosystem.length).toBe JA.contribute.ecosystem.length

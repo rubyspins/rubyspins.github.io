@@ -1,0 +1,73 @@
+# Single source of truth for every external repository, documentation, and ecosystem link.
+# When Road and Spinoff transfer to the rubyspins GitHub organization, update REPO_ORG here once.
+
+export REPO_ORG := "shogi-dojo"
+export SITE_ORIGIN := "https://rubyspins.org"
+export SITE_REPO_ORG := "rubyspins"
+export SITE_REPO := `https://github.com/${SITE_REPO_ORG}/rubyspins.github.io`
+
+export ROAD_REPO := `https://github.com/${REPO_ORG}/road`
+export SPINOFF_REPO := `https://github.com/${REPO_ORG}/spinoff`
+
+export LINKS :=
+  siteOrigin: SITE_ORIGIN
+  org: `https://github.com/${SITE_REPO_ORG}`
+  siteRepo: SITE_REPO
+  road:
+    repo: ROAD_REPO
+    docs: `${ROAD_REPO}/blob/main/docs/README.md`
+    gettingStarted: `${ROAD_REPO}/blob/main/docs/getting-started.md`
+    api: `${ROAD_REPO}/blob/main/docs/road-api.md`
+    contract: `${ROAD_REPO}/blob/main/docs/contract.md`
+    developing: `${ROAD_REPO}/blob/main/DEVELOPING.md`
+    changelog: `${ROAD_REPO}/blob/main/CHANGELOG.md`
+    issues: `${ROAD_REPO}/issues`
+    security: `${ROAD_REPO}/security`
+    ci: `${ROAD_REPO}/actions`
+  spinoff:
+    repo: SPINOFF_REPO
+    docs: `${SPINOFF_REPO}/blob/main/docs/README.md`
+    gettingStarted: `${SPINOFF_REPO}/blob/main/docs/getting-started.md`
+    migrations: `${SPINOFF_REPO}/blob/main/docs/migrations.md`
+    comingFromSequel: `${SPINOFF_REPO}/blob/main/docs/coming-from-sequel.md`
+    contract: `${SPINOFF_REPO}/blob/main/docs/contract.md`
+    developing: `${SPINOFF_REPO}/blob/main/DEVELOPING.md`
+    changelog: `${SPINOFF_REPO}/blob/main/CHANGELOG.md`
+    issues: `${SPINOFF_REPO}/issues`
+    security: `${SPINOFF_REPO}/security`
+    ci: `${SPINOFF_REPO}/actions`
+  ecosystem:
+    spinel: "https://github.com/matz/spinel"
+    spinelGems: "https://spinelgems.org"
+    spinIndex: "https://github.com/matz/spin-index"
+    awesomeSpinel: "https://github.com/aristotelesbr/awesome-spinel"
+    roda: "https://roda.jeremyevans.net"
+    sequel: "https://sequel.jeremyevans.net"
+
+export function allExternalUrls(): string[]
+  [
+    LINKS.org
+    LINKS.road.repo
+    LINKS.road.docs
+    LINKS.road.gettingStarted
+    LINKS.road.api
+    LINKS.road.contract
+    LINKS.road.developing
+    LINKS.road.changelog
+    LINKS.road.issues
+    LINKS.road.security
+    LINKS.spinoff.repo
+    LINKS.spinoff.docs
+    LINKS.spinoff.gettingStarted
+    LINKS.spinoff.migrations
+    LINKS.spinoff.comingFromSequel
+    LINKS.spinoff.contract
+    LINKS.spinoff.developing
+    LINKS.spinoff.changelog
+    LINKS.spinoff.issues
+    LINKS.spinoff.security
+    LINKS.ecosystem.spinel
+    LINKS.ecosystem.spinelGems
+    LINKS.ecosystem.spinIndex
+    LINKS.ecosystem.awesomeSpinel
+  ]

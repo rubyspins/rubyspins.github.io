@@ -1,0 +1,224 @@
+# Complete English copy catalog for Ruby Spins.
+{ VERSIONS } from ../data/versions.civet
+
+export EN :=
+  locale: "en" as const
+  langName: "English"
+  switchLabel: "日本語"
+  switchAriaLabel: "Switch to Japanese"
+  switchPath: "/ja/"
+  meta:
+    title: "Ruby Spins — Write Ruby for CRuby and Spinel"
+    description: "Independent maintainers of Road and Spinoff: small plain-Ruby libraries that run on CRuby and compile natively with Spinel."
+  nav:
+    skipToMain: "Skip to main content"
+    primaryAria: "Primary"
+    mobileMenuOpen: "Open menu"
+    mobileMenuClose: "Close menu"
+    mobileMenuTitle: "Navigation"
+    mission: "Mission"
+    projects: "Projects"
+    quickStart: "Quick start"
+    contribute: "Contribute"
+    themeToLight: "Switch to light theme"
+    themeToDark: "Switch to dark theme"
+    themeLightShort: "Light"
+    themeDarkShort: "Dark"
+  hero:
+    eyebrow: "Independent Ruby Maintainers"
+    headline: "Write Ruby. Run it on CRuby or compile it with Spinel."
+    lead: "Ruby Spins maintains Road and Spinoff — small, plain-Ruby libraries checked for byte-for-byte parity on CRuby and native Spinel executables."
+    primaryCta: "Explore the gems"
+    secondaryCta: "Contribute"
+    snippetTitle: "One source file, two runtimes"
+    snippetBadge: `Road ${VERSIONS.road.tag} · CRuby & Spinel`
+    rubyHint: "Click the ruby to spin faster"
+    rubyHintPaused: "Animation paused — resume to spin"
+    pauseLabel: "Pause animation"
+    resumeLabel: "Resume animation"
+    boostLabel: "Spin faster"
+    boostStatus: (mult: string) => `Ruby spinning at ${mult}× speed`
+    fallbackNotice: "Static studio render of the cut ruby."
+  mission:
+    eyebrow: "Mission & Goals"
+    title: "Focused Ruby libraries without magic, verified on both runtimes"
+    lead: "Teams should not have to rewrite a Ruby codebase to explore ahead-of-time compilation. We maintain small independent gems that stay plain enough for CRuby today and Spinel tomorrow."
+    pillars: [
+      {
+        title: "Move one route at a time"
+        body: "Develop and test on Rack under CRuby, then compile services into single native binaries when ready — without throwing away your Ruby stack."
+      }
+      {
+        title: "Keep SQLite data & history"
+        body: "Spinoff continues Sequel's schema_info versioning and SQLite DDL so existing databases carry on without destructive migrations."
+      }
+      {
+        title: "Byte-for-byte parity & clear limits"
+        body: "Every documented feature ships with a parity probe comparing CRuby and native Spinel output, alongside explicit contracts naming what is not supported."
+      }
+      {
+        title: "Small gems & upstream fixes"
+        body: "No umbrella gem and no separate compatibility registry. Road runs without Spinoff, dependencies stay minimal, and compiler findings go upstream."
+      }
+    ]
+  projects:
+    eyebrow: "Projects"
+    title: "Two independent libraries, one shared standard"
+    lead: "Both gems are currently in 0.x pre-release from GitHub source tags while public RubyGems packages and 1.0 contracts are finalized. No unsupported 1.0 or production claims."
+    gemLabel: "Gem"
+    requireLabel: "Require"
+    tagLabel: "Tested tag"
+    statusLabel: "Status"
+    limitsHeading: "Documented limits"
+    links:
+      source: "Source"
+      docs: "Docs"
+      contract: "1.x Contract"
+      changelog: "Release notes"
+      issues: "Issues"
+      migrationGuide: "Coming from Sequel"
+    road:
+      name: "Road"
+      tagline: "Small Ruby web framework for CRuby (Rack) and native Spinel binaries"
+      description: "Reads like Sinatra, covers what Roda apps use — typed route segments, filters, JSON returns, cookies, signed and server-side sessions, CSRF, CORS, static files, and precompiled ERB views — without runtime metaprogramming. Works standalone without Spinoff."
+      status: "0.x source release (not yet on RubyGems)"
+      limits: [
+        "Rack middleware runs on CRuby only — never natively in Road::Server."
+        "Supported Rack setup is one thread per process (e.g. puma -t 1:1); native throughput scales via WORKERS."
+        "Application-generated streaming responses and SSE are not provided (file streaming is supported)."
+      ]
+    spinoff:
+      name: "Spinoff"
+      tagline: "Sequel-inspired SQLite datasets, compiled-in migrations, and models"
+      description: "Immutable, chainable SQLite datasets with ?-bound parameters, transactions, upserts, and literal migration lists that continue Sequel's schema_info table. Shares no code with Sequel and avoids metaprogramming Spinel refuses."
+      status: `0.x source release (tag ${VERSIONS.spinoff.tag}; GitHub release ${VERSIONS.spinoff.latestReleaseTag})`
+      limits: [
+        "SQLite only — PostgreSQL and MySQL adapters are intentionally out of scope."
+        "Spinel's bundled SQLite mode (-D SPINOFF_BUNDLED_SQLITE) supports datasets, raw statements, transactions, and migrations; Spinoff::Model and typed :date/:datetime columns require CRuby or the default native FFI adapter."
+        "Dataset rows are keyed by String (row[\"name\"]), not Symbol."
+      ]
+  quickStart:
+    eyebrow: "Quick Start & Migration"
+    title: "Try them from verified source tags"
+    lead: "Until the first public RubyGems release lands, pin the tested GitHub tags below. Every snippet here runs on CRuby 3.3+ and compiles natively with the pinned Spinel revision."
+    tabsAria: "Quick start examples"
+    tabs:
+      road: "Road standalone"
+      spinoff: "Spinoff SQLite"
+      migrate: "From Roda & Sequel"
+    roadGemfileCaption: "1. Pin Road in your Gemfile (no SQLite required)"
+    roadRunCaption: "2. Serve on CRuby (Rack) or build a native Spinel binary"
+    spinoffGemfileCaption: "1. Pin spin-off (require \"spinoff\") in your Gemfile"
+    spinoffCodeCaption: "2. Run migrations and query SQLite datasets"
+    migrateIntro: "Road and Spinoff keep familiar shapes so you can move a service route by route while keeping the exact same SQLite file and schema_info history."
+    migrateBeforeCaption: "Existing Roda + Sequel route"
+    migrateAfterCaption: "Equivalent Road + Spinoff route (CRuby + Spinel)"
+    matrixTitle: "Tested runtime matrix"
+    matrixCaption: `Verified snapshot (${VERSIONS.snapshotDate}) backed by repository contracts and CI gates.`
+    matrixHeaders:
+      component: "Component"
+      tested: "Tested version / target"
+      evidence: "Contract & verification"
+    matrixRows: [
+      {
+        component: "CRuby"
+        tested: "3.3, 3.4, 4.0 (required >= 3.3)"
+        evidenceLabel: "Road & Spinoff CRuby CI"
+        evidenceKey: "roadContract" as const
+      }
+      {
+        component: "Spinel compiler"
+        tested: `Pinned revision ${VERSIONS.road.spinelPin}`
+        evidenceLabel: "Road::SPINEL parity probe"
+        evidenceKey: "roadContract" as const
+      }
+      {
+        component: "Road"
+        tested: `${VERSIONS.road.tag} (gem \"road\")`
+        evidenceLabel: "docs/contract.md (37 parity probes)"
+        evidenceKey: "roadContract" as const
+      }
+      {
+        component: "Spinoff"
+        tested: `${VERSIONS.spinoff.tag} (gem \"spin-off\")`
+        evidenceLabel: "docs/contract.md (FFI & bundled probes)"
+        evidenceKey: "spinoffContract" as const
+      }
+      {
+        component: "Native platforms"
+        tested: "macOS arm64 · Linux amd64"
+        evidenceLabel: "GitHub Actions parity matrix"
+        evidenceKey: "spinoffCi" as const
+      }
+    ]
+  contribute:
+    eyebrow: "Contribute"
+    title: "Three concrete ways to help right now"
+    lead: "You do not need to wait for 1.0 to contribute. Small documentation improvements, minimal parity probes, and reproducible bug reports directly shape the first public releases."
+    paths: [
+      {
+        step: "01"
+        title: "First documentation fix"
+        body: "Try a quick start or migration guide from a clean directory. Any confusing command, missing caveat, or unclear Japanese phrasing is a high-value pull request."
+        cta: "Read Road DEVELOPING.md"
+        linkKey: "roadDeveloping" as const
+      }
+      {
+        step: "02"
+        title: "Add a small parity test"
+        body: "Write a focused probe asserting that a Road route or Spinoff dataset query produces identical output on CRuby and Spinel."
+        cta: "Read Spinoff DEVELOPING.md"
+        linkKey: "spinoffDeveloping" as const
+      }
+      {
+        step: "03"
+        title: "File a compatibility report"
+        body: "Found a case where CRuby and Spinel disagree? Copy the template below and open an issue in the relevant repository."
+        cta: "Open an issue"
+        linkKey: "roadIssues" as const
+      }
+    ]
+    templateTitle: "Copyable compatibility report template"
+    templateLead: "Include the smallest self-contained Ruby snippet, exact CRuby and Spinel revisions, OS/architecture, and expected vs. observed results."
+    resourcesTitle: "Verified project links & security"
+    resources:
+      roadIssues: "Road issue tracker"
+      spinoffIssues: "Spinoff issue tracker"
+      roadSecurity: "Private security reporting (Road)"
+      spinoffSecurity: "Private security reporting (Spinoff)"
+      roadChangelog: "Road release notes"
+      spinoffChangelog: "Spinoff release notes"
+    ecosystemTitle: "Spinel ecosystem"
+    ecosystemLead: "Ruby Spins does not run a separate compatibility registry. Explore the broader Spinel community here:"
+    ecosystem: [
+      {
+        name: "Spinel"
+        description: "Matz's ahead-of-time Ruby compiler"
+        key: "spinel" as const
+      }
+      {
+        name: "SpinelGems"
+        description: "Community ecosystem site for Spinel libraries"
+        key: "spinelGems" as const
+      }
+      {
+        name: "spin-index"
+        description: "Git-hosted package index for Spinel"
+        key: "spinIndex" as const
+      }
+      {
+        name: "awesome-spinel"
+        description: "Curated list of Spinel projects and resources"
+        key: "awesomeSpinel" as const
+      }
+    ]
+  common:
+    copy: "Copy"
+    copied: "Copied"
+    copyAria: (label: string) => `Copy ${label}`
+    copiedAnnouncement: (label: string) => `Copied ${label} to clipboard`
+    backToTop: "Back to top"
+  footer:
+    tagline: "Independent maintainers of Road and Spinoff."
+    disclaimer: "Ruby Spins is an independent open-source maintainer group with no official affiliation with Ruby, RubyGems, or Spinel. No umbrella gem; no separate compatibility registry."
+    license: "MIT License · Static site with no tracking scripts"
