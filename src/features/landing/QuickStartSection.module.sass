@@ -8,6 +8,7 @@
     margin-block-start: 2rem
     display: grid
     gap: 1.25rem
+    min-inline-size: 0
 
   &__tabList
     display: flex
@@ -62,12 +63,15 @@
     margin-block-start: 3rem
     display: grid
     gap: 1rem
+    min-inline-size: 0
 
   &__matrixTitle
     font-size: 1.3rem
     font-weight: 750
 
   &__tableFrame
+    min-inline-size: 0
+    max-inline-size: 100%
     border-radius: var(--radius-md)
     border: 1px solid var(--border)
     background: var(--surface)

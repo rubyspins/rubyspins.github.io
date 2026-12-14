@@ -13,6 +13,7 @@
     "clint": "clint check --concurrency 2 src tests scripts",
     "typecheck": "node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/typecheck.civet",
     "verify:dist": "node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/verify_dist.civet",
+    "verify:browser": "node ./scripts/verify_browser.mjs",
     "check": "pnpm run clint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run verify:dist",
     "assets:ruby": "blender --background --python scripts/blender/build_ruby.py"
   },
@@ -25,6 +26,7 @@
   },
   "devDependencies": {
     "@danielx/civet": "0.11.17",
+    "@playwright/test": "1.65.1",
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@testing-library/jest-dom": "7.0.1",

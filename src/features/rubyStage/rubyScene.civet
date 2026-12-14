@@ -239,19 +239,19 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
 
   # Outer physically-based corundum ruby material (IOR 1.77, flat facet normals)
   rubyMat := new THREE.MeshPhysicalMaterial
-    color: 0xe61034
-    emissive: 0x3b030e
-    emissiveIntensity: 0.42
-    roughness: 0.04
-    metalness: 0.06
+    color: 0xed143a
+    emissive: 0x450310
+    emissiveIntensity: 0.48
+    roughness: 0.025
+    metalness: 0.04
     ior: 1.77
-    transmission: 0.82
-    thickness: 2.1
-    attenuationColor: new THREE.Color 0x8a041a
-    attenuationDistance: 0.72
+    transmission: 0.92
+    thickness: 2.0
+    attenuationColor: new THREE.Color 0x9e0620
+    attenuationDistance: 0.85
     clearcoat: 1.0
-    clearcoatRoughness: 0.025
-    envMapIntensity: 2.8
+    clearcoatRoughness: 0.015
+    envMapIntensity: 3.5
     flatShading: true
 
   rubyMesh := new THREE.Mesh rubyGeom, rubyMat
@@ -270,12 +270,12 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   innerCore.scale.setScalar 0.945
   spinGroup.add innerCore
 
-  # Crisp dark-crimson facet ridge outline keeps the silhouette and edges razor-legible
-  edgesGeom := new THREE.EdgesGeometry rubyGeom, 12
+  # Subtle dark-garnet facet ridge edge preserves silhouette clarity without wireframe feel
+  edgesGeom := new THREE.EdgesGeometry rubyGeom, 16
   edgesMat := new THREE.LineBasicMaterial
-    color: 0xff8da6
+    color: 0x3a0412
     transparent: true
-    opacity: 0.24
+    opacity: 0.14
   edgesLines := new THREE.LineSegments edgesGeom, edgesMat
   edgesLines.scale.setScalar 1.003
   spinGroup.add edgesLines
@@ -332,13 +332,13 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
 
   # Seven multi-directional refracted & reflected exit beams fanning outward from the ruby
   exitSpecs: BeamSpec[] := [
-    { origin: [0.12, 0.20, 0.04], direction: [0.84, 0.48, 0.14], length: 4.2, rStart: 0.055, rEnd: 0.38, color: 0xff2452, baseIntensity: 0.62, edgePower: 2.4 }
-    { origin: [0.22, 0.02, 0.02], direction: [0.98, -0.02, 0.08], length: 4.4, rStart: 0.055, rEnd: 0.40, color: 0xe60c38, baseIntensity: 0.66, edgePower: 2.4 }
-    { origin: [0.14, -0.14, 0.06], direction: [0.88, -0.28, 0.14], length: 3.9, rStart: 0.05, rEnd: 0.34, color: 0xff5a36, baseIntensity: 0.50, edgePower: 2.3 }
-    { origin: [-0.10, -0.18, 0.05], direction: [-0.86, -0.30, 0.12], length: 3.7, rStart: 0.05, rEnd: 0.34, color: 0xec144c, baseIntensity: 0.54, edgePower: 2.4 }
-    { origin: [-0.22, -0.02, 0.04], direction: [-0.98, -0.05, 0.14], length: 3.8, rStart: 0.05, rEnd: 0.32, color: 0xd92678, baseIntensity: 0.48, edgePower: 2.3 }
-    { origin: [0.02, 0.26, 0.04], direction: [0.34, 0.92, 0.10], length: 3.8, rStart: 0.04, rEnd: 0.28, color: 0xfff0f5, baseIntensity: 0.64, edgePower: 2.7 }
-    { origin: [0.14, 0.22, 0.02], direction: [0.64, 0.76, -0.06], length: 3.9, rStart: 0.045, rEnd: 0.32, color: 0xff6b8b, baseIntensity: 0.54, edgePower: 2.5 }
+    { origin: [0.12, 0.20, 0.04], direction: [0.84, 0.48, 0.14], length: 4.3, rStart: 0.055, rEnd: 0.40, color: 0xff2452, baseIntensity: 0.86, edgePower: 2.3 }
+    { origin: [0.22, 0.02, 0.02], direction: [0.98, -0.02, 0.08], length: 4.5, rStart: 0.055, rEnd: 0.42, color: 0xe60c38, baseIntensity: 0.90, edgePower: 2.3 }
+    { origin: [0.14, -0.14, 0.06], direction: [0.88, -0.28, 0.14], length: 4.0, rStart: 0.05, rEnd: 0.36, color: 0xff623b, baseIntensity: 0.72, edgePower: 2.2 }
+    { origin: [-0.10, -0.18, 0.05], direction: [-0.86, -0.30, 0.12], length: 3.9, rStart: 0.05, rEnd: 0.36, color: 0xf01850, baseIntensity: 0.76, edgePower: 2.3 }
+    { origin: [-0.22, -0.02, 0.04], direction: [-0.98, -0.05, 0.14], length: 4.0, rStart: 0.05, rEnd: 0.34, color: 0xdf2e7e, baseIntensity: 0.68, edgePower: 2.2 }
+    { origin: [0.02, 0.26, 0.04], direction: [0.34, 0.92, 0.10], length: 4.0, rStart: 0.04, rEnd: 0.30, color: 0xfff0f5, baseIntensity: 0.88, edgePower: 2.6 }
+    { origin: [0.14, 0.22, 0.02], direction: [0.64, 0.76, -0.06], length: 4.1, rStart: 0.045, rEnd: 0.34, color: 0xff6b8b, baseIntensity: 0.76, edgePower: 2.4 }
   ]
 
   dynamicBeams: DynamicBeam[] := exitSpecs.map (spec, idx) =>
