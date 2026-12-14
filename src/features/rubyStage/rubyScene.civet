@@ -2,6 +2,7 @@
 # Pairs with heroBeam.civet for full-bleed volumetric laser + dispersion rendering.
 {
   ACESFilmicToneMapping
+  BackSide
   BoxGeometry
   Color
   DirectionalLight
@@ -12,6 +13,7 @@
   Mesh
   MeshBasicMaterial
   MeshPhysicalMaterial
+  MeshStandardMaterial
   OctahedronGeometry
   PerspectiveCamera
   PMREMGenerator
@@ -40,11 +42,14 @@ export interface RubySceneController
   boost: => number
   setPlaying: (playing: boolean) => void
   getSpeedMultiplier: => number
+  getAngle: => number
+  captureSnapshot: => HTMLCanvasElement | null
   dispose: => void
 
 export interface RubySceneOptions
   container: HTMLElement
   initialPlaying: boolean
+  initialAngle?: number
   onReady: => void
   onFallback: => void
   onBoost: (multiplier: number, clicks: number) => void
@@ -54,6 +59,10 @@ DEG := Math.PI / 180
 RUBY_TILT_X := 10 * DEG
 RUBY_TILT_Z := 16 * DEG
 RUBY_INITIAL_SPIN_Y := 22.5 * DEG
+FRAME_INTERVAL_MS := 15.5
+
+# Cache parsed GLB geometry across suspend/wake cycles so re-mounting is instant.
+let cachedRubyGeom: BufferGeometry | null = null
 
 # High-contrast jewelers' studio light-box environment for brilliant facet reflections via PMREM.
 function buildStudioEnvironment(renderer: WebGLRenderer): Texture
@@ -95,6 +104,23 @@ function buildFallbackRubyGeometry(): BufferGeometry
   geom.computeVertexNormals()
   geom
 
+async function loadRubyGeometry(): Promise<BufferGeometry>
+  return cachedRubyGeom.clone() if cachedRubyGeom?
+  try
+    loader := new GLTFLoader()
+    gltf := await loader.loadAsync "/assets/ruby.glb"
+    let foundGeom: BufferGeometry | null = null
+    gltf.scene.traverse (node) =>
+      if not foundGeom? and node instanceof Mesh
+        foundGeom = node.geometry.clone()
+    if foundGeom?
+      geom: BufferGeometry := foundGeom
+      cachedRubyGeom = geom
+      return geom.clone()
+  catch
+    # Fall through to procedural gem geometry
+  buildFallbackRubyGeometry()
+
 export async function mountRubyScene(options: RubySceneOptions): Promise<RubySceneController | null>
   { container, onReady, onFallback, onBoost, onFrame } := options
 
@@ -103,26 +129,29 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     renderer = new WebGLRenderer
       antialias: true
       alpha: true
-      powerPreference: "default"
+      powerPreference: "high-performance"
   catch
     onFallback()
     return null
 
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.15
+  renderer.toneMappingExposure = 1.24
   renderer.outputColorSpace = SRGBColorSpace
 
   updatePixelRatio := =>
     isMobile := typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
-    cap := isMobile ? 1.25 : 1.5
+    cap := isMobile ? 1.5 : 2
     renderer.setPixelRatio Math.min(window.devicePixelRatio or 1, cap)
 
   updatePixelRatio()
 
   canvas := renderer.domElement
+  canvas.style.position = "absolute"
+  canvas.style.inset = "0"
   canvas.style.width = "100%"
   canvas.style.height = "100%"
   canvas.style.display = "block"
+  canvas.dataset.webgl = "true"
   container.appendChild canvas
 
   scene := new Scene()
@@ -174,43 +203,47 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   hitSphere := new Mesh hitGeom, hitMat
   scene.add hitSphere
 
-  # Load Blender-generated 57-facet cut ruby GLB (with procedural fallback)
-  let rubyGeom: BufferGeometry
-  try
-    loader := new GLTFLoader()
-    gltf := await loader.loadAsync "/assets/ruby.glb"
-    let foundGeom: BufferGeometry | null = null
-    gltf.scene.traverse (node) =>
-      if not foundGeom? and node instanceof Mesh
-        foundGeom = node.geometry.clone()
-    rubyGeom = foundGeom ?? buildFallbackRubyGeometry()
-  catch
-    rubyGeom = buildFallbackRubyGeometry()
+  rubyGeom := await loadRubyGeometry()
 
-  # Single-pass glossy corundum ruby (avoids MeshPhysicalMaterial transmission's extra
-  # full-scene render target + mipmap blur pass every frame while keeping deep crimson facet contrast)
+  # Physically-based corundum ruby (IOR 1.77, crisp flat facets)
   rubyMat := new MeshPhysicalMaterial
-    color: 0x9c041c
-    emissive: 0x1e0106
-    emissiveIntensity: 0.18
-    roughness: 0.022
-    metalness: 0.28
+    color: 0xff1640
+    emissive: 0x6e061d
+    emissiveIntensity: 0.68
+    roughness: 0.02
+    metalness: 0.04
     ior: 1.77
-    reflectivity: 1.0
+    transmission: 0.90
+    thickness: 1.85
+    attenuationColor: new Color 0xb80828
+    attenuationDistance: 0.92
     clearcoat: 1.0
-    clearcoatRoughness: 0.01
-    envMapIntensity: 4.5
+    clearcoatRoughness: 0.012
+    envMapIntensity: 4.4
     flatShading: true
 
   rubyMesh := new Mesh rubyGeom, rubyMat
   spinGroup.add rubyMesh
+
+  # Inner deep-garnet refraction core preserves multi-facet internal fire at every angle
+  innerCoreMat := new MeshStandardMaterial
+    color: 0x800620
+    emissive: 0xb00c2d
+    emissiveIntensity: 0.86
+    roughness: 0.12
+    metalness: 0.36
+    side: BackSide
+    flatShading: true
+  innerCore := new Mesh rubyGeom, innerCoreMat
+  innerCore.scale.setScalar 0.945
+  spinGroup.add innerCore
 
   # Hairline dark-garnet facet ridge for crisp silhouette on both dark and light themes
   edgesGeom := new EdgesGeometry rubyGeom, 16
   edgesMat := new LineBasicMaterial
     color: 0x4a0414
     transparent: true
-    opacity: 0.18
+    opacity: 0.16
   edgesLines := new LineSegments edgesGeom, edgesMat
   edgesLines.scale.setScalar 1.003
   spinGroup.add edgesLines
@@ -228,7 +261,10 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   ro := new ResizeObserver resize
   ro.observe container
 
-  let spinState: SpinState = createSpinState()
+  let spinState: SpinState = {
+    ...createSpinState()
+    angle: options.initialAngle ?? 0
+  }
   playing = options.initialPlaying
   inView = true
   tabVisible = document.visibilityState is not "hidden"
@@ -237,14 +273,16 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   let lastTimestamp: number | null = null
 
   renderFrame := =>
+    return if disposed
     spinGroup.rotation.y = RUBY_INITIAL_SPIN_Y + spinState.angle
     ratio := speedMultiplier spinState
     speedNorm := Math.min 1, Math.max 0, (ratio - 1) / (MAX_SPEED_MULTIPLIER - 1)
     energy := Math.min 1.5, spinState.burstEnergy * 0.95 + speedNorm * 0.65
 
     # Modulate internal ruby glow and overhead laser reflection dynamically with spin & boost
-    laserCrownLight.intensity = 22 + energy * 16 + 3 * Math.sin spinState.angle * 8
-    rubyMat.emissiveIntensity = 0.18 + energy * 0.32
+    laserCrownLight.intensity = 24 + energy * 18 + 3 * Math.sin spinState.angle * 8
+    rubyMat.emissiveIntensity = 0.68 + energy * 0.38
+    innerCoreMat.emissiveIntensity = 0.86 + energy * 0.45
 
     onFrame? spinState.angle, energy
     renderer.render scene, camera
@@ -257,13 +295,12 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
 
   shouldAnimate := => playing and inView and tabVisible and not disposed
 
-  # Cap Three.js render loop to 60fps (avoids unnecessary 120fps spin on ProMotion displays)
   tick := (ts: number) =>
     return unless shouldAnimate()
     rafId = requestAnimationFrame tick
     if lastTimestamp?
       deltaMs := ts - lastTimestamp
-      return if deltaMs < 15.5
+      return if deltaMs < FRAME_INTERVAL_MS
       dt := deltaMs / 1000
       spinState = stepSpin spinState, dt
     lastTimestamp = ts
@@ -324,12 +361,30 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   onContextLost := (ev: Event) =>
     ev.preventDefault()
     stopLoop()
-    onFallback()
+    onFallback() unless disposed
   canvas.addEventListener "webglcontextlost", onContextLost
 
   renderFrame()
   onReady()
   syncLoop()
+
+  captureSnapshot := =>
+    return null if disposed or canvas.width is 0 or canvas.height is 0
+    renderFrame()
+    snap := document.createElement "canvas"
+    snap.width = canvas.width
+    snap.height = canvas.height
+    snap.style.position = "absolute"
+    snap.style.inset = "0"
+    snap.style.width = "100%"
+    snap.style.height = "100%"
+    snap.style.display = "block"
+    snap.style.pointerEvents = "none"
+    snap.dataset.snapshot = "true"
+    ctx := snap.getContext "2d"
+    return null unless ctx?
+    ctx.drawImage canvas, 0, 0
+    snap
 
   dispose := =>
     disposed = true
@@ -342,11 +397,13 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     canvas.removeEventListener "webglcontextlost", onContextLost
     rubyGeom.dispose()
     rubyMat.dispose()
+    innerCoreMat.dispose()
     edgesGeom.dispose()
     edgesMat.dispose()
     hitGeom.dispose()
     hitMat.dispose()
     envTex.dispose()
+    renderer.forceContextLoss()
     renderer.dispose()
     canvas.remove()
 
@@ -356,5 +413,7 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
       playing = next
       syncLoop()
     getSpeedMultiplier: => speedMultiplier spinState
+    getAngle: => spinState.angle
+    captureSnapshot
     dispose
   }

@@ -196,6 +196,30 @@ try {
   await recPage.keyboard.press("Enter")
   await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
 
+  // Verify window blur removes WebGL canvases (leaving static 2D snapshots) and focus restores live WebGL
+  await recPage.evaluate(() => window.dispatchEvent(new Event("blur")))
+  await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="suspended"]', { timeout: 4000 })
+  const suspendedCounts = await recPage.evaluate(() => ({
+    webgl: document.querySelectorAll('canvas[data-webgl="true"]').length,
+    snapshots: document.querySelectorAll('canvas[data-snapshot="true"]').length,
+    imgs: document.querySelectorAll('[data-testid="ruby-stage"] img').length,
+  }))
+  assert(suspendedCounts.webgl === 0, `Expected 0 WebGL canvases while unfocused, got ${suspendedCounts.webgl}`)
+  assert(suspendedCounts.snapshots === 2, `Expected 2 static 2D freeze snapshots while unfocused, got ${suspendedCounts.snapshots}`)
+  assert(suspendedCounts.imgs === 0, `Expected 0 static Blender fallback <img> elements while suspended, got ${suspendedCounts.imgs}`)
+  if (CAPTURE_DIR) {
+    await recPage.screenshot({ path: join(CAPTURE_DIR, "en-1440-suspended.png"), fullPage: false })
+  }
+
+  await recPage.evaluate(() => window.dispatchEvent(new Event("focus")))
+  await recPage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 10000 })
+  const resumedCounts = await recPage.evaluate(() => ({
+    webgl: document.querySelectorAll('canvas[data-webgl="true"]').length,
+    snapshots: document.querySelectorAll('canvas[data-snapshot="true"]').length,
+  }))
+  assert(resumedCounts.webgl === 2, `Expected 2 WebGL canvases after focus resume, got ${resumedCounts.webgl}`)
+  assert(resumedCounts.snapshots === 0, `Expected 0 freeze snapshots after focus resume, got ${resumedCounts.snapshots}`)
+
   // Copy button verification on EN hero cards
   await recPage.locator('[data-snippet="hero-app"] button').click()
   await recPage.locator('[data-snippet="hero-db"] button').click()

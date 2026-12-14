@@ -6,6 +6,7 @@ s from ./RubyStage.module.sass
 
 export interface RubyStageProps
   copy: SiteCopy
+  active?: boolean
   onReady?: => void
   onFrame?: (angle: number, energy: number) => void
   onMotionChange?: (playing: boolean) => void
@@ -25,40 +26,77 @@ export RubyStage = (props: RubyStageProps) =>
 
   [playing, setPlaying] := createSignal initialPlaying
   [sceneReady, setSceneReady] := createSignal false
+  [hasSnapshot, setHasSnapshot] := createSignal false
   [fallbackActive, setFallbackActive] := createSignal false
   [clickCount, setClickCount] := createSignal 0
 
   let canvasHost: HTMLDivElement | undefined = undefined
   let controller: RubySceneController | null = null
+  let snapshotEl: HTMLCanvasElement | null = null
+  lastAngle = 0
   loading = false
   mounted = true
   fallbackFlag = false
+  playingFlag = initialPlaying
+  activeFlag = true
+  mountGeneration = 0
+
+  isLifecycleActive := => props.active ?? true
+
+  clearSnapshot := =>
+    if snapshotEl?
+      snapshotEl.remove()
+      snapshotEl = null
+    setHasSnapshot false
 
   markFallback := =>
     fallbackFlag = true
+    clearSnapshot()
     setSceneReady false
     setFallbackActive true
     props.onFallbackChange? true
 
+  suspendScene := =>
+    mountGeneration += 1
+    if controller?
+      lastAngle = controller.getAngle()
+      snap := controller.captureSnapshot()
+      if snap? and canvasHost?
+        clearSnapshot()
+        canvasHost.appendChild snap
+        snapshotEl = snap
+        setHasSnapshot true
+      controller.dispose()
+      controller = null
+    setSceneReady false
+
   startScene := async (autoPlay: boolean) =>
     return if typeof window is "undefined" or not canvasHost? or controller? or loading or fallbackFlag
+    return unless activeFlag
     loading = true
+    gen := ++mountGeneration
     try
       { mountRubyScene } := await import("./rubyScene.civet")
-      return unless mounted and canvasHost?
+      return unless mounted and canvasHost? and gen is mountGeneration and activeFlag
       ctrl := await mountRubyScene
         container: canvasHost
         initialPlaying: autoPlay
+        initialAngle: lastAngle
         onReady: =>
+          clearSnapshot()
           setSceneReady true
           props.onReady?()
         onFallback: markFallback
         onFrame: (angle, energy) => props.onFrame? angle, energy
         onBoost: (_mult, clicks) =>
-          setClickCount clicks
-          if not playing()
+          setClickCount (prev) => prev + 1
+          if clicks > 0 and not playingFlag
+            playingFlag = true
             setPlaying true
             props.onMotionChange? true
+      if not mounted or gen is not mountGeneration or not activeFlag
+        ctrl?.dispose()
+        return
       if ctrl?
         controller = ctrl
       else
@@ -68,37 +106,51 @@ export RubyStage = (props: RubyStageProps) =>
     finally
       loading = false
 
+  createEffect (=> isLifecycleActive()), (active) =>
+    mounted = true
+    activeFlag = active
+    if active
+      if playingFlag and not fallbackFlag and not controller?
+        void startScene true
+    else
+      suspendScene()
+    return
+
   createEffect (=> true), =>
     mounted = true
-    if initialPlaying
-      void startScene true
     =>
       mounted = false
+      mountGeneration += 1
+      clearSnapshot()
       controller?.dispose()
       controller = null
 
   handleMotionToggle := =>
-    next := not playing()
+    next := not playingFlag
+    playingFlag = next
     setPlaying next
     props.onMotionChange? next
     if controller?
       controller.setPlaying next
-    else if next and not fallbackFlag
+    else if next and not fallbackFlag and activeFlag
       void startScene true
 
   # Only render static Blender image when 3D is unsupported or reduced-motion prevented 3D mount.
-  showStaticFallback := => fallbackActive() or (not playing() and not sceneReady())
+  showStaticFallback := =>
+    fallbackActive() or (not playing() and not sceneReady() and not hasSnapshot())
 
   stateAttr := =>
     return "fallback" if fallbackActive()
-    return "playing" if playing() and sceneReady()
     return "paused" unless playing()
+    return "suspended" unless isLifecycleActive()
+    return "playing" if sceneReady()
     "loading"
 
   <div
     .{s.root}
     data-testid="ruby-stage"
     data-motion-state=stateAttr()
+    data-webgl-active={isLifecycleActive() and not fallbackActive() ? "true" : "false"}
     data-clicks=String(clickCount())
   >
     <div
@@ -130,7 +182,7 @@ export RubyStage = (props: RubyStageProps) =>
       <div
         ref={(el) => canvasHost = el}
         .{s.canvasHost}
-        .{sceneReady() and not fallbackActive() and s.canvasHostReady}
+        .{(sceneReady() or hasSnapshot()) and not fallbackActive() and s.canvasHostReady}
         aria-hidden="true"
       >
       <Show when={not fallbackActive()}>

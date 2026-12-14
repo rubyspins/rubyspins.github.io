@@ -1,6 +1,5 @@
 # Full-bleed WebGL volumetric laser beam, ruby-prism optical dispersion, and
-# code-window SDF impact spill shader — optimized for low GPU/CPU overhead
-# (half-res volumetric buffer, 30fps cap, shared 3-octave FBM, and smooth reveal).
+# code-window SDF impact spill shader in the openbot.run studio-glow style.
 
 export interface BeamLayout
   rubyX: number
@@ -23,6 +22,7 @@ export interface HeroBeamController
   setLightMode: (light: boolean) => void
   setPlaying: (playing: boolean) => void
   triggerReveal: => void
+  captureSnapshot: => HTMLCanvasElement | null
   dispose: => void
 
 export interface HeroBeamOptions
@@ -31,6 +31,8 @@ export interface HeroBeamOptions
   initialLightMode: boolean
   initialLayout: BeamLayout
   initialReveal?: number
+
+FRAME_INTERVAL_MS := 15.5
 
 VERT_SRC := """
   attribute vec2 aPos;
@@ -77,14 +79,16 @@ FRAG_SRC := """
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
   }
 
-  // Lean 3-octave FBM shared across beam, plumes, and code-window splash
-  float fbm3(vec2 p) {
-    float v = 0.500 * vnoise(p);
-    p = mat2(0.80, -0.60, 0.60, 0.80) * p * 2.04 + vec2(13.7, 7.3);
-    v += 0.250 * vnoise(p);
-    p = mat2(0.80, -0.60, 0.60, 0.80) * p * 2.04 + vec2(13.7, 7.3);
-    v += 0.125 * vnoise(p);
-    return v * 1.1428;
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+    for (int i = 0; i < 4; i++) {
+      v += a * vnoise(p);
+      p = rot * p * 2.04 + vec2(13.7, 7.3);
+      a *= 0.5;
+    }
+    return v;
   }
 
   float sdRoundBox(vec2 p, vec2 b, float r) {
@@ -92,6 +96,8 @@ FRAG_SRC := """
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
   }
 
+  // Cohesive Ruby-Prism HDR palette inspired by openbot.run's studio beam aesthetic:
+  // white-hot core -> pigeon-blood crimson -> electric rose-magenta -> violet -> cool indigo/ice outer haze
   vec3 rubyPrismColor(float t) {
     vec3 ember   = vec3(1.00, 0.24, 0.34);
     vec3 crimson = vec3(0.96, 0.10, 0.36);
@@ -116,31 +122,34 @@ FRAG_SRC := """
   }
 
   void main() {
-    float rev = clamp(uReveal, 0.0, 1.0);
-    if (rev <= 0.0005) {
-      gl_FragColor = vec4(0.0);
-      return;
-    }
-
+    // CSS pixel space: (0,0) at top-left of hero beam canvas
     vec2 p = vec2(gl_FragCoord.x / uDpr, uResolution.y - gl_FragCoord.y / uDpr);
     float t = uTime;
     float boost = clamp(uBoost, 0.0, 1.5);
     float boostScale = 1.0 + boost * 0.52;
 
+    // Code window rounded-box SDF (positive outside, negative inside dark code cards)
     float hasCode = step(10.0, uCodeRect.z);
     float codeSdf = hasCode > 0.5
       ? sdRoundBox(p - uCodeRect.xy, uCodeRect.zw, uCodeRadius)
       : 9999.0;
     float outsideCode = smoothstep(-1.5, 4.0, codeSdf);
 
-    // Single shared volumetric smoke field + fast 1-octave animated streak
-    vec2 smokeUv = p * 0.0055;
-    float smoke = fbm3(smokeUv + vec2(0.0, -t * 0.24));
-    float fastFlow = vnoise(vec2(p.x * 0.035, p.y * 0.011 - t * (1.45 + boost * 0.85)));
+    // Domain-warped volumetric smoke/mist drifting through the light
+    vec2 smokeUv = p * 0.0052;
+    float warp = fbm(smokeUv + vec2(0.0, -t * 0.16));
+    float smoke = fbm(smokeUv * 1.48 + vec2(warp * 1.25, -t * 0.26));
 
     vec3 col = vec3(0.0);
     float inputCoreMask = 0.0;
 
+    // Choreographed entrance after the 3D ruby is ready:
+    // 0.00..0.48 beam drops from top into ruby -> 0.36..0.76 ruby ignites & plumes fan out -> 0.56..1.00 code splash blooms
+    float rev = clamp(uReveal, 0.0, 1.0);
+    if (rev <= 0.0005) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
     float dropT = clamp(rev / 0.48, 0.0, 1.0);
     float dropEase = 1.0 - pow(1.0 - dropT, 3.0);
     float impactReveal = smoothstep(0.36, 0.72, rev);
@@ -148,7 +157,11 @@ FRAG_SRC := """
     float rayEase = 1.0 - pow(1.0 - rayT, 2.6);
     float splashReveal = smoothstep(0.56, 1.0, rev);
 
+    // -------------------------------------------------------------------------
     // 1. Incoming blazing HDR laser descending from top edge into the ruby
+    //    (vertical on desktop; gently angled from upper-right on stacked mobile
+    //     so hero text stays crisp and unobstructed)
+    // -------------------------------------------------------------------------
     float targetRubyY = uRubyCenter.y + uRubyRadius * 0.22;
     float dropFrontY = mix(-32.0, targetRubyY + 48.0, dropEase);
     float dropMask = 1.0 - smoothstep(dropFrontY - 52.0, dropFrontY + 44.0, p.y);
@@ -156,6 +169,7 @@ FRAG_SRC := """
     float aboveRuby = smoothstep(targetRubyY, uRubyCenter.y - uRubyRadius * 0.34, p.y);
     float beamSpan = topFade * aboveRuby * dropMask * smoothstep(0.0, 0.14, rev);
 
+    // Gentle readability shield behind the hero copy block on stacked mobile layouts
     float copyShield = 1.0;
     if (uStacked > 0.5 && uCopyRect.z > 10.0) {
       float copySdf = sdRoundBox(p - uCopyRect.xy, uCopyRect.zw + vec2(12.0, 10.0), 16.0);
@@ -168,18 +182,20 @@ FRAG_SRC := """
       float beamCenterX = mix(topEntryX, uRubyCenter.x, pow(max(prox, 0.0001), 1.35));
       float dx = p.x - beamCenterX;
       float flareNearRuby = 1.0 + 0.65 * pow(max(prox, 0.0001), 2.8);
-      float flowMod = 0.84 + 0.34 * fastFlow;
+
+      // Animated high-energy filaments streaming downward into the ruby crown
+      float streak = fbm(vec2(dx * 0.052, p.y * 0.010 - t * (1.55 + boost * 0.95)));
+      float flowMod = 0.82 + 0.40 * streak;
 
       float wCore = (5.0 + boost * 2.0) * (0.85 + 0.35 * prox);
       float wInner = (20.0 + boost * 6.5) * flareNearRuby;
       float wOuter = (88.0 + boost * 26.0) * flareNearRuby;
       float wMist = (170.0 + boost * 32.0) * flareNearRuby;
 
-      float dx2 = dx * dx;
-      float core = exp(-dx2 / (2.0 * wCore * wCore));
-      float innerHalo = exp(-dx2 / (2.0 * wInner * wInner));
-      float outerHalo = exp(-dx2 / (2.0 * wOuter * wOuter));
-      float wideMist = exp(-dx2 / (2.0 * wMist * wMist));
+      float core = exp(-(dx * dx) / (2.0 * wCore * wCore));
+      float innerHalo = exp(-(dx * dx) / (2.0 * wInner * wInner));
+      float outerHalo = exp(-(dx * dx) / (2.0 * wOuter * wOuter));
+      float wideMist = exp(-(dx * dx) / (2.0 * wMist * wMist));
 
       vec3 innerCol = mix(vec3(1.00, 0.34, 0.56), vec3(0.88, 0.24, 0.72), 0.38);
       vec3 outerCol = mix(vec3(0.82, 0.12, 0.38), vec3(0.46, 0.26, 0.96), 0.42 + 0.22 * smoke);
@@ -191,19 +207,21 @@ FRAG_SRC := """
         outerCol * outerHalo * (0.30 + 0.44 * smoke) +
         mistCol * wideMist * (0.12 + 0.20 * smoke);
 
-      if (innerHalo > 0.02) {
-        float glitter = microGlitter(vec2(p.x * 0.14, (p.y - t * 46.0) * 0.14), t, 5.2, 0.93) * innerHalo;
-        beamCol += vec3(1.0, 0.94, 0.98) * glitter * 1.45;
-      }
+      // Delicate circular pinpoint optical dust strictly inside the laser shaft
+      float glitter = microGlitter(vec2(p.x * 0.14, (p.y - t * 46.0) * 0.14), t, 5.2, 0.93) * innerHalo;
+      beamCol += vec3(1.0, 0.94, 0.98) * glitter * 1.45;
 
       col += beamCol * beamSpan * boostScale * copyShield;
       inputCoreMask = core * beamSpan * copyShield;
     }
 
-    // 2. Ruby impact corona + 5 cohesive volumetric dispersion shafts
+    // -------------------------------------------------------------------------
+    // 2. Ruby impact corona + cohesive volumetric dispersion shafts fanning down
+    //    into the code window and out into space
+    // -------------------------------------------------------------------------
     vec2 q = p - uRubyCenter;
     float r = length(q);
-    float ang = atan(q.y, q.x);
+    float ang = atan(q.y, q.x); // +PI/2 = straight down into code window
 
     float coreR = max(uRubyRadius * 0.60, 42.0);
     float facetPulse = 0.90 + 0.10 * sin(uSpinAngle * 8.0) + boost * 0.36;
@@ -214,29 +232,31 @@ FRAG_SRC := """
       mix(vec3(0.98, 0.16, 0.44), vec3(0.62, 0.26, 0.98), 0.32) * impactHalo * 0.85
     ) * outsideCode * impactReveal;
 
+    // 5 cohesive volumetric dispersion plumes fanning downward & outward from the ruby
     float rayReach = max(uResolution.x, uResolution.y) * 0.72;
     float rayFrontR = mix(uRubyRadius * 0.2, rayReach * 1.15, rayEase);
     float rayFrontMask = 1.0 - smoothstep(rayFrontR - 70.0, rayFrontR + 90.0, r);
     float radialOut = smoothstep(uRubyRadius * 0.14, uRubyRadius * 0.56, r) *
       exp(-r / (rayReach * (0.56 + boost * 0.16))) * rayFrontMask * smoothstep(0.36, 0.54, rev);
 
-    if (radialOut > 0.002 && outsideCode > 0.001) {
-      float rayFlow = 0.80 + 0.36 * mix(smoke, fastFlow, 0.5);
+    if (radialOut > 0.001 && outsideCode > 0.001) {
+      float rayFlow = 0.76 + 0.44 * fbm(vec2(ang * 4.0, r * 0.010 - t * (1.30 + boost * 0.85)));
       vec3 dispSum = vec3(0.0);
 
       for (int i = 0; i < 5; i++) {
         float fi = float(i);
         float normI = fi / 4.0;
+        // Center shaft pours straight down (+PI/2) into the code window; outer shafts fan gently left & right
         float sweep = sin(uSpinAngle * 2.0 + fi * 1.15) * (0.022 + boost * 0.020);
         float baseAng = mix(0.48, 2.32, normI) + sweep;
         float dAng = atan(sin(ang - baseAng), cos(ang - baseAng));
 
         float halfW = 0.16 + 0.05 * smoothstep(0.0, 320.0, r);
-        float invW = dAng / halfW;
-        float band = exp(-0.5 * invW * invW);
-        float filament = exp(-6.38 * invW * invW);
+        float band = exp(-(dAng * dAng) / (2.0 * halfW * halfW));
+        float filament = exp(-(dAng * dAng) / (2.0 * (halfW * 0.28) * (halfW * 0.28)));
 
         float facetWave = 0.80 + 0.24 * sin(uSpinAngle * 4.0 + fi * 1.35);
+        // Stronger central shaft pouring down into the code window
         float centerWeight = 0.65 + 0.55 * exp(-pow((normI - 0.55) * 2.4, 2.0));
         vec3 sCol = rubyPrismColor(normI);
 
@@ -249,15 +269,19 @@ FRAG_SRC := """
       col += dispSum * radialOut * rayFlow * (0.82 + 0.38 * smoke) * outsideCode * boostScale;
     }
 
-    // 3. Code window surface impact splash & rounded corner spill
-    if (hasCode > 0.5 && outsideCode > 0.001 && splashReveal > 0.001) {
+    // -------------------------------------------------------------------------
+    // 3. Code window surface impact splash & rounded corner spill (openbot.run)
+    // -------------------------------------------------------------------------
+    if (hasCode > 0.5 && outsideCode > 0.001) {
       float codeTop = uCodeRect.y - uCodeRect.w;
       float codeLeft = uCodeRect.x - uCodeRect.z;
       float codeRight = uCodeRect.x + uCodeRect.z;
 
+      // Impact focal point directly below the spinning ruby on the code window top border
       float impactX = clamp(uRubyCenter.x, codeLeft + 48.0, codeRight - 48.0);
       float dxSurf = p.x - impactX;
 
+      // Wide asymmetric bloom sweeping leftward across app.rb and wrapping the right corner of db.rb
       float spreadL = max(uCodeRect.z * 1.45, 360.0);
       float spreadR = max(uCodeRect.z * 0.82, 220.0);
       float horizSpan = dxSurf < 0.0
@@ -266,29 +290,33 @@ FRAG_SRC := """
 
       float dSurf = max(0.0, codeSdf);
       float nearTop = smoothstep(codeTop + 160.0, codeTop - 18.0, p.y);
-      float surfFlow = 0.82 + 0.36 * smoke;
+      float surfFlow = 0.78 + 0.44 * fbm(vec2(dxSurf * 0.0075 - t * 0.34, dSurf * 0.014 - t * 0.24));
 
+      // Blazing white-rose contact rim hugging the exact top rounded edge of the code window
       float rimRazor = exp(-dSurf / (5.5 + boost * 2.5)) * nearTop;
       float rimMid = exp(-dSurf / (28.0 + boost * 10.0)) * nearTop;
       float rimHaze = exp(-dSurf / (92.0 + boost * 28.0)) * nearTop * (0.58 + 0.56 * smoke);
 
+      // Smooth chromatic shift across the splash: white-hot ruby center -> magenta/violet -> cool icy blue left haze
       float leftRatio = clamp(-dxSurf / max(uCodeRect.z * 1.45, 340.0), 0.0, 1.0);
       vec3 midTint = mix(vec3(1.00, 0.24, 0.52), vec3(0.68, 0.36, 1.00), leftRatio * 0.75);
       vec3 hazeTint = mix(vec3(0.84, 0.16, 0.48), vec3(0.32, 0.58, 1.00), clamp(leftRatio * 0.95 + 0.15 * smoke, 0.0, 1.0));
 
+      // Intense central white-hot impact flare right below the ruby
       float impactCoreX = exp(-(dxSurf * dxSurf) / (2.0 * 96.0 * 96.0));
       vec3 splashCol =
         vec3(1.0, 0.97, 0.99) * rimRazor * (0.85 * horizSpan + 1.45 * impactCoreX) +
         midTint * rimMid * horizSpan * 1.25 * surfFlow +
         hazeTint * rimHaze * horizSpan * 0.85 * surfFlow;
 
+      // Corner & outer edge spill cascading down the right and left outer edges of the code window
       float downFromTop = max(0.0, p.y - codeTop);
       float sideFalloff = exp(-downFromTop / 250.0) * smoothstep(codeTop - 44.0, codeTop + 14.0, p.y);
       float sideProxTight = exp(-dSurf / (14.0 + boost * 5.0));
       float sideProxWide = exp(-dSurf / (48.0 + boost * 14.0));
       float rightSide = smoothstep(uCodeRect.x, codeRight - 14.0, p.x);
       float leftSide = smoothstep(uCodeRect.x, codeLeft + 14.0, p.x) * 0.38;
-      float sideStreak = 0.78 + 0.38 * fastFlow;
+      float sideStreak = 0.74 + 0.45 * fbm(vec2(p.x * 0.038, p.y * 0.014 - t * 0.92));
 
       vec3 spillInner = mix(vec3(1.00, 0.30, 0.52), vec3(0.76, 0.32, 1.00), clamp(downFromTop / 180.0, 0.0, 1.0));
       vec3 spillOuter = mix(vec3(0.64, 0.20, 0.86), vec3(0.24, 0.36, 0.88), clamp(downFromTop / 220.0, 0.0, 1.0));
@@ -298,19 +326,19 @@ FRAG_SRC := """
         spillOuter * sideProxWide * 0.68
       ) * sideFalloff * (rightSide + leftSide) * sideStreak;
 
-      vec3 surfSparkle = vec3(0.0);
-      if (rimMid * horizSpan > 0.03) {
-        float surfGlitter = microGlitter(vec2((p.x + t * 14.0) * 0.15, (p.y - t * 20.0) * 0.15), t, 4.6, 0.935) * rimMid * horizSpan;
-        surfSparkle = vec3(1.0, 0.95, 1.0) * surfGlitter * 1.15;
-      }
+      // Delicate circular optical micro-glitter dancing along the impact rim
+      float surfGlitter = microGlitter(vec2((p.x + t * 14.0) * 0.15, (p.y - t * 20.0) * 0.15), t, 4.6, 0.935) * rimMid * horizSpan;
 
-      col += (splashCol + sideSpill + surfSparkle) * outsideCode * boostScale * splashReveal;
+      col += (splashCol + sideSpill + vec3(1.0, 0.95, 1.0) * surfGlitter * 1.15) * outsideCode * boostScale * splashReveal;
     }
 
+    // Soft bottom fade at the end of the hero section
     float bottomFade = smoothstep(uResolution.y, uResolution.y - 72.0, p.y);
     col *= bottomFade;
 
+    // -------------------------------------------------------------------------
     // 4. HDR exponential tone mapping + theme adaptation + anti-banding dither
+    // -------------------------------------------------------------------------
     if (uLightMode < 0.5) {
       vec3 mapped = 1.0 - exp(-col * 1.06);
       float dither = (hash12(gl_FragCoord.xy + fract(t) * 97.0) - 0.5) / 255.0;
@@ -318,6 +346,7 @@ FRAG_SRC := """
       float alpha = clamp(max(mapped.r, max(mapped.g, mapped.b)), 0.0, 1.0);
       gl_FragColor = vec4(mapped, alpha);
     } else {
+      // Light theme: vivid, high-contrast ruby-magenta-violet-sapphire optical prism glow on bright ivory
       float peak = max(col.r, max(col.g, col.b));
       float coreHot = min(col.r, min(col.g, col.b));
       vec3 chromaOnly = max(col - vec3(coreHot * 0.85), vec3(0.0));
@@ -325,7 +354,9 @@ FRAG_SRC := """
       vec3 normChroma = chromaPeak > 0.001
         ? chromaOnly / chromaPeak
         : vec3(0.92, 0.12, 0.36);
+      // Deepen saturation so crimson, magenta, violet, and sapphire read unmistakably on white
       vec3 vivid = pow(clamp(normChroma, 0.0, 1.0), vec3(1.32)) * 0.86;
+      // Razor-bright ruby-red edges framing a crisp white center down the input beam
       float coreMix = smoothstep(0.32, 1.55, coreHot);
       vec3 laserEdge = mix(vec3(0.90, 0.06, 0.32), vec3(1.00, 0.34, 0.58), smoothstep(0.9, 2.6, coreHot));
       vec3 lightCol = mix(vivid, laserEdge, coreMix * 0.78);
@@ -351,19 +382,19 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string): We
     return null
   shader
 
-# Cap volumetric beam rendering to 30fps (silky for slow fog/glow, 4x lighter on 120Hz screens).
-BEAM_FRAME_INTERVAL_MS := 1000 / 30
-
 export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | null
   { container } := options
   canvas := document.createElement "canvas"
+  canvas.style.position = "absolute"
+  canvas.style.inset = "0"
   canvas.style.width = "100%"
   canvas.style.height = "100%"
   canvas.style.display = "block"
+  canvas.dataset.webgl = "true"
 
   let gl: WebGLRenderingContext | null = null
   try
-    gl = (canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "low-power" }) ??
+    gl = (canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: "high-performance" }) ??
       canvas.getContext("experimental-webgl", { alpha: true, premultipliedAlpha: true })) as WebGLRenderingContext | null
   catch
     return null
@@ -432,15 +463,14 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
   let lastTs: number | null = null
   cssW = 1
   cssH = 1
-  dpr = 0.55
+  dpr = 1
 
-  # Soft volumetric glow looks identical at ~0.55x CSS resolution while cutting GPU fill rate ~8-10x.
   resize := =>
     rect := container.getBoundingClientRect()
     cssW = Math.max 1, rect.width
     cssH = Math.max 1, rect.height
     isMobile := typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
-    dpr = isMobile ? 0.5 : 0.6
+    dpr = Math.min window.devicePixelRatio or 1, isMobile ? 1.25 : 1.5
     canvas.width = Math.max 1, Math.round cssW * dpr
     canvas.height = Math.max 1, Math.round cssH * dpr
     gl!.viewport 0, 0, canvas.width, canvas.height
@@ -477,9 +507,7 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
     rafId = requestAnimationFrame tick
     if lastTs?
       deltaMs := ts - lastTs
-      # During active reveal or boost render smoothly up to ~45fps; at idle cap cleanly to 30fps
-      minInterval := revealing or boostEnergy > 0.05 ? 22 : BEAM_FRAME_INTERVAL_MS
-      return if deltaMs < minInterval
+      return if deltaMs < FRAME_INTERVAL_MS
       dt := Math.min 0.1, Math.max 0, deltaMs / 1000
       elapsed += dt * (1 + boostEnergy * 0.45)
       if revealing
@@ -522,6 +550,24 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
     stopLoop()
   canvas.addEventListener "webglcontextlost", onContextLost
 
+  captureSnapshot := =>
+    return null if disposed or canvas.width is 0 or canvas.height is 0
+    render()
+    snap := document.createElement "canvas"
+    snap.width = canvas.width
+    snap.height = canvas.height
+    snap.style.position = "absolute"
+    snap.style.inset = "0"
+    snap.style.width = "100%"
+    snap.style.height = "100%"
+    snap.style.display = "block"
+    snap.style.pointerEvents = "none"
+    snap.dataset.snapshot = "true"
+    ctx := snap.getContext "2d"
+    return null unless ctx?
+    ctx.drawImage canvas, 0, 0
+    snap
+
   dispose := =>
     disposed = true
     stopLoop()
@@ -533,6 +579,7 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
     gl!.deleteProgram program
     gl!.deleteShader vert
     gl!.deleteShader frag
+    gl!.getExtension("WEBGL_lose_context")?.loseContext()
     canvas.remove()
 
   {
@@ -557,5 +604,6 @@ export function mountHeroBeam(options: HeroBeamOptions): HeroBeamController | nu
       if reveal < 1
         revealing = true
         syncLoop()
+    captureSnapshot
     dispose
   }

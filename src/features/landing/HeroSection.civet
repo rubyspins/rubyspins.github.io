@@ -1,4 +1,4 @@
-{ createEffect } from solid-js
+{ createEffect, createSignal } from solid-js
 ArrowRight from lucide-solid/icons/arrow-right
 ExternalLink from lucide-solid/icons/external-link
 { ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE } from ../../data/codeExamples.civet
@@ -8,6 +8,7 @@ type { SiteCopy } from ../../i18n/index.civet
 { CodeBlock } from ../../ui/CodeBlock.civet
 { RubyStage } from ../rubyStage/RubyStage.civet
 type { BeamLayout, HeroBeamController } from ../rubyStage/heroBeam.civet
+{ createStageLifecycle, type StageLifecycleController } from ../rubyStage/stageLifecycle.civet
 s from ./HeroSection.module.sass
 
 export interface HeroSectionProps
@@ -73,13 +74,34 @@ function measureBeamLayout(
   }
 
 export HeroSection = (props: HeroSectionProps) =>
+  let heroEl: HTMLElement | undefined = undefined
   let beamHost: HTMLDivElement | undefined = undefined
   let stageEl: HTMLDivElement | undefined = undefined
   let codeWindowEl: HTMLDivElement | undefined = undefined
   let copyEl: HTMLDivElement | undefined = undefined
   let beamCtrl: HeroBeamController | null = null
+  let beamSnapshotEl: HTMLCanvasElement | null = null
+  let beamRo: ResizeObserver | null = null
+  let lifecycle: StageLifecycleController | null = null
   let revealTimer: ReturnType<typeof setTimeout> | null = null
   rubyReady = false
+  hasRevealedOnce = false
+  motionPlaying = true
+  fallbackActive = false
+  activeFlag = true
+  lastRubyAngle = 0
+  beamGeneration = 0
+
+  [webglActive, setWebglActive] := createSignal true
+
+  clearBeamSnapshot := =>
+    if beamSnapshotEl?
+      beamSnapshotEl.remove()
+      beamSnapshotEl = null
+
+  syncLayout := =>
+    return unless beamHost? and beamCtrl?
+    beamCtrl.updateLayout measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
 
   scheduleBeamReveal := =>
     return unless beamCtrl? and rubyReady
@@ -87,70 +109,105 @@ export HeroSection = (props: HeroSectionProps) =>
     revealTimer = setTimeout
       =>
         syncLayout()
+        hasRevealedOnce = true
         beamCtrl?.triggerReveal()
       220
 
-  syncLayout := =>
-    return unless beamHost? and beamCtrl?
-    beamCtrl.updateLayout measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
+  teardownBeam := (captureFreezeFrame: boolean) =>
+    beamGeneration += 1
+    clearTimeout revealTimer if revealTimer?
+    revealTimer = null
+    beamRo?.disconnect()
+    beamRo = null
+    window.removeEventListener "resize", syncLayout
+    if beamCtrl?
+      if captureFreezeFrame and beamHost?
+        snap := beamCtrl.captureSnapshot()
+        if snap?
+          clearBeamSnapshot()
+          beamHost.appendChild snap
+          beamSnapshotEl = snap
+      beamCtrl.dispose()
+      beamCtrl = null
+    clearBeamSnapshot() unless captureFreezeFrame
 
-  createEffect (=> true), =>
-    return if typeof window is "undefined" or not beamHost?
+  mountBeam := =>
+    return if typeof window is "undefined" or not beamHost? or beamCtrl? or fallbackActive
     prefersReduced := typeof window.matchMedia is "function" and
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     # Never draw the WebGL beam behind the static Blender fallback still (which has its own beams).
     return if prefersReduced
 
-    cancelled = false
-    let ro: ResizeObserver | null = null
-
+    gen := ++beamGeneration
     void import("../rubyStage/heroBeam.civet").then ({ mountHeroBeam }) =>
-      return if cancelled or not beamHost?
+      return if gen is not beamGeneration or not beamHost? or not activeFlag or fallbackActive
       ctrl := mountHeroBeam
         container: beamHost
-        initialPlaying: true
+        initialPlaying: motionPlaying
         initialLightMode: currentTheme() is "light"
         initialLayout: measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
-        initialReveal: 0
+        initialReveal: hasRevealedOnce ? 1 : 0
       return unless ctrl?
       beamCtrl = ctrl
-      ro = new ResizeObserver syncLayout
-      ro.observe beamHost
-      ro.observe stageEl if stageEl?
-      ro.observe codeWindowEl if codeWindowEl?
-      ro.observe copyEl if copyEl?
+      beamCtrl.updateRubyState lastRubyAngle, 0 if hasRevealedOnce
+      clearBeamSnapshot()
+      beamRo = new ResizeObserver syncLayout
+      beamRo.observe beamHost
+      beamRo.observe stageEl if stageEl?
+      beamRo.observe codeWindowEl if codeWindowEl?
+      beamRo.observe copyEl if copyEl?
       window.addEventListener "resize", syncLayout
       requestAnimationFrame syncLayout
-      scheduleBeamReveal() if rubyReady
+      scheduleBeamReveal() if rubyReady and not hasRevealedOnce
 
+  createEffect (=> true), =>
+    return if typeof window is "undefined" or not heroEl?
+    ctrl := createStageLifecycle
+      target: heroEl
+      onActiveChange: (active) => setWebglActive active
+    lifecycle = ctrl
+    setWebglActive ctrl.isActive()
     =>
-      cancelled = true
-      clearTimeout revealTimer if revealTimer?
-      ro?.disconnect()
-      window.removeEventListener "resize", syncLayout
-      beamCtrl?.dispose()
-      beamCtrl = null
+      lifecycle?.dispose()
+      lifecycle = null
+      teardownBeam false
+
+  createEffect (=> webglActive()), (active) =>
+    activeFlag = active
+    if active
+      mountBeam()
+    else
+      teardownBeam true
+    return
 
   createEffect (=> currentTheme()), (theme) =>
     beamCtrl?.setLightMode theme is "light"
 
   handleRubyReady := =>
     rubyReady = true
-    scheduleBeamReveal()
+    scheduleBeamReveal() unless hasRevealedOnce
 
   handleRubyFrame := (angle: number, energy: number) =>
+    lastRubyAngle = angle
     beamCtrl?.updateRubyState angle, energy
 
   handleFallbackChange := (fallback: boolean) =>
+    fallbackActive = fallback
     if fallback
-      beamCtrl?.dispose()
-      beamCtrl = null
+      teardownBeam false
 
   handleMotionChange := (playing: boolean) =>
+    motionPlaying = playing
     beamCtrl?.setPlaying playing
-    beamCtrl?.triggerReveal() if playing
+    if playing
+      hasRevealedOnce = true
+      beamCtrl?.triggerReveal()
 
-  <section .{s.root}>
+  <section
+    ref={(el) => heroEl = el}
+    .{s.root}
+    data-webgl-active={webglActive() ? "true" : "false"}
+  >
     <div
       ref={(el) => beamHost = el}
       .{s.beamLayer}
@@ -177,6 +234,7 @@ export HeroSection = (props: HeroSectionProps) =>
         <div .{s.stageCol}>
           <RubyStage
             copy=props.copy
+            active=webglActive()
             stageRef={(el) => stageEl = el}
             onReady=handleRubyReady
             onFrame=handleRubyFrame

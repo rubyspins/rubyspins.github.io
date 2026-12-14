@@ -1,0 +1,99 @@
+{ afterEach, beforeEach, describe, expect, it, vi } from vitest
+{
+  createStageLifecycle
+  DEFAULT_BLUR_GRACE_MS
+  DEFAULT_IDLE_TIMEOUT_MS
+  DEFAULT_OFFSCREEN_GRACE_MS
+} from ../src/features/rubyStage/stageLifecycle.civet
+
+describe "stageLifecycle", =>
+  let target: HTMLDivElement
+  let ioCallback: ((entries: Array<{ isIntersecting: boolean }>) => void) | null = null
+
+  beforeEach =>
+    vi.useFakeTimers()
+    target = document.createElement "div"
+    document.body.appendChild target
+    Object.defineProperty document, "visibilityState",
+      configurable: true
+      value: "visible"
+
+    ioCallback = null
+    class FakeIO
+      constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void)
+        ioCallback = cb
+      observe(): void
+        return
+      disconnect(): void
+        return
+    vi.stubGlobal "IntersectionObserver", FakeIO
+
+  afterEach =>
+    target.remove()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+
+  it "suspends after window blur grace period and wakes on focus", =>
+    onActiveChange := vi.fn()
+    ctrl := createStageLifecycle { target, onActiveChange }
+    expect(ctrl.isActive()).toBe true
+
+    window.dispatchEvent new Event "blur"
+    vi.advanceTimersByTime DEFAULT_BLUR_GRACE_MS - 100
+    expect(ctrl.isActive()).toBe true
+
+    vi.advanceTimersByTime 100
+    expect(ctrl.isActive()).toBe false
+    expect(onActiveChange).toHaveBeenLastCalledWith false
+
+    window.dispatchEvent new Event "focus"
+    expect(ctrl.isActive()).toBe true
+    expect(onActiveChange).toHaveBeenLastCalledWith true
+    ctrl.dispose()
+
+  it "suspends immediately when the tab becomes hidden and wakes when visible", =>
+    onActiveChange := vi.fn()
+    ctrl := createStageLifecycle { target, onActiveChange }
+
+    Object.defineProperty document, "visibilityState",
+      configurable: true
+      value: "hidden"
+    document.dispatchEvent new Event "visibilitychange"
+    expect(ctrl.isActive()).toBe false
+    expect(onActiveChange).toHaveBeenCalledWith false
+
+    Object.defineProperty document, "visibilityState",
+      configurable: true
+      value: "visible"
+    document.dispatchEvent new Event "visibilitychange"
+    expect(ctrl.isActive()).toBe true
+    expect(onActiveChange).toHaveBeenLastCalledWith true
+    ctrl.dispose()
+
+  it "suspends after idle timeout and wakes on user activity", =>
+    onActiveChange := vi.fn()
+    ctrl := createStageLifecycle { target, onActiveChange }
+
+    vi.advanceTimersByTime DEFAULT_IDLE_TIMEOUT_MS - 1000
+    expect(ctrl.isActive()).toBe true
+
+    vi.advanceTimersByTime 1000
+    expect(ctrl.isActive()).toBe false
+    expect(onActiveChange).toHaveBeenLastCalledWith false
+
+    window.dispatchEvent new Event "pointerdown"
+    expect(ctrl.isActive()).toBe true
+    expect(onActiveChange).toHaveBeenLastCalledWith true
+    ctrl.dispose()
+
+  it "suspends when scrolled out of view and wakes when scrolled back", =>
+    onActiveChange := vi.fn()
+    ctrl := createStageLifecycle { target, onActiveChange }
+
+    ioCallback? [{ isIntersecting: false }]
+    vi.advanceTimersByTime DEFAULT_OFFSCREEN_GRACE_MS
+    expect(ctrl.isActive()).toBe false
+
+    ioCallback? [{ isIntersecting: true }]
+    expect(ctrl.isActive()).toBe true
+    ctrl.dispose()

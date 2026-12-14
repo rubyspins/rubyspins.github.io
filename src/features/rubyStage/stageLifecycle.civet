@@ -1,0 +1,174 @@
+# Lifecycle controller that tears down hero WebGL scenes when the tab is hidden,
+# the window loses focus, the hero scrolls out of view, or the user goes idle.
+
+export interface StageLifecycleOptions
+  target: HTMLElement
+  onActiveChange: (active: boolean) => void
+  idleTimeoutMs?: number
+  blurGraceMs?: number
+  offscreenGraceMs?: number
+
+export interface StageLifecycleController
+  isActive: => boolean
+  wake: => void
+  dispose: => void
+
+export DEFAULT_IDLE_TIMEOUT_MS := 30_000
+export DEFAULT_BLUR_GRACE_MS := 1_000
+export DEFAULT_OFFSCREEN_GRACE_MS := 2_000
+POINTER_MOVE_THROTTLE_MS := 1_000
+
+export function createStageLifecycle(options: StageLifecycleOptions): StageLifecycleController
+  { target, onActiveChange } := options
+  idleTimeoutMs := options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS
+  blurGraceMs := options.blurGraceMs ?? DEFAULT_BLUR_GRACE_MS
+  offscreenGraceMs := options.offscreenGraceMs ?? DEFAULT_OFFSCREEN_GRACE_MS
+
+  tabVisible = document.visibilityState is not "hidden"
+  windowFocused = true
+  inViewActive = true
+  idle = false
+  disposed = false
+
+  let idleTimer: ReturnType<typeof setTimeout> | null = null
+  let blurTimer: ReturnType<typeof setTimeout> | null = null
+  let offscreenTimer: ReturnType<typeof setTimeout> | null = null
+  lastMoveMark = 0
+
+  clearIdleTimer := =>
+    if idleTimer?
+      clearTimeout idleTimer
+      idleTimer = null
+
+  clearBlurTimer := =>
+    if blurTimer?
+      clearTimeout blurTimer
+      blurTimer = null
+
+  clearOffscreenTimer := =>
+    if offscreenTimer?
+      clearTimeout offscreenTimer
+      offscreenTimer = null
+
+  computeActive := => tabVisible and windowFocused and inViewActive and not idle
+
+  active = computeActive()
+
+  armIdleTimer := =>
+    clearIdleTimer()
+    return if disposed or not active
+    idleTimer = setTimeout
+      =>
+        idleTimer = null
+        idle = true
+        sync()
+      idleTimeoutMs
+
+  sync := =>
+    return if disposed
+    next := computeActive()
+    if next is not active
+      active = next
+      if active
+        armIdleTimer()
+      else
+        clearIdleTimer()
+      onActiveChange active
+
+  wake := =>
+    return if disposed or not tabVisible
+    clearBlurTimer()
+    windowFocused = true
+    idle = false
+    sync()
+    armIdleTimer() if active
+
+  onVisibilityChange := =>
+    tabVisible = document.visibilityState is not "hidden"
+    if tabVisible
+      clearBlurTimer()
+      windowFocused = true
+      idle = false
+      sync()
+      armIdleTimer() if active
+    else
+      clearBlurTimer()
+      clearIdleTimer()
+      sync()
+
+  onWindowBlur := =>
+    return if disposed
+    clearBlurTimer()
+    blurTimer = setTimeout
+      =>
+        blurTimer = null
+        windowFocused = false
+        sync()
+      blurGraceMs
+
+  onWindowFocus := =>
+    wake()
+
+  onUserActivity := =>
+    wake()
+
+  onPointerMove := =>
+    now := Date.now()
+    return if active and now - lastMoveMark < POINTER_MOVE_THROTTLE_MS
+    lastMoveMark = now
+    wake()
+
+  let io: IntersectionObserver | null = null
+  if typeof IntersectionObserver is "function"
+    io = new IntersectionObserver
+      (entries) =>
+        isVisible := entries.some &.isIntersecting
+        if isVisible
+          clearOffscreenTimer()
+          inViewActive = true
+          sync()
+          armIdleTimer() if active
+        else
+          clearOffscreenTimer()
+          offscreenTimer = setTimeout
+            =>
+              offscreenTimer = null
+              inViewActive = false
+              sync()
+            offscreenGraceMs
+      { threshold: 0.02 }
+    io.observe target
+
+  document.addEventListener "visibilitychange", onVisibilityChange
+  window.addEventListener "blur", onWindowBlur
+  window.addEventListener "focus", onWindowFocus
+  window.addEventListener "pointerdown", onUserActivity, { passive: true }
+  window.addEventListener "keydown", onUserActivity
+  window.addEventListener "wheel", onUserActivity, { passive: true }
+  window.addEventListener "touchstart", onUserActivity, { passive: true }
+  window.addEventListener "scroll", onUserActivity, { passive: true }
+  window.addEventListener "pointermove", onPointerMove, { passive: true }
+
+  armIdleTimer() if active
+
+  dispose := =>
+    disposed = true
+    clearIdleTimer()
+    clearBlurTimer()
+    clearOffscreenTimer()
+    io?.disconnect()
+    document.removeEventListener "visibilitychange", onVisibilityChange
+    window.removeEventListener "blur", onWindowBlur
+    window.removeEventListener "focus", onWindowFocus
+    window.removeEventListener "pointerdown", onUserActivity
+    window.removeEventListener "keydown", onUserActivity
+    window.removeEventListener "wheel", onUserActivity
+    window.removeEventListener "touchstart", onUserActivity
+    window.removeEventListener "scroll", onUserActivity
+    window.removeEventListener "pointermove", onPointerMove
+
+  {
+    isActive: => active
+    wake
+    dispose
+  }
