@@ -117,8 +117,13 @@ let nativeProc = null
 try {
   const gemfile = [
     'source "https://rubygems.org"',
-    `gem "road", git: "${roadGitUrl}", tag: "${roadTag}"`,
-    `gem "spin-off", git: "${spinoffGitUrl}", tag: "${spinoffTag}", require: "spinoff"`,
+    // ROAD_REF / SPINOFF_REF test the same snippets against a candidate commit instead of the displayed tag.
+    process.env.ROAD_REF
+      ? `gem "road", git: "${roadGitUrl}", ref: "${process.env.ROAD_REF}"`
+      : `gem "road", git: "${roadGitUrl}", tag: "${roadTag}"`,
+    process.env.SPINOFF_REF
+      ? `gem "spin-off", git: "${spinoffGitUrl}", ref: "${process.env.SPINOFF_REF}", require: "spinoff"`
+      : `gem "spin-off", git: "${spinoffGitUrl}", tag: "${spinoffTag}", require: "spinoff"`,
     'gem "rack", "~> 3.2"',
   ].join("\n")
   writeFileSync(join(workDir, "Gemfile"), `${gemfile}\n`)
