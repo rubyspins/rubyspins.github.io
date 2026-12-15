@@ -4,6 +4,8 @@
   ACESFilmicToneMapping
   BackSide
   BoxGeometry
+  BufferAttribute
+  BufferGeometry
   Color
   DirectionalLight
   EdgesGeometry
@@ -24,11 +26,9 @@
   SRGBColorSpace
   Vector2
   WebGLRenderer
-  type BufferGeometry
   type Material
   type Texture
 } from three
-{ GLTFLoader } from three/examples/jsm/loaders/GLTFLoader.js
 {
   applyClickBoost
   createSpinState
@@ -37,6 +37,8 @@
   stepSpin
   type SpinState
 } from ../../domain/rubyPhysics.civet
+{ parseGlbMesh } from ./parseGlbMesh.civet
+{ createCachedAssetLoader } from ./rubyGeometryLoader.civet
 
 export interface RubySceneController
   boost: => number
@@ -50,6 +52,7 @@ export interface RubySceneOptions
   container: HTMLElement
   initialPlaying: boolean
   initialAngle?: number
+  isCancelled?: => boolean
   onReady: => void
   onFallback: => void
   onBoost: (multiplier: number, clicks: number) => void
@@ -60,9 +63,6 @@ RUBY_TILT_X := 10 * DEG
 RUBY_TILT_Z := 16 * DEG
 RUBY_INITIAL_SPIN_Y := 22.5 * DEG
 FRAME_INTERVAL_MS := 15.5
-
-# Cache parsed GLB geometry across suspend/wake cycles so re-mounting is instant.
-let cachedRubyGeom: BufferGeometry | null = null
 
 # High-contrast jewelers' studio light-box environment for brilliant facet reflections via PMREM.
 function buildStudioEnvironment(renderer: WebGLRenderer): Texture
@@ -104,25 +104,26 @@ function buildFallbackRubyGeometry(): BufferGeometry
   geom.computeVertexNormals()
   geom
 
-async function loadRubyGeometry(): Promise<BufferGeometry>
-  return cachedRubyGeom.clone() if cachedRubyGeom?
-  try
-    loader := new GLTFLoader()
-    gltf := await loader.loadAsync "/assets/ruby.glb"
-    let foundGeom: BufferGeometry | null = null
-    gltf.scene.traverse (node) =>
-      if not foundGeom? and node instanceof Mesh
-        foundGeom = node.geometry.clone()
-    if foundGeom?
-      geom: BufferGeometry := foundGeom
-      cachedRubyGeom = geom
-      return geom.clone()
-  catch
-    # Fall through to procedural gem geometry
-  buildFallbackRubyGeometry()
+loadRubyGeometry := createCachedAssetLoader<BufferGeometry>
+  load: async =>
+    res := await fetch "/assets/ruby.glb", { credentials: "same-origin" }
+    return null unless res.ok
+    parsed := parseGlbMesh await res.arrayBuffer()
+    return null unless parsed?
+    geom := new BufferGeometry()
+    geom.setAttribute "position", new BufferAttribute parsed.positions, 3
+    if parsed.normals?
+      geom.setAttribute "normal", new BufferAttribute parsed.normals, 3
+    geom.setIndex new BufferAttribute parsed.indices, 1 if parsed.indices?
+    geom.computeVertexNormals() unless parsed.normals?
+    geom.computeBoundingSphere()
+    geom
+  clone: (geom) => geom.clone()
+  fallback: buildFallbackRubyGeometry
 
 export async function mountRubyScene(options: RubySceneOptions): Promise<RubySceneController | null>
-  { container, onReady, onFallback, onBoost, onFrame } := options
+  { container, isCancelled, onReady, onFallback, onBoost, onFrame } := options
+  return null if isCancelled?()
 
   let renderer: WebGLRenderer
   try
@@ -131,8 +132,11 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
       alpha: true
       powerPreference: "high-performance"
   catch
-    onFallback()
+    onFallback() unless isCancelled?()
     return null
+
+  # Start fetching/decoding ruby.glb in parallel with PMREM studio environment compilation.
+  rubyGeomPromise := loadRubyGeometry()
 
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.24
@@ -152,7 +156,6 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   canvas.style.height = "100%"
   canvas.style.display = "block"
   canvas.dataset.webgl = "true"
-  container.appendChild canvas
 
   scene := new Scene()
   envTex := buildStudioEnvironment renderer
@@ -203,7 +206,17 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   hitSphere := new Mesh hitGeom, hitMat
   scene.add hitSphere
 
-  rubyGeom := await loadRubyGeometry()
+  rubyGeom := await rubyGeomPromise
+  if isCancelled?()
+    rubyGeom.dispose()
+    hitGeom.dispose()
+    hitMat.dispose()
+    envTex.dispose()
+    renderer.forceContextLoss()
+    renderer.dispose()
+    return null
+
+  container.appendChild canvas
 
   # Physically-based corundum ruby (IOR 1.77, crisp flat facets)
   rubyMat := new MeshPhysicalMaterial
@@ -333,6 +346,7 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     mult
 
   onPointerMove := (ev: PointerEvent) =>
+    return if ev.pointerType is "touch"
     canvas.style.cursor = hitTestPointer(ev) ? "pointer" : "default"
 
   onPointerDown := (ev: PointerEvent) =>
@@ -343,8 +357,13 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
       syncLoop()
     boost()
 
+  preventSelection := (ev: Event) =>
+    ev.preventDefault()
+
   canvas.addEventListener "pointermove", onPointerMove
   canvas.addEventListener "pointerdown", onPointerDown
+  canvas.addEventListener "selectstart", preventSelection
+  canvas.addEventListener "dragstart", preventSelection
 
   io := new IntersectionObserver
     (entries) =>
@@ -394,6 +413,8 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     document.removeEventListener "visibilitychange", onVisibilityChange
     canvas.removeEventListener "pointermove", onPointerMove
     canvas.removeEventListener "pointerdown", onPointerDown
+    canvas.removeEventListener "selectstart", preventSelection
+    canvas.removeEventListener "dragstart", preventSelection
     canvas.removeEventListener "webglcontextlost", onContextLost
     rubyGeom.dispose()
     rubyMat.dispose()

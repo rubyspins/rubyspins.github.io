@@ -1,0 +1,58 @@
+# Deduplicated, cached, timeout-bounded loader for the cut-ruby GLB geometry.
+# Keeps suspend/wake remounts instant and prevents a stalled network request
+# from blocking the hero stage indefinitely.
+
+export RUBY_GLB_TIMEOUT_MS := 6_000
+
+export interface CachedLoaderOptions<T>
+  load: => Promise<T | null>
+  clone: (value: T) => T
+  fallback: => T
+  timeoutMs?: number
+
+export function createCachedAssetLoader<T>(options: CachedLoaderOptions<T>): => Promise<T>
+  { load, clone, fallback } := options
+  timeoutMs := options.timeoutMs ?? RUBY_GLB_TIMEOUT_MS
+
+  let cached: T | null = null
+  let pending: Promise<T | null> | null = null
+
+  startLoad := =>
+    return pending if pending?
+    let raw: Promise<T | null>
+    try
+      raw = load()
+    catch
+      raw = Promise.resolve null
+    req := raw
+      .then (asset) =>
+        cached = asset if asset?
+        asset
+      .catch => null
+      .finally =>
+        pending = null if pending is req
+    pending = req
+    req
+
+  =>
+    return clone cached if cached?
+
+    req := startLoad()
+    let timer: ReturnType<typeof setTimeout> | null = null
+    timedOut = false
+
+    result := await Promise.race [
+      req
+      new Promise<null> (resolve) =>
+        timer = setTimeout
+          =>
+            timedOut = true
+            pending = null if pending is req
+            resolve null
+          timeoutMs
+    ]
+
+    clearTimeout timer if timer?
+    return clone result if result? and not timedOut
+    return clone cached if cached?
+    fallback()

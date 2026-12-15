@@ -1,0 +1,73 @@
+{ describe, expect, it } from vitest
+{
+  createBeamRevealState
+  initialRevealProgress
+  markBeamMounted
+  markBeamTeardown
+  markRevealTriggered
+  markRubyReady
+  setBeamActive
+  setBeamFallback
+  setBeamMotion
+} from ../src/features/rubyStage/beamRevealState.civet
+
+describe "beamRevealState", =>
+  it "schedules reveal once both beam and ruby are ready, regardless of arrival order", =>
+    # Case 1: beam mounts first, ruby finishes second
+    s1 := createBeamRevealState true
+    m1 := markBeamMounted s1
+    expect(m1.scheduleReveal).toBe false
+    r1 := markRubyReady m1.state
+    expect(r1.scheduleReveal).toBe true
+
+    # Case 2: ruby finishes first, beam mounts second
+    s2 := createBeamRevealState true
+    r2 := markRubyReady s2
+    expect(r2.scheduleReveal).toBe false
+    m2 := markBeamMounted r2.state
+    expect(m2.scheduleReveal).toBe true
+
+  it "resets rubyReady on teardown before first reveal so wake waits for the newly mounted ruby", =>
+    state = createBeamRevealState true
+    state = markRubyReady(state).state
+    state = markBeamMounted(state).state
+    expect(initialRevealProgress state).toBe 0
+
+    # Suspended before revealTimer fired
+    state = setBeamActive state, false
+    state = markBeamTeardown state
+    expect(state.rubyReady).toBe false
+    expect(initialRevealProgress state).toBe 0
+
+    # On wake, beam mounting alone must not reveal until rubyReady fires again
+    state = setBeamActive state, true
+    wokeBeam := markBeamMounted state
+    expect(wokeBeam.scheduleReveal).toBe false
+    wokeRuby := markRubyReady wokeBeam.state
+    expect(wokeRuby.scheduleReveal).toBe true
+
+  it "remounts at full reveal without re-running drop animation after first reveal", =>
+    state = createBeamRevealState true
+    state = markBeamMounted(state).state
+    state = markRubyReady(state).state
+    state = markRevealTriggered state
+    expect(initialRevealProgress state).toBe 1
+
+    state = setBeamActive state, false
+    state = markBeamTeardown state
+    state = setBeamActive state, true
+    expect(initialRevealProgress state).toBe 1
+    remounted := markBeamMounted state
+    expect(remounted.scheduleReveal).toBe false
+
+  it "never schedules reveal while fallback is active and triggers immediate reveal on manual resume", =>
+    state = createBeamRevealState true
+    state = setBeamFallback state, true
+    state = markBeamMounted(state).state
+    expect(markRubyReady(state).scheduleReveal).toBe false
+
+    live = createBeamRevealState true
+    live = markBeamMounted(live).state
+    resumed := setBeamMotion live, true
+    expect(resumed.triggerImmediateReveal).toBe true
+    expect(initialRevealProgress resumed.state).toBe 1

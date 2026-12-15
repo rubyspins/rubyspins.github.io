@@ -1,0 +1,74 @@
+{ afterEach, describe, expect, it, vi } from vitest
+{ createCachedAssetLoader } from ../src/features/rubyStage/rubyGeometryLoader.civet
+
+interface Deferred<T>
+  promise: Promise<T>
+  resolve: (value: T) => void
+
+function createDeferred<T>(): Deferred<T>
+  let resolveFn!: (value: T) => void
+  promise := new Promise<T> (resolve) =>
+    resolveFn = resolve
+  { promise, resolve: resolveFn }
+
+describe "createCachedAssetLoader", =>
+  afterEach =>
+    vi.useRealTimers()
+
+  it "deduplicates concurrent loads and clones the cached asset on subsequent calls", async =>
+    deferred := createDeferred<{ id: string } | null>()
+    load := vi.fn => deferred.promise
+    clone := vi.fn (val: { id: string }) => { ...val }
+    fallback := vi.fn => { id: "fallback" }
+
+    getAsset := createCachedAssetLoader { load, clone, fallback, timeoutMs: 5_000 }
+    p1 := getAsset()
+    p2 := getAsset()
+    expect(load).toHaveBeenCalledTimes 1
+
+    deferred.resolve { id: "glb" }
+    [a1, a2] := await Promise.all [p1, p2]
+    expect(a1).toEqual { id: "glb" }
+    expect(a2).toEqual { id: "glb" }
+    expect(a1).not.toBe a2
+
+    a3 := await getAsset()
+    expect(a3).toEqual { id: "glb" }
+    expect(load).toHaveBeenCalledTimes 1
+    expect(fallback).not.toHaveBeenCalled()
+
+  it "falls back when the load exceeds timeoutMs and caches if the slow request eventually finishes", async =>
+    vi.useFakeTimers()
+    deferred := createDeferred<{ id: string } | null>()
+    load := vi.fn => deferred.promise
+    clone := (val: { id: string }) => { ...val }
+    fallback := vi.fn => { id: "fallback" }
+
+    getAsset := createCachedAssetLoader { load, clone, fallback, timeoutMs: 2_000 }
+    p := getAsset()
+    await vi.advanceTimersByTimeAsync 2_000
+
+    first := await p
+    expect(first).toEqual { id: "fallback" }
+    expect(fallback).toHaveBeenCalledTimes 1
+
+    # Once the slow request finally resolves, future mounts reuse the real asset immediately
+    deferred.resolve { id: "glb" }
+    await Promise.resolve()
+    await Promise.resolve()
+
+    second := await getAsset()
+    expect(second).toEqual { id: "glb" }
+    expect(load).toHaveBeenCalledTimes 1
+
+  it "returns fallback on error and retries on a subsequent call", async =>
+    load := vi.fn()
+      .mockRejectedValueOnce new Error "network down"
+      .mockResolvedValueOnce { id: "glb" }
+    clone := (val: { id: string }) => { ...val }
+    fallback := vi.fn => { id: "fallback" }
+
+    getAsset := createCachedAssetLoader { load, clone, fallback, timeoutMs: 5_000 }
+    expect(await getAsset()).toEqual { id: "fallback" }
+    expect(await getAsset()).toEqual { id: "glb" }
+    expect(load).toHaveBeenCalledTimes 2

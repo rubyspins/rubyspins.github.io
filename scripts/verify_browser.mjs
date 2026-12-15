@@ -128,6 +128,26 @@ try {
     if (CAPTURE_DIR && item.save) {
       await page.screenshot({ path: join(CAPTURE_DIR, `${item.name}.png`), fullPage: false })
     }
+    if (item.name === "en-mobile-375-dark") {
+      const touchCheck = await page.evaluate(() => {
+        const canvas = document.querySelector('[data-testid="ruby-stage"] canvas')
+        const style = canvas ? getComputedStyle(canvas) : null
+        return {
+          userSelect: style?.userSelect ?? "",
+          webkitUserSelect: style?.getPropertyValue("-webkit-user-select") ?? "",
+          touchAction: style?.touchAction ?? "",
+        }
+      })
+      assert(touchCheck.userSelect === "none", `Expected ruby canvas user-select: none on mobile, got ${touchCheck.userSelect}`)
+      assert(touchCheck.webkitUserSelect === "none", `Expected ruby canvas -webkit-user-select: none on mobile, got ${touchCheck.webkitUserSelect}`)
+      assert(touchCheck.touchAction === "manipulation", `Expected ruby canvas touch-action: manipulation on mobile, got ${touchCheck.touchAction}`)
+
+      const mobileBox = await page.locator('[data-testid="ruby-stage"] canvas').boundingBox()
+      assert(mobileBox && mobileBox.width > 120, "Mobile ruby canvas missing")
+      await page.mouse.click(mobileBox.x + mobileBox.width / 2, mobileBox.y + mobileBox.height / 2, { clickCount: 2 })
+      const selectedText = await page.evaluate(() => window.getSelection()?.toString() ?? "")
+      assert(selectedText === "", `Expected zero selection after tapping mobile ruby, got "${selectedText}"`)
+    }
     console.log(`PASS ${item.name} (${item.width}x${item.height}, overflow=${metrics.overflow}px, minTouch=${metrics.minTouch.toFixed(0)}px)`)
     await ctx.close()
   }
@@ -284,7 +304,47 @@ try {
   await noGlCtx.close()
   console.log("PASS missing WebGL graceful fallback with reserved layout space")
 
-  // 6. 200% zoom reflow & mobile Kobalte drawer keyboard navigation
+  // 6. Mid-load blur -> focus race while /assets/ruby.glb is still in flight
+  const raceCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const racePage = await raceCtx.newPage()
+  const raceErrors = []
+  racePage.on("pageerror", (e) => raceErrors.push(`pageerror: ${e.message}`))
+  racePage.on("console", (msg) => {
+    if (msg.type() === "error") raceErrors.push(`console.error: ${msg.text()}`)
+  })
+  let glbRequestedResolve
+  const glbRequested = new Promise((resolve) => {
+    glbRequestedResolve = resolve
+  })
+  let releaseGlbResolve
+  const releaseGlb = new Promise((resolve) => {
+    releaseGlbResolve = resolve
+  })
+  await racePage.route("**/assets/ruby.glb", async (route) => {
+    glbRequestedResolve()
+    await releaseGlb
+    await route.continue()
+  })
+  await racePage.goto(`${BASE}/`, { waitUntil: "domcontentloaded" })
+  await glbRequested
+  await racePage.evaluate(() => window.dispatchEvent(new Event("blur")))
+  await racePage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="suspended"]', { timeout: 4000 })
+  await racePage.evaluate(() => window.dispatchEvent(new Event("focus")))
+  await racePage.waitForTimeout(100)
+  releaseGlbResolve()
+  await racePage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 8000 })
+  await racePage.waitForTimeout(400)
+  const raceCounts = await racePage.evaluate(() => ({
+    webgl: document.querySelectorAll('canvas[data-webgl="true"]').length,
+    snapshots: document.querySelectorAll('canvas[data-snapshot="true"]').length,
+  }))
+  assert(raceErrors.length === 0, `Mid-load blur/focus race produced errors: ${raceErrors.join("; ")}`)
+  assert(raceCounts.webgl === 2, `Expected 2 live WebGL canvases after mid-load blur/focus, got ${raceCounts.webgl}`)
+  assert(raceCounts.snapshots === 0, `Expected 0 snapshots after mid-load blur/focus recovery, got ${raceCounts.snapshots}`)
+  await raceCtx.close()
+  console.log("PASS mid-load blur -> focus race recovers ruby + beam without stalling")
+
+  // 7. 200% zoom reflow & mobile Kobalte drawer keyboard navigation
   const zoomCtx = await browser.newContext({ viewport: { width: 640, height: 400 } })
   const zoomPage = await zoomCtx.newPage()
   await zoomPage.goto(`${BASE}/`, { waitUntil: "networkidle" })

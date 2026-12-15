@@ -33,12 +33,12 @@ export RubyStage = (props: RubyStageProps) =>
   let canvasHost: HTMLDivElement | undefined = undefined
   let controller: RubySceneController | null = null
   let snapshotEl: HTMLCanvasElement | null = null
+  let loadingGen: number | null = null
   lastAngle = 0
-  loading = false
   mounted = true
   fallbackFlag = false
   playingFlag = initialPlaying
-  activeFlag = true
+  activeFlag = false
   mountGeneration = 0
 
   isLifecycleActive := => props.active ?? true
@@ -71,30 +71,37 @@ export RubyStage = (props: RubyStageProps) =>
     setSceneReady false
 
   startScene := async (autoPlay: boolean) =>
-    return if typeof window is "undefined" or not canvasHost? or controller? or loading or fallbackFlag
+    return if typeof window is "undefined" or not canvasHost? or controller? or fallbackFlag
     return unless activeFlag
-    loading = true
+    return if loadingGen is mountGeneration
     gen := ++mountGeneration
+    loadingGen = gen
+    isCurrent := => mounted and gen is mountGeneration and activeFlag
     try
       { mountRubyScene } := await import("./rubyScene.civet")
-      return unless mounted and canvasHost? and gen is mountGeneration and activeFlag
+      return unless isCurrent() and canvasHost?
       ctrl := await mountRubyScene
         container: canvasHost
         initialPlaying: autoPlay
         initialAngle: lastAngle
+        isCancelled: => not isCurrent()
         onReady: =>
+          return unless isCurrent()
           clearSnapshot()
           setSceneReady true
           props.onReady?()
-        onFallback: markFallback
-        onFrame: (angle, energy) => props.onFrame? angle, energy
+        onFallback: =>
+          markFallback() if isCurrent()
+        onFrame: (angle, energy) =>
+          props.onFrame? angle, energy if isCurrent()
         onBoost: (_mult, clicks) =>
+          return unless isCurrent()
           setClickCount (prev) => prev + 1
           if clicks > 0 and not playingFlag
             playingFlag = true
             setPlaying true
             props.onMotionChange? true
-      if not mounted or gen is not mountGeneration or not activeFlag
+      if not isCurrent()
         ctrl?.dispose()
         return
       if ctrl?
@@ -102,9 +109,9 @@ export RubyStage = (props: RubyStageProps) =>
       else
         markFallback()
     catch
-      markFallback()
+      markFallback() if isCurrent()
     finally
-      loading = false
+      loadingGen = null if loadingGen is gen
 
   createEffect (=> isLifecycleActive()), (active) =>
     mounted = true
@@ -167,6 +174,7 @@ export RubyStage = (props: RubyStageProps) =>
             width="1024"
             height="1024"
             decoding="async"
+            draggable="false"
           >
       <noscript>
         <picture aria-hidden="true">
@@ -178,6 +186,7 @@ export RubyStage = (props: RubyStageProps) =>
             width="1024"
             height="1024"
             decoding="async"
+            draggable="false"
           >
       <div
         ref={(el) => canvasHost = el}
