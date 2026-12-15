@@ -2,12 +2,12 @@
 # Refresh this file whenever a new Road or Spinoff tag or Spinel pin is verified.
 
 export VERSIONS :=
-  snapshotDate: "2026-12-14"
+  snapshotDate: "2026-12-15"
   road:
     gemName: "road"
     requirePath: "road"
-    tag: "v0.5.2"
-    version: "0.5.2"
+    tag: "v0.6.0"
+    version: "0.6.0"
     status: "0.x source (pre-RubyGems)"
     spinelPin: "2cee0d0120"
     spinelFullSha: "2cee0d0120746651d799d2841bee69864037b041"
@@ -15,8 +15,8 @@ export VERSIONS :=
   spinoff:
     gemName: "spin-off"
     requirePath: "spinoff"
-    tag: "v0.8.3"
-    version: "0.8.3"
+    tag: "v0.8.4"
+    version: "0.8.4"
     latestReleaseTag: "v0.7.0"
     status: "0.x source (pre-RubyGems)"
   cruby: ["3.3", "3.4", "4.0"]
