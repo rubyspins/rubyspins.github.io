@@ -304,7 +304,47 @@ try {
   await noGlCtx.close()
   console.log("PASS missing WebGL graceful fallback with reserved layout space")
 
-  // 6. 200% zoom reflow & mobile Kobalte drawer keyboard navigation
+  // 6. Mid-load blur -> focus race while /assets/ruby.glb is still in flight
+  const raceCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const racePage = await raceCtx.newPage()
+  const raceErrors = []
+  racePage.on("pageerror", (e) => raceErrors.push(`pageerror: ${e.message}`))
+  racePage.on("console", (msg) => {
+    if (msg.type() === "error") raceErrors.push(`console.error: ${msg.text()}`)
+  })
+  let glbRequestedResolve
+  const glbRequested = new Promise((resolve) => {
+    glbRequestedResolve = resolve
+  })
+  let releaseGlbResolve
+  const releaseGlb = new Promise((resolve) => {
+    releaseGlbResolve = resolve
+  })
+  await racePage.route("**/assets/ruby.glb", async (route) => {
+    glbRequestedResolve()
+    await releaseGlb
+    await route.continue()
+  })
+  await racePage.goto(`${BASE}/`, { waitUntil: "domcontentloaded" })
+  await glbRequested
+  await racePage.evaluate(() => window.dispatchEvent(new Event("blur")))
+  await racePage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="suspended"]', { timeout: 4000 })
+  await racePage.evaluate(() => window.dispatchEvent(new Event("focus")))
+  await racePage.waitForTimeout(100)
+  releaseGlbResolve()
+  await racePage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="playing"]', { timeout: 8000 })
+  await racePage.waitForTimeout(400)
+  const raceCounts = await racePage.evaluate(() => ({
+    webgl: document.querySelectorAll('canvas[data-webgl="true"]').length,
+    snapshots: document.querySelectorAll('canvas[data-snapshot="true"]').length,
+  }))
+  assert(raceErrors.length === 0, `Mid-load blur/focus race produced errors: ${raceErrors.join("; ")}`)
+  assert(raceCounts.webgl === 2, `Expected 2 live WebGL canvases after mid-load blur/focus, got ${raceCounts.webgl}`)
+  assert(raceCounts.snapshots === 0, `Expected 0 snapshots after mid-load blur/focus recovery, got ${raceCounts.snapshots}`)
+  await raceCtx.close()
+  console.log("PASS mid-load blur -> focus race recovers ruby + beam without stalling")
+
+  // 7. 200% zoom reflow & mobile Kobalte drawer keyboard navigation
   const zoomCtx = await browser.newContext({ viewport: { width: 640, height: 400 } })
   const zoomPage = await zoomCtx.newPage()
   await zoomPage.goto(`${BASE}/`, { waitUntil: "networkidle" })
