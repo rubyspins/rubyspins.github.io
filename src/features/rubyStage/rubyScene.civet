@@ -4,6 +4,8 @@
   ACESFilmicToneMapping
   BackSide
   BoxGeometry
+  BufferAttribute
+  BufferGeometry
   Color
   DirectionalLight
   EdgesGeometry
@@ -24,11 +26,9 @@
   SRGBColorSpace
   Vector2
   WebGLRenderer
-  type BufferGeometry
   type Material
   type Texture
 } from three
-{ GLTFLoader } from three/examples/jsm/loaders/GLTFLoader.js
 {
   applyClickBoost
   createSpinState
@@ -37,6 +37,7 @@
   stepSpin
   type SpinState
 } from ../../domain/rubyPhysics.civet
+{ parseGlbMesh } from ./parseGlbMesh.civet
 { createCachedAssetLoader } from ./rubyGeometryLoader.civet
 
 export interface RubySceneController
@@ -105,13 +106,18 @@ function buildFallbackRubyGeometry(): BufferGeometry
 
 loadRubyGeometry := createCachedAssetLoader<BufferGeometry>
   load: async =>
-    loader := new GLTFLoader()
-    gltf := await loader.loadAsync "/assets/ruby.glb"
-    let foundGeom: BufferGeometry | null = null
-    gltf.scene.traverse (node) =>
-      if not foundGeom? and node instanceof Mesh
-        foundGeom = node.geometry.clone()
-    foundGeom as BufferGeometry | null
+    res := await fetch "/assets/ruby.glb", { credentials: "same-origin" }
+    return null unless res.ok
+    parsed := parseGlbMesh await res.arrayBuffer()
+    return null unless parsed?
+    geom := new BufferGeometry()
+    geom.setAttribute "position", new BufferAttribute parsed.positions, 3
+    if parsed.normals?
+      geom.setAttribute "normal", new BufferAttribute parsed.normals, 3
+    geom.setIndex new BufferAttribute parsed.indices, 1 if parsed.indices?
+    geom.computeVertexNormals() unless parsed.normals?
+    geom.computeBoundingSphere()
+    geom
   clone: (geom) => geom.clone()
   fallback: buildFallbackRubyGeometry
 

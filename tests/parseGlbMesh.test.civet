@@ -1,0 +1,26 @@
+{ readFileSync } from node:fs
+{ resolve } from node:path
+{ describe, expect, it } from vitest
+{ parseGlbMesh } from ../src/features/rubyStage/parseGlbMesh.civet
+
+describe "parseGlbMesh", =>
+  it "parses the cut ruby GLB geometry positions, normals, and indices", =>
+    buf := readFileSync resolve "public/assets/ruby.glb"
+    ab := buf.buffer.slice buf.byteOffset, buf.byteOffset + buf.byteLength
+    mesh := parseGlbMesh ab
+
+    expect(mesh).not.toBeNull()
+    expect(mesh!.positions).toBeInstanceOf Float32Array
+    expect(mesh!.positions.length).toBe 288 * 3
+    expect(mesh!.normals).toBeInstanceOf Float32Array
+    expect(mesh!.normals!.length).toBe 288 * 3
+    expect(mesh!.indices).toBeInstanceOf Uint16Array
+    expect(mesh!.indices!.length).toBe 330
+
+  it "returns null for empty, invalid magic, or truncated buffers", =>
+    expect(parseGlbMesh new ArrayBuffer 0).toBeNull()
+    expect(parseGlbMesh new ArrayBuffer 64).toBeNull()
+
+    buf := readFileSync resolve "public/assets/ruby.glb"
+    truncated := buf.buffer.slice buf.byteOffset, buf.byteOffset + 120
+    expect(parseGlbMesh truncated).toBeNull()
