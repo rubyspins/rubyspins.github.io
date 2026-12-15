@@ -6,18 +6,18 @@ export VERSIONS :=
   road:
     gemName: "spin-road"
     requirePath: "road"
-    tag: "v0.7.0"
-    version: "0.7.0"
+    tag: "v0.7.1"
+    version: "0.7.1"
     status: "0.x source (pre-RubyGems)"
-    spinelPin: "2cee0d0120"
-    spinelFullSha: "2cee0d0120746651d799d2841bee69864037b041"
+    spinelPin: "befde675d6"
+    spinelFullSha: "befde675d60c2da3b7c79623d037a88dc299922a"
     probeCount: 37
   spinoff:
     gemName: "spin-off"
     requirePath: "spinoff"
     tag: "v0.8.4"
     version: "0.8.4"
-    latestReleaseTag: "v0.7.0"
+    latestReleaseTag: "v0.7.1"
     status: "0.x source (pre-RubyGems)"
   cruby: ["3.3", "3.4", "4.0"]
   nativePlatforms: ["macOS arm64", "Linux amd64"]
