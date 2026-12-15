@@ -11,9 +11,9 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByText "Write the Ruby you know and love. Ship native binaries.").toBeInTheDocument()
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
-    expect(getByRole "heading", { name: "Ruby that keeps up with Rust.", level: 2 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: "Native speed. Still Ruby.", level: 2 }).toBeInTheDocument()
     expect(container.querySelectorAll("#performance li").length).toBe 8
-    expect(container.querySelector("#performance li")).toHaveTextContent "12,802 requests per second"
+    expect(container.querySelector("#performance li")).toHaveTextContent "8,500 requests per second"
     expect(getByRole "heading", { name: "Ruby first.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Fast by default.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Small by design.", level: 3 }).toBeInTheDocument()

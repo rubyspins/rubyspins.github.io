@@ -52,11 +52,11 @@ export EN :=
       name: "Spinoff"
       description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history. Use it with Spin Road or on its own."
   performance:
-    title: "Ruby that keeps up with Rust."
-    lead: "We built the same booking app eight times. Compiled with Spinel, Spin Road kept pace with Axum, a popular Rust framework. On CRuby, it was the fastest of the five Ruby apps."
-    caption: "JSON requests per second. Higher is better."
+    title: "Native speed. Still Ruby."
+    lead: "We built the same booking app eight times, then sent it signed-in members who browse and book. Compiled with Spinel, Spin Road kept pace with Axum, a popular Rust framework. On CRuby, it was the fastest of the five Ruby apps."
+    caption: "Pages and JSON served per second. Higher is better."
     unit: "requests per second"
-    note: "One web process with one request thread per app, all on SQLite and the same 2 vCPU server. These are whole apps, not languages, so your results will differ."
+    note: "One web process with one request thread per app, all on SQLite and the same 2 vCPU server. These are whole apps, not languages. A leaner Rust app can be about twice as fast at plain JSON."
     link: "See the code and run it yourself"
   mission:
     title: "Less is better."
