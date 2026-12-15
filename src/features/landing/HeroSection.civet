@@ -7,6 +7,17 @@ ExternalLink from lucide-solid/icons/external-link
 type { SiteCopy } from ../../i18n/index.civet
 { CodeBlock } from ../../ui/CodeBlock.civet
 { RubyStage } from ../rubyStage/RubyStage.civet
+{
+  createBeamRevealState
+  initialRevealProgress
+  markBeamMounted
+  markBeamTeardown
+  markRevealTriggered
+  markRubyReady
+  setBeamActive
+  setBeamFallback
+  setBeamMotion
+} from ../rubyStage/beamRevealState.civet
 type { BeamLayout, HeroBeamController } from ../rubyStage/heroBeam.civet
 { createStageLifecycle, type StageLifecycleController } from ../rubyStage/stageLifecycle.civet
 s from ./HeroSection.module.sass
@@ -85,11 +96,7 @@ export HeroSection = (props: HeroSectionProps) =>
   let lifecycle: StageLifecycleController | null = null
   let revealTimer: ReturnType<typeof setTimeout> | null = null
   initialActive := typeof document is "undefined" or document.visibilityState is not "hidden"
-  rubyReady = false
-  hasRevealedOnce = false
-  motionPlaying = true
-  fallbackActive = false
-  activeFlag = initialActive
+  beamState = createBeamRevealState initialActive
   lastRubyAngle = 0
   beamGeneration = 0
 
@@ -105,12 +112,12 @@ export HeroSection = (props: HeroSectionProps) =>
     beamCtrl.updateLayout measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
 
   scheduleBeamReveal := =>
-    return unless beamCtrl? and rubyReady
+    return unless beamCtrl?
     clearTimeout revealTimer if revealTimer?
     revealTimer = setTimeout
       =>
         syncLayout()
-        hasRevealedOnce = true
+        beamState = markRevealTriggered beamState
         beamCtrl?.triggerReveal()
       220
 
@@ -118,7 +125,7 @@ export HeroSection = (props: HeroSectionProps) =>
     beamGeneration += 1
     clearTimeout revealTimer if revealTimer?
     revealTimer = null
-    rubyReady = false unless hasRevealedOnce
+    beamState = markBeamTeardown beamState
     beamRo?.disconnect()
     beamRo = null
     window.removeEventListener "resize", syncLayout
@@ -134,7 +141,7 @@ export HeroSection = (props: HeroSectionProps) =>
     clearBeamSnapshot() unless captureFreezeFrame
 
   mountBeam := =>
-    return if typeof window is "undefined" or not beamHost? or beamCtrl? or fallbackActive or not activeFlag
+    return if typeof window is "undefined" or not beamHost? or beamCtrl? or beamState.fallbackActive or not beamState.active
     prefersReduced := typeof window.matchMedia is "function" and
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     # Never draw the WebGL beam behind the static Blender fallback still (which has its own beams).
@@ -142,16 +149,16 @@ export HeroSection = (props: HeroSectionProps) =>
 
     gen := ++beamGeneration
     void import("../rubyStage/heroBeam.civet").then ({ mountHeroBeam }) =>
-      return if gen is not beamGeneration or not beamHost? or not activeFlag or fallbackActive
+      return if gen is not beamGeneration or not beamHost? or not beamState.active or beamState.fallbackActive
       ctrl := mountHeroBeam
         container: beamHost
-        initialPlaying: motionPlaying
+        initialPlaying: beamState.motionPlaying
         initialLightMode: currentTheme() is "light"
         initialLayout: measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
-        initialReveal: hasRevealedOnce ? 1 : 0
+        initialReveal: initialRevealProgress beamState
       return unless ctrl?
       beamCtrl = ctrl
-      beamCtrl.updateRubyState lastRubyAngle, 0 if hasRevealedOnce
+      beamCtrl.updateRubyState lastRubyAngle, 0 if beamState.hasRevealedOnce
       clearBeamSnapshot()
       beamRo = new ResizeObserver syncLayout
       beamRo.observe beamHost
@@ -160,7 +167,9 @@ export HeroSection = (props: HeroSectionProps) =>
       beamRo.observe copyEl if copyEl?
       window.addEventListener "resize", syncLayout
       requestAnimationFrame syncLayout
-      scheduleBeamReveal() if rubyReady and not hasRevealedOnce
+      mounted := markBeamMounted beamState
+      beamState = mounted.state
+      scheduleBeamReveal() if mounted.scheduleReveal
 
   createEffect (=> true), =>
     return if typeof window is "undefined" or not heroEl?
@@ -175,7 +184,7 @@ export HeroSection = (props: HeroSectionProps) =>
       teardownBeam false
 
   createEffect (=> webglActive()), (active) =>
-    activeFlag = active
+    beamState = setBeamActive beamState, active
     if active
       mountBeam()
     else
@@ -186,24 +195,24 @@ export HeroSection = (props: HeroSectionProps) =>
     beamCtrl?.setLightMode theme is "light"
 
   handleRubyReady := =>
-    rubyReady = true
-    scheduleBeamReveal() unless hasRevealedOnce
+    res := markRubyReady beamState
+    beamState = res.state
+    scheduleBeamReveal() if res.scheduleReveal
 
   handleRubyFrame := (angle: number, energy: number) =>
     lastRubyAngle = angle
     beamCtrl?.updateRubyState angle, energy
 
   handleFallbackChange := (fallback: boolean) =>
-    fallbackActive = fallback
+    beamState = setBeamFallback beamState, fallback
     if fallback
       teardownBeam false
 
   handleMotionChange := (playing: boolean) =>
-    motionPlaying = playing
+    res := setBeamMotion beamState, playing
+    beamState = res.state
     beamCtrl?.setPlaying playing
-    if playing
-      hasRevealedOnce = true
-      beamCtrl?.triggerReveal()
+    beamCtrl?.triggerReveal() if res.triggerImmediateReveal
 
   <section
     ref={(el) => heroEl = el}
