@@ -47,7 +47,7 @@ export EN :=
       migrationGuide: "From Sequel"
     road:
       name: "Spin Road"
-      description: "Minimal web framework with Sinatra-like routes, typed params, sessions, and precompiled ERB — runs on CRuby (Rack) or compiles into a native binary with Spinel. Works standalone without Spinoff. New in 0.8.0: thread pools, streaming and server-sent events, chunked uploads, Argon2id passwords, and web helpers."
+      description: "Minimal web framework with Sinatra-like routes, typed params, sessions, and precompiled ERB — runs on CRuby (Rack) or compiles into a native binary with Spinel. Works standalone without Spinoff. New in 0.8: thread pools, streaming and server-sent events, chunked uploads, Argon2id passwords, web helpers, and road setup, road generate resource and road db migrate."
     spinoff:
       name: "Spinoff"
       description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history. Use it with Spin Road or on its own."
