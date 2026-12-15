@@ -79,8 +79,8 @@ assert(enDb.code === jaDb.code, "Rendered hero db.rb differs between EN and JA")
 assert(enApp.badge && enApp.badge === jaApp.badge, `Road badge mismatch: EN=${enApp.badge} JA=${jaApp.badge}`)
 assert(enDb.badge && enDb.badge === jaDb.badge, `Spinoff badge mismatch: EN=${enDb.badge} JA=${jaDb.badge}`)
 
-const roadTagMatch = /^Spin Road\s+(v\d+\.\d+\.\d+)$/.exec(enApp.badge)
-const spinoffTagMatch = /^Spinoff\s+(v\d+\.\d+\.\d+)$/.exec(enDb.badge)
+const roadTagMatch = /^Spin Road\s+(v\d+\.\d+\.\d+(?:\.pre\d+)?)$/.exec(enApp.badge)
+const spinoffTagMatch = /^Spinoff\s+(v\d+\.\d+\.\d+(?:\.pre\d+)?)$/.exec(enDb.badge)
 assert(roadTagMatch, `Could not parse Road tag from badge "${enApp.badge}"`)
 assert(spinoffTagMatch, `Could not parse Spinoff tag from badge "${enDb.badge}"`)
 const roadTag = roadTagMatch[1]
