@@ -11,9 +11,26 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByText "Write the Ruby you know and love. Ship native binaries.").toBeInTheDocument()
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
-    expect(getByRole "heading", { name: "Native speed. Still Ruby.", level: 2 }).toBeInTheDocument()
-    expect(container.querySelectorAll("#performance li").length).toBe 8
-    expect(container.querySelector("#performance li")).toHaveTextContent "8,500 requests per second"
+    expect(getByRole "heading", { name: "Strength in numbers.", level: 2 }).toBeInTheDocument()
+    expect(getByText "One booking app. Eight implementations. Ruby and Rust.").toBeInTheDocument()
+    expect(getByText "Same server. Same database. Same workload.").toBeInTheDocument()
+    expect(getByRole "link", { name: "Explore the benchmarks" }).toHaveAttribute "href", "https://github.com/rubyspins/workshop-desk"
+    perfRows := container.querySelectorAll "#performance li"
+    expect(perfRows.length).toBe 8
+    expect(perfRows[0]).toHaveTextContent "Spin Road"
+    expect(perfRows[0]).toHaveTextContent "Native"
+    expect(perfRows[0]).toHaveTextContent "8,500 requests per second"
+    expect(perfRows[1]).toHaveTextContent "Axum"
+    expect(perfRows[1]).toHaveTextContent "7,264 requests per second"
+    expect(perfRows[2]).toHaveTextContent "CRuby"
+    expect(perfRows[7]).toHaveTextContent "Rails"
+    expect(perfRows[7]).toHaveTextContent "404 requests per second"
+    expect(container.querySelectorAll "#performance [data-language]").toHaveLength 8
+    details := container.querySelector '[data-testid="methodology-details"]'
+    expect(details).not.toBeNull()
+    expect(details?.hasAttribute "open").toBe false
+    expect(details).toHaveTextContent "How we measured"
+    expect(container.textContent).not.toMatch /Higher is better|popular Rust framework/i
     expect(getByRole "heading", { name: "Ruby first.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Fast by default.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Small by design.", level: 3 }).toBeInTheDocument()
@@ -33,6 +50,11 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "さあ、Ruby をスピンアップ！"
     expect(getByText "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。").toBeInTheDocument()
     expect(getByRole "heading", { name: "少ないほど、いい。", level: 2 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: "数字が語る強さ。", level: 2 }).toBeInTheDocument()
+    expect(getByText "1 つの予約アプリ。8 通りの実装。Ruby と Rust。").toBeInTheDocument()
+    expect(getByText "同じサーバー。同じデータベース。同じ負荷。").toBeInTheDocument()
+    expect(getByRole "link", { name: "ベンチマークを見る" }).toHaveAttribute "href", "https://github.com/rubyspins/workshop-desk"
+    expect(container.querySelector '[data-testid="methodology-details"]')?.toHaveTextContent "計測方法"
     expect(getByRole "link", { name: "サンプル" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-road/tree/main/examples"
     expect(getByRole "heading", { name: "自分の spin を作る", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "ライブラリを提案する", level: 3 }).toBeInTheDocument()

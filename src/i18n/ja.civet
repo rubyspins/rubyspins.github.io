@@ -53,12 +53,21 @@ export JA: SiteCopy :=
       name: "Spinoff"
       description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供。Spin Road と組み合わせても単体でも使えます。"
   performance:
-    title: "ネイティブの速さ。書くのは Ruby。"
-    lead: "同じ予約アプリを 8 通りに実装し、ログイン中のユーザーが閲覧と予約をする状況で比べました。Spinel でコンパイルした Spin Road は、Rust の人気フレームワーク Axum と同等の速さでした。CRuby でも、5 つの Ruby アプリの中で最速でした。"
-    caption: "1 秒あたりに返したページと JSON の数。多いほど高速です。"
+    title: "数字が語る強さ。"
+    lead: "1 つの予約アプリ。8 通りの実装。Ruby と Rust。"
+    caption: "リクエスト/秒"
+    higherIsBetter: "高いほど高速"
     unit: "リクエスト/秒"
-    note: "各アプリは Web プロセス 1 つ、リクエスト処理スレッド 1 つ。すべて SQLite を使い、同じ 2 vCPU のサーバーで計測しました。言語ではなくアプリ全体の比較です。単純な JSON なら、無駄を省いた Rust アプリは約 2 倍速くなることがあります。"
-    link: "コードを見て、自分で試す"
+    summary: "同じサーバー。同じデータベース。同じ負荷。"
+    methodologyTitle: "計測方法"
+    methodologyBody: "逆順 2 回計測の中央値です。ログイン中のユーザーによるページ・JSON 閲覧と予約・キャンセルを 32 並列接続で送信しました。各アプリは Web プロセス 1 つ・リクエスト処理スレッド 1 つ、すべて SQLite で同じ 2 vCPU サーバー上にて計測しています。言語ではなくアプリ全体の比較であり、単純な JSON なら無駄を省いた Rust アプリは約 2 倍速くなることがあります。"
+    link: "ベンチマークを見る"
+    languages:
+      ruby: "Ruby"
+      rust: "Rust"
+    runtimes:
+      native: "Native"
+      cruby: "CRuby"
   mission:
     title: "少ないほど、いい。"
     lead: "Ruby のシンプルさをネイティブアプリケーションへ届ける、小さく独立したライブラリを作っています。"
