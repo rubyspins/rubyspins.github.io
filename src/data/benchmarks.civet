@@ -3,20 +3,24 @@
 # member books and cancels. One web process with one request thread, wrk on the same 2 vCPU
 # server, Road v0.7.0. Copy numbers from one saved run; never edit them or mix two runs.
 
+export type BenchmarkLanguage = "ruby" | "rust"
+export type BenchmarkRuntime = "native" | "cruby"
+
 export interface BenchmarkRow
   name: string
-  stack: string
+  language: BenchmarkLanguage
+  runtime?: BenchmarkRuntime
   kind: "road" | "other"
   requests: number
 
 export BENCHMARK: { rows: BenchmarkRow[] } :=
   rows: [
-    { name: "Spin Road", stack: "Spinel", kind: "road", requests: 8500 }
-    { name: "Axum", stack: "Rust", kind: "other", requests: 7264 }
-    { name: "Spin Road", stack: "CRuby", kind: "road", requests: 3620 }
-    { name: "Loco", stack: "Rust", kind: "other", requests: 3393 }
-    { name: "Roda", stack: "CRuby", kind: "other", requests: 1350 }
-    { name: "Sinatra", stack: "CRuby", kind: "other", requests: 1159 }
-    { name: "Hanami", stack: "CRuby", kind: "other", requests: 497 }
-    { name: "Rails", stack: "CRuby", kind: "other", requests: 404 }
+    { name: "Spin Road", language: "ruby", runtime: "native", kind: "road", requests: 8500 }
+    { name: "Axum", language: "rust", kind: "other", requests: 7264 }
+    { name: "Spin Road", language: "ruby", runtime: "cruby", kind: "road", requests: 3620 }
+    { name: "Loco", language: "rust", kind: "other", requests: 3393 }
+    { name: "Roda", language: "ruby", kind: "other", requests: 1350 }
+    { name: "Sinatra", language: "ruby", kind: "other", requests: 1159 }
+    { name: "Hanami", language: "ruby", kind: "other", requests: 497 }
+    { name: "Rails", language: "ruby", kind: "other", requests: 404 }
   ]

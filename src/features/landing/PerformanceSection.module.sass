@@ -4,12 +4,20 @@
   border-block-start: 1px solid var(--border)
 
   &__figure
-    margin: 2.25rem 0 0
+    margin: 2rem 0 0
 
   &__caption
-    margin-block-end: 1.1rem
-    color: var(--text-subtle)
+    display: inline-flex
+    align-items: center
+    gap: 0.3rem
+    margin-block-end: 1.15rem
+    color: var(--text-muted)
     font-size: 0.9rem
+    font-weight: 600
+
+  &__direction
+    color: var(--text-subtle)
+    font-weight: 700
 
   &__bars
     display: grid
@@ -18,30 +26,46 @@
     padding: 0
     list-style: none
     +tablet
-      gap: 0.7rem
+      gap: 0.72rem
 
   &__row
     display: grid
     gap: 0.3rem
     +tablet
-      grid-template-columns: 11.5rem minmax(0, 1fr)
+      grid-template-columns: 12.75rem minmax(0, 1fr)
       align-items: center
       gap: 1rem
 
-  &__name
-    color: var(--text-muted)
+  &__label
+    display: inline-flex
+    align-items: center
+    gap: 0.45rem
+    min-inline-size: 0
     font-size: 0.95rem
 
-  &__stack
-    margin-inline-start: 0.45rem
+  &__langLogo
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    flex: none
+    inline-size: 1rem
+    block-size: 1rem
     color: var(--text-subtle)
-    font-size: 0.82rem
+
+  &__name
+    color: var(--text-muted)
+
+  &__runtime
+    color: var(--text-subtle)
+    font-size: 0.84rem
+    font-weight: 400
+    white-space: nowrap
 
   // Room on the right keeps the longest bar's value inside the track.
   &__track
     display: flex
     align-items: center
-    gap: 0.6rem
+    gap: 0.65rem
     padding-inline-end: 4.25rem
 
   &__bar
@@ -49,27 +73,22 @@
     block-size: 0.85rem
     border-radius: 0 4px 4px 0
     background: var(--text-subtle)
-    opacity: 0.55
+    opacity: 0.48
 
   &__value
-    color: var(--text-subtle)
-    font-size: 0.85rem
+    flex: none
+    color: var(--text-muted)
+    font-size: 0.86rem
+    font-weight: 500
     font-variant-numeric: tabular-nums
-    opacity: 0
-    transition: opacity 0.15s ease
-    // Without a pointer there is no hover, so every value stays visible.
-    @media (hover: none)
-      opacity: 1
-
-  &__row:hover &__value
     opacity: 1
+
+  &__row[data-kind="road"] &__langLogo
+    color: var(--text-muted)
 
   &__row[data-kind="road"] &__name
     color: var(--text)
     font-weight: 700
-
-  &__row[data-kind="road"] &__stack
-    font-weight: 400
 
   &__row[data-kind="road"] &__bar
     background: var(--accent)
@@ -77,12 +96,52 @@
 
   &__row[data-kind="road"] &__value
     color: var(--text)
-    font-weight: 650
-    opacity: 1
+    font-weight: 700
 
-  &__note
+  &__summaryLine
+    margin-block: 1.6rem 0
+    color: var(--text-muted)
+    font-size: 0.94rem
+
+  &__footer
+    display: grid
+    gap: 0.35rem
+    margin-block-start: 0.75rem
+    justify-items: start
+
+  &__details
     max-inline-size: 62ch
-    margin-block-start: 1.75rem
+
+  &__detailsSummary
+    display: inline-flex
+    align-items: center
+    gap: 0.35rem
+    min-block-size: 2.75rem
+    color: var(--text-subtle)
+    font-size: 0.9rem
+    font-weight: 600
+    list-style: none
+    cursor: pointer
+    user-select: none
+    -webkit-user-select: none
+    transition: color 0.15s ease
+    &::-webkit-details-marker
+      display: none
+    &:hover
+      color: var(--text)
+
+  &__chevron
+    flex: none
+    transition: transform 0.2s ease
+    @media (prefers-reduced-motion: reduce)
+      transition: none
+
+  &__details[open] &__chevron
+    transform: rotate(90deg)
+
+  &__detailsBody
+    margin: 0.15rem 0 0.75rem
+    padding-inline-start: 1.3rem
     color: var(--text-subtle)
     font-size: 0.88rem
     line-height: 1.6
@@ -90,9 +149,9 @@
   &__link
     display: inline-flex
     align-items: center
-    gap: 0.35rem
+    gap: 0.3rem
     min-block-size: 2.75rem
-    font-size: 0.92rem
+    font-size: 0.94rem
     font-weight: 600
     text-decoration: none
     &:hover

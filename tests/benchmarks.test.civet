@@ -1,0 +1,34 @@
+{ afterEach, describe, expect, it } from vitest
+{ cleanup, render } from @solidjs/testing-library
+{ BENCHMARK } from ../src/data/benchmarks.civet
+{ LanguageLogo } from ../src/features/landing/LanguageLogo.civet
+
+afterEach =>
+  cleanup()
+
+describe "benchmark data and language logos", =>
+  it "keeps all eight measured implementations in descending order with runtime tags only on Spin Road", =>
+    expect(BENCHMARK.rows).toHaveLength 8
+    expect(BENCHMARK.rows.map &.requests).toEqual [8500, 7264, 3620, 3393, 1350, 1159, 497, 404]
+
+    roadRows := BENCHMARK.rows.filter &.kind is "road"
+    otherRows := BENCHMARK.rows.filter &.kind is "other"
+    expect(roadRows.map &.runtime).toEqual ["native", "cruby"]
+    expect(otherRows.every (r) => not r.runtime?).toBe true
+    expect(BENCHMARK.rows.filter(&.language is "rust").map &.name).toEqual ["Axum", "Loco"]
+    expect(BENCHMARK.rows.filter(&.language is "ruby")).toHaveLength 6
+
+  it "renders monochrome SVG logos with accessible text and tooltip titles", =>
+    { container } := render =>
+      <div>
+        <LanguageLogo language="ruby" label="Ruby">
+        <LanguageLogo language="rust" label="Rust">
+
+    rubyBadge := container.querySelector '[data-language="ruby"]'
+    rustBadge := container.querySelector '[data-language="rust"]'
+    expect(rubyBadge).toHaveAttribute "title", "Ruby"
+    expect(rubyBadge).toHaveTextContent "Ruby"
+    expect(rubyBadge?.querySelector "svg").toHaveAttribute "aria-hidden", "true"
+    expect(rustBadge).toHaveAttribute "title", "Rust"
+    expect(rustBadge).toHaveTextContent "Rust"
+    expect(rustBadge?.querySelector "svg").toHaveAttribute "aria-hidden", "true"

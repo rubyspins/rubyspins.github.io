@@ -1,0 +1,56 @@
+# Monochrome inline SVG language marks (Ruby gem & Rust gear) for the benchmark chart.
+type { BenchmarkLanguage } from ../../data/benchmarks.civet
+
+export interface LanguageLogoProps
+  language: BenchmarkLanguage
+  label: string
+  class?: string
+
+# 12-tooth monochrome Rust gear silhouette with evenodd transparent center.
+RUST_GEAR_PATH := "M13.65 8.00L15.27 8.69L15.17 9.37L13.34 9.86L13.14 10.35L12.89 10.82L13.95 12.23L13.53 12.77L11.69 12.28L11.27 12.61L10.83 12.89L11.04 14.64L10.40 14.89L9.06 13.55L8.53 13.62L8.00 13.65L7.31 15.27L6.63 15.17L6.14 13.34L5.65 13.14L5.18 12.89L3.77 13.95L3.23 13.53L3.72 11.69L3.39 11.27L3.11 10.82L1.36 11.04L1.11 10.40L2.45 9.06L2.38 8.53L2.35 8.00L0.73 7.31L0.83 6.63L2.66 6.14L2.86 5.65L3.11 5.17L2.05 3.77L2.47 3.23L4.31 3.72L4.73 3.39L5.17 3.11L4.96 1.36L5.60 1.11L6.94 2.45L7.47 2.38L8.00 2.35L8.69 0.73L9.37 0.83L9.86 2.66L10.35 2.86L10.83 3.11L12.23 2.05L12.77 2.47L12.28 4.31L12.61 4.73L12.89 5.17L14.64 4.96L14.89 5.60L13.55 6.94L13.62 7.47ZM11.85 8A3.85 3.85 0 1 0 4.15 8A3.85 3.85 0 1 0 11.85 8Z"
+
+export LanguageLogo = (props: LanguageLogoProps) =>
+  <span
+    class=props.class
+    title=props.label
+    data-language=props.language
+  >
+    <span .visually-hidden>{props.label}
+    {if props.language is "ruby"
+      <svg
+        viewBox="0 0 16 16"
+        width="15"
+        height="15"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M4.1 2.2h7.8l2.7 3.6L8 13.9 1.4 5.8l2.7-3.6Z"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linejoin="round"
+        >
+        <path
+          d="M1.4 5.8h13.2M4.1 2.2l1.6 3.6L8 13.9l2.3-8.1 1.6-3.6"
+          stroke="currentColor"
+          stroke-width="1.1"
+          stroke-linejoin="round"
+        >
+    else
+      <svg
+        viewBox="0 0 16 16"
+        width="15"
+        height="15"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d=RUST_GEAR_PATH
+          fill="currentColor"
+          fill-rule="evenodd"
+        >
+        <path
+          d="M6.35 10.05V6h1.8c.9 0 1.45.45 1.45 1.18 0 .56-.34.96-.88 1.1l1.02 1.77h-1.02l-.88-1.56h-.58v1.56h-.91Zm.91-2.32h.82c.4 0 .62-.19.62-.51 0-.31-.22-.49-.62-.49h-.82v1Z"
+          fill="currentColor"
+        >
+    }
