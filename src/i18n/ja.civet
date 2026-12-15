@@ -48,7 +48,7 @@ export JA: SiteCopy :=
       migrationGuide: "Sequel から移行"
     road:
       name: "Spin Road"
-      description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。CRuby（Rack）でも Spinel の単一ネイティブバイナリでも動作し、Spinoff なしで単独利用できます。"
+      description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。CRuby（Rack）でも Spinel の単一ネイティブバイナリでも動作し、Spinoff なしで単独利用できます。0.8.0 の新機能：スレッドプール、ストリーミングと Server-Sent Events、chunked アップロード、Argon2id パスワード、Web ヘルパー。"
     spinoff:
       name: "Spinoff"
       description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供。Spin Road と組み合わせても単体でも使えます。"
