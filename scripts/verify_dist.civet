@@ -25,6 +25,9 @@ requiredFiles := [
   "assets/ruby-still.png"
   "assets/og-card.png"
   "assets/ruby-spins-logo-top.svg"
+  "assets/spin-road-logo.png"
+  "assets/spin-road-logo.webp"
+  "assets/spin-road-og.png"
 ]
 
 for rel of requiredFiles
