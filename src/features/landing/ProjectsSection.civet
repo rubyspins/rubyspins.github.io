@@ -18,7 +18,19 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
       <div .{s.grid}>
         <article .{s.card}>
           <div .{s.head}>
-            <h3 .{s.name}>{p().road.name}
+            <div .{s.titleGroup}>
+              <picture aria-hidden="true">
+                <source srcset="/assets/spin-road-logo.webp" type="image/webp">
+                <img
+                  .{s.emblem}
+                  src="/assets/spin-road-logo.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                  decoding="async"
+                  loading="lazy"
+                >
+              <h3 .{s.name}>{p().road.name}
             <span .{s.tag}>{VERSIONS.road.tag}
           <p .{s.desc}>{p().road.description}
           <div .{s.links}>
