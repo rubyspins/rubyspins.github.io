@@ -84,15 +84,16 @@ export HeroSection = (props: HeroSectionProps) =>
   let beamRo: ResizeObserver | null = null
   let lifecycle: StageLifecycleController | null = null
   let revealTimer: ReturnType<typeof setTimeout> | null = null
+  initialActive := typeof document is "undefined" or document.visibilityState is not "hidden"
   rubyReady = false
   hasRevealedOnce = false
   motionPlaying = true
   fallbackActive = false
-  activeFlag = true
+  activeFlag = initialActive
   lastRubyAngle = 0
   beamGeneration = 0
 
-  [webglActive, setWebglActive] := createSignal true
+  [webglActive, setWebglActive] := createSignal initialActive
 
   clearBeamSnapshot := =>
     if beamSnapshotEl?
@@ -117,6 +118,7 @@ export HeroSection = (props: HeroSectionProps) =>
     beamGeneration += 1
     clearTimeout revealTimer if revealTimer?
     revealTimer = null
+    rubyReady = false unless hasRevealedOnce
     beamRo?.disconnect()
     beamRo = null
     window.removeEventListener "resize", syncLayout
@@ -132,7 +134,7 @@ export HeroSection = (props: HeroSectionProps) =>
     clearBeamSnapshot() unless captureFreezeFrame
 
   mountBeam := =>
-    return if typeof window is "undefined" or not beamHost? or beamCtrl? or fallbackActive
+    return if typeof window is "undefined" or not beamHost? or beamCtrl? or fallbackActive or not activeFlag
     prefersReduced := typeof window.matchMedia is "function" and
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     # Never draw the WebGL beam behind the static Blender fallback still (which has its own beams).

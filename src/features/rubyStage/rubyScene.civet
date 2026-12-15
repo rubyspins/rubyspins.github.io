@@ -50,6 +50,7 @@ export interface RubySceneOptions
   container: HTMLElement
   initialPlaying: boolean
   initialAngle?: number
+  isCancelled?: => boolean
   onReady: => void
   onFallback: => void
   onBoost: (multiplier: number, clicks: number) => void
@@ -122,7 +123,8 @@ async function loadRubyGeometry(): Promise<BufferGeometry>
   buildFallbackRubyGeometry()
 
 export async function mountRubyScene(options: RubySceneOptions): Promise<RubySceneController | null>
-  { container, onReady, onFallback, onBoost, onFrame } := options
+  { container, isCancelled, onReady, onFallback, onBoost, onFrame } := options
+  return null if isCancelled?()
 
   let renderer: WebGLRenderer
   try
@@ -131,7 +133,7 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
       alpha: true
       powerPreference: "high-performance"
   catch
-    onFallback()
+    onFallback() unless isCancelled?()
     return null
 
   renderer.toneMapping = ACESFilmicToneMapping
@@ -152,7 +154,6 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   canvas.style.height = "100%"
   canvas.style.display = "block"
   canvas.dataset.webgl = "true"
-  container.appendChild canvas
 
   scene := new Scene()
   envTex := buildStudioEnvironment renderer
@@ -204,6 +205,16 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   scene.add hitSphere
 
   rubyGeom := await loadRubyGeometry()
+  if isCancelled?()
+    rubyGeom.dispose()
+    hitGeom.dispose()
+    hitMat.dispose()
+    envTex.dispose()
+    renderer.forceContextLoss()
+    renderer.dispose()
+    return null
+
+  container.appendChild canvas
 
   # Physically-based corundum ruby (IOR 1.77, crisp flat facets)
   rubyMat := new MeshPhysicalMaterial
