@@ -15,8 +15,8 @@ export VERSIONS :=
   spinoff:
     gemName: "spin-off"
     requirePath: "spinoff"
-    tag: "v0.8.5.pre2"
-    version: "0.8.5.pre2"
+    tag: "v0.8.5.pre3"
+    version: "0.8.5.pre3"
     latestReleaseTag: "v0.8.1"
     status: "0.x prerelease on RubyGems"
   cruby: ["3.3", "3.4", "4.0"]
