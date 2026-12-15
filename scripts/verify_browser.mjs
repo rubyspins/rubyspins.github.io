@@ -148,6 +148,45 @@ try {
       const selectedText = await page.evaluate(() => window.getSelection()?.toString() ?? "")
       assert(selectedText === "", `Expected zero selection after tapping mobile ruby, got "${selectedText}"`)
     }
+    if (item.name === "en-1440-dark" || item.name === "en-1440-light" || item.name === "ja-1440-dark" || item.name === "en-mobile-375-dark") {
+      const perfCheck = await page.evaluate(() => {
+        const rows = Array.from(document.querySelectorAll("#performance li"))
+        const visibleValues = rows.filter((li) => {
+          const val = li.querySelector("span:last-child > span:last-child")
+          return val && getComputedStyle(val).opacity === "1"
+        }).length
+        const logos = document.querySelectorAll("#performance [data-language] svg").length
+        const details = document.querySelector('[data-testid="methodology-details"]')
+        return {
+          rowCount: rows.length,
+          visibleValues,
+          logos,
+          detailsClosed: Boolean(details && !details.hasAttribute("open")),
+        }
+      })
+      assert(perfCheck.rowCount === 8, `${item.name}: expected 8 benchmark rows, got ${perfCheck.rowCount}`)
+      assert(perfCheck.visibleValues === 8, `${item.name}: expected all 8 benchmark values visible, got ${perfCheck.visibleValues}`)
+      assert(perfCheck.logos === 8, `${item.name}: expected 8 monochrome language SVG logos, got ${perfCheck.logos}`)
+      assert(perfCheck.detailsClosed, `${item.name}: expected methodology details closed by default`)
+
+      if (CAPTURE_DIR) {
+        const perfSection = page.locator("#performance")
+        await perfSection.scrollIntoViewIfNeeded()
+        await perfSection.screenshot({ path: join(CAPTURE_DIR, `perf-${item.name}.png`) })
+      }
+      if (item.name === "en-1440-dark") {
+        const summary = page.locator('[data-testid="methodology-details"] summary')
+        await summary.click()
+        const isOpen = await page.locator('[data-testid="methodology-details"]').evaluate((el) => el.hasAttribute("open"))
+        assert(isOpen, "Expected methodology details to open on click")
+        if (CAPTURE_DIR) {
+          await page.locator("#performance").screenshot({ path: join(CAPTURE_DIR, "perf-en-1440-dark-expanded.png") })
+        }
+        await summary.click()
+        const isClosedAgain = await page.locator('[data-testid="methodology-details"]').evaluate((el) => !el.hasAttribute("open"))
+        assert(isClosedAgain, "Expected methodology details to close on second click")
+      }
+    }
     console.log(`PASS ${item.name} (${item.width}x${item.height}, overflow=${metrics.overflow}px, minTouch=${metrics.minTouch.toFixed(0)}px)`)
     await ctx.close()
   }
