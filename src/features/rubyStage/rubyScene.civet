@@ -340,6 +340,7 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     mult
 
   onPointerMove := (ev: PointerEvent) =>
+    return if ev.pointerType is "touch"
     canvas.style.cursor = hitTestPointer(ev) ? "pointer" : "default"
 
   onPointerDown := (ev: PointerEvent) =>
@@ -350,8 +351,13 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
       syncLoop()
     boost()
 
+  preventSelection := (ev: Event) =>
+    ev.preventDefault()
+
   canvas.addEventListener "pointermove", onPointerMove
   canvas.addEventListener "pointerdown", onPointerDown
+  canvas.addEventListener "selectstart", preventSelection
+  canvas.addEventListener "dragstart", preventSelection
 
   io := new IntersectionObserver
     (entries) =>
@@ -401,6 +407,8 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     document.removeEventListener "visibilitychange", onVisibilityChange
     canvas.removeEventListener "pointermove", onPointerMove
     canvas.removeEventListener "pointerdown", onPointerDown
+    canvas.removeEventListener "selectstart", preventSelection
+    canvas.removeEventListener "dragstart", preventSelection
     canvas.removeEventListener "webglcontextlost", onContextLost
     rubyGeom.dispose()
     rubyMat.dispose()

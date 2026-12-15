@@ -38,3 +38,4 @@ describe "RubyStage", =>
     img := container.querySelector "img"
     expect(img).toHaveAttribute "src", "/assets/ruby-still.png"
     expect(img).toHaveAttribute "alt", ""
+    expect(img).toHaveAttribute "draggable", "false"

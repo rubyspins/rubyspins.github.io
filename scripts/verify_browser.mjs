@@ -128,6 +128,26 @@ try {
     if (CAPTURE_DIR && item.save) {
       await page.screenshot({ path: join(CAPTURE_DIR, `${item.name}.png`), fullPage: false })
     }
+    if (item.name === "en-mobile-375-dark") {
+      const touchCheck = await page.evaluate(() => {
+        const canvas = document.querySelector('[data-testid="ruby-stage"] canvas')
+        const style = canvas ? getComputedStyle(canvas) : null
+        return {
+          userSelect: style?.userSelect ?? "",
+          webkitUserSelect: style?.getPropertyValue("-webkit-user-select") ?? "",
+          touchAction: style?.touchAction ?? "",
+        }
+      })
+      assert(touchCheck.userSelect === "none", `Expected ruby canvas user-select: none on mobile, got ${touchCheck.userSelect}`)
+      assert(touchCheck.webkitUserSelect === "none", `Expected ruby canvas -webkit-user-select: none on mobile, got ${touchCheck.webkitUserSelect}`)
+      assert(touchCheck.touchAction === "manipulation", `Expected ruby canvas touch-action: manipulation on mobile, got ${touchCheck.touchAction}`)
+
+      const mobileBox = await page.locator('[data-testid="ruby-stage"] canvas').boundingBox()
+      assert(mobileBox && mobileBox.width > 120, "Mobile ruby canvas missing")
+      await page.mouse.click(mobileBox.x + mobileBox.width / 2, mobileBox.y + mobileBox.height / 2, { clickCount: 2 })
+      const selectedText = await page.evaluate(() => window.getSelection()?.toString() ?? "")
+      assert(selectedText === "", `Expected zero selection after tapping mobile ruby, got "${selectedText}"`)
+    }
     console.log(`PASS ${item.name} (${item.width}x${item.height}, overflow=${metrics.overflow}px, minTouch=${metrics.minTouch.toFixed(0)}px)`)
     await ctx.close()
   }
