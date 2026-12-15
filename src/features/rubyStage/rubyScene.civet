@@ -37,6 +37,7 @@
   stepSpin
   type SpinState
 } from ../../domain/rubyPhysics.civet
+{ createCachedAssetLoader } from ./rubyGeometryLoader.civet
 
 export interface RubySceneController
   boost: => number
@@ -61,9 +62,6 @@ RUBY_TILT_X := 10 * DEG
 RUBY_TILT_Z := 16 * DEG
 RUBY_INITIAL_SPIN_Y := 22.5 * DEG
 FRAME_INTERVAL_MS := 15.5
-
-# Cache parsed GLB geometry across suspend/wake cycles so re-mounting is instant.
-let cachedRubyGeom: BufferGeometry | null = null
 
 # High-contrast jewelers' studio light-box environment for brilliant facet reflections via PMREM.
 function buildStudioEnvironment(renderer: WebGLRenderer): Texture
@@ -105,22 +103,17 @@ function buildFallbackRubyGeometry(): BufferGeometry
   geom.computeVertexNormals()
   geom
 
-async function loadRubyGeometry(): Promise<BufferGeometry>
-  return cachedRubyGeom.clone() if cachedRubyGeom?
-  try
+loadRubyGeometry := createCachedAssetLoader<BufferGeometry>
+  load: async =>
     loader := new GLTFLoader()
     gltf := await loader.loadAsync "/assets/ruby.glb"
     let foundGeom: BufferGeometry | null = null
     gltf.scene.traverse (node) =>
       if not foundGeom? and node instanceof Mesh
         foundGeom = node.geometry.clone()
-    if foundGeom?
-      geom: BufferGeometry := foundGeom
-      cachedRubyGeom = geom
-      return geom.clone()
-  catch
-    # Fall through to procedural gem geometry
-  buildFallbackRubyGeometry()
+    foundGeom as BufferGeometry | null
+  clone: (geom) => geom.clone()
+  fallback: buildFallbackRubyGeometry
 
 export async function mountRubyScene(options: RubySceneOptions): Promise<RubySceneController | null>
   { container, isCancelled, onReady, onFallback, onBoost, onFrame } := options
@@ -135,6 +128,9 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   catch
     onFallback() unless isCancelled?()
     return null
+
+  # Start fetching/decoding ruby.glb in parallel with PMREM studio environment compilation.
+  rubyGeomPromise := loadRubyGeometry()
 
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.24
@@ -204,7 +200,7 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   hitSphere := new Mesh hitGeom, hitMat
   scene.add hitSphere
 
-  rubyGeom := await loadRubyGeometry()
+  rubyGeom := await rubyGeomPromise
   if isCancelled?()
     rubyGeom.dispose()
     hitGeom.dispose()
