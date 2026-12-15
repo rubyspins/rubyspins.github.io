@@ -17,6 +17,7 @@ export Header = (props: HeaderProps) =>
   navItems := =>
     [
       { href: "#projects", label: props.copy.nav.projects }
+      { href: "#performance", label: props.copy.nav.performance }
       { href: "#mission", label: props.copy.nav.mission }
       { href: "#contribute", label: props.copy.nav.contribute }
     ]

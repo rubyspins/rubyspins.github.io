@@ -4,10 +4,10 @@
 export VERSIONS :=
   snapshotDate: "2026-12-15"
   road:
-    gemName: "road"
+    gemName: "spin-road"
     requirePath: "road"
-    tag: "v0.6.0"
-    version: "0.6.0"
+    tag: "v0.7.0"
+    version: "0.7.0"
     status: "0.x source (pre-RubyGems)"
     spinelPin: "2cee0d0120"
     spinelFullSha: "2cee0d0120746651d799d2841bee69864037b041"

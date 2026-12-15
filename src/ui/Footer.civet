@@ -27,6 +27,8 @@ export Footer = (props: FooterProps) =>
           <li>
             <a .{s.link} href="#projects">{props.copy.nav.projects}
           <li>
+            <a .{s.link} href="#performance">{props.copy.nav.performance}
+          <li>
             <a .{s.link} href="#mission">{props.copy.nav.mission}
           <li>
             <a .{s.link} href="#contribute">{props.copy.nav.contribute}

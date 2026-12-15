@@ -79,16 +79,16 @@ assert(enDb.code === jaDb.code, "Rendered hero db.rb differs between EN and JA")
 assert(enApp.badge && enApp.badge === jaApp.badge, `Road badge mismatch: EN=${enApp.badge} JA=${jaApp.badge}`)
 assert(enDb.badge && enDb.badge === jaDb.badge, `Spinoff badge mismatch: EN=${enDb.badge} JA=${jaDb.badge}`)
 
-const roadTagMatch = /^Road\s+(v\d+\.\d+\.\d+)$/.exec(enApp.badge)
+const roadTagMatch = /^Spin Road\s+(v\d+\.\d+\.\d+)$/.exec(enApp.badge)
 const spinoffTagMatch = /^Spinoff\s+(v\d+\.\d+\.\d+)$/.exec(enDb.badge)
 assert(roadTagMatch, `Could not parse Road tag from badge "${enApp.badge}"`)
 assert(spinoffTagMatch, `Could not parse Spinoff tag from badge "${enDb.badge}"`)
 const roadTag = roadTagMatch[1]
 const spinoffTag = spinoffTagMatch[1]
 
-console.log(`Extracted identical EN/JA hero snippets (Road ${roadTag}, Spinoff ${spinoffTag}).`)
+console.log(`Extracted identical EN/JA hero snippets (Spin Road ${roadTag}, Spinoff ${spinoffTag}).`)
 
-const roadGitUrl = process.env.ROAD_GIT_URL || "https://github.com/rubyspins/road.git"
+const roadGitUrl = process.env.ROAD_GIT_URL || "https://github.com/rubyspins/spin-road.git"
 const spinoffGitUrl = process.env.SPINOFF_GIT_URL || "https://github.com/rubyspins/spinoff.git"
 
 function isRepoReachable(url) {
@@ -119,8 +119,8 @@ try {
     'source "https://rubygems.org"',
     // ROAD_REF / SPINOFF_REF test the same snippets against a candidate commit instead of the displayed tag.
     process.env.ROAD_REF
-      ? `gem "road", git: "${roadGitUrl}", ref: "${process.env.ROAD_REF}"`
-      : `gem "road", git: "${roadGitUrl}", tag: "${roadTag}"`,
+      ? `gem "spin-road", git: "${roadGitUrl}", ref: "${process.env.ROAD_REF}"`
+      : `gem "spin-road", git: "${roadGitUrl}", tag: "${roadTag}"`,
     process.env.SPINOFF_REF
       ? `gem "spin-off", git: "${spinoffGitUrl}", ref: "${process.env.SPINOFF_REF}", require: "spinoff"`
       : `gem "spin-off", git: "${spinoffGitUrl}", tag: "${spinoffTag}", require: "spinoff"`,

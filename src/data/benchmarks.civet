@@ -1,0 +1,22 @@
+# Medians of four runs (forward and reverse order) of rubyspins/workshop-desk bench/run on
+# 2026-12-15: GET /api/workshops/2, one web process with one request thread, wrk with 32
+# connections on the same 2 vCPU server. Road was v0.6.0, whose runtime code v0.7.0 shares.
+# Copy numbers from one saved run; never edit them by hand or mix two runs.
+
+export interface BenchmarkRow
+  name: string
+  stack: string
+  kind: "road" | "other"
+  requests: number
+
+export BENCHMARK: { rows: BenchmarkRow[] } :=
+  rows: [
+    { name: "Spin Road", stack: "Spinel", kind: "road", requests: 12802 }
+    { name: "Axum", stack: "Rust", kind: "other", requests: 11515 }
+    { name: "Loco", stack: "Rust", kind: "other", requests: 6287 }
+    { name: "Spin Road", stack: "CRuby", kind: "road", requests: 4923 }
+    { name: "Roda", stack: "CRuby", kind: "other", requests: 2790 }
+    { name: "Sinatra", stack: "CRuby", kind: "other", requests: 1741 }
+    { name: "Rails", stack: "CRuby", kind: "other", requests: 1062 }
+    { name: "Hanami", stack: "CRuby", kind: "other", requests: 786 }
+  ]

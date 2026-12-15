@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@12.9.1",
-  "description": "Bilingual static website for Ruby Spins (Road and Spinoff), built with Solid 2.0, Civet, Kobalte, Sass, and Three.js.",
+  "description": "Bilingual static website for Ruby Spins (Spin Road and Spinoff), built with Solid 2.0, Civet, Kobalte, Sass, and Three.js.",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/prerender.civet",

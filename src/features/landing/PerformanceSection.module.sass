@@ -1,0 +1,103 @@
+@use "../../styles/abstracts/breakpoints" as *
+
+.root
+  border-block-start: 1px solid var(--border)
+
+  &__figure
+    margin: 2.25rem 0 0
+
+  &__caption
+    margin-block-end: 1.1rem
+    color: var(--text-subtle)
+    font-size: 0.9rem
+
+  &__bars
+    display: grid
+    gap: 0.95rem
+    margin: 0
+    padding: 0
+    list-style: none
+    +tablet
+      gap: 0.7rem
+
+  &__row
+    display: grid
+    gap: 0.3rem
+    +tablet
+      grid-template-columns: 11.5rem minmax(0, 1fr)
+      align-items: center
+      gap: 1rem
+
+  &__name
+    color: var(--text-muted)
+    font-size: 0.95rem
+
+  &__stack
+    margin-inline-start: 0.45rem
+    color: var(--text-subtle)
+    font-size: 0.82rem
+
+  // Room on the right keeps the longest bar's value inside the track.
+  &__track
+    display: flex
+    align-items: center
+    gap: 0.6rem
+    padding-inline-end: 4.25rem
+
+  &__bar
+    flex: none
+    block-size: 0.85rem
+    border-radius: 0 4px 4px 0
+    background: var(--text-subtle)
+    opacity: 0.55
+
+  &__value
+    color: var(--text-subtle)
+    font-size: 0.85rem
+    font-variant-numeric: tabular-nums
+    opacity: 0
+    transition: opacity 0.15s ease
+    // Without a pointer there is no hover, so every value stays visible.
+    @media (hover: none)
+      opacity: 1
+
+  &__row:hover &__value
+    opacity: 1
+
+  &__row[data-kind="road"] &__name
+    color: var(--text)
+    font-weight: 700
+
+  &__row[data-kind="road"] &__stack
+    font-weight: 400
+
+  &__row[data-kind="road"] &__bar
+    background: var(--accent)
+    opacity: 1
+
+  &__row[data-kind="road"] &__value
+    color: var(--text)
+    font-weight: 650
+    opacity: 1
+
+  &__note
+    max-inline-size: 62ch
+    margin-block-start: 1.75rem
+    color: var(--text-subtle)
+    font-size: 0.88rem
+    line-height: 1.6
+
+  &__link
+    display: inline-flex
+    align-items: center
+    gap: 0.35rem
+    min-block-size: 2.75rem
+    font-size: 0.92rem
+    font-weight: 600
+    text-decoration: none
+    &:hover
+      text-decoration: underline
+
+@media (forced-colors: active)
+  .root__bar
+    border: 1px solid CanvasText

@@ -11,11 +11,14 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByText "Write the Ruby you know and love. Ship native binaries.").toBeInTheDocument()
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: "Ruby that keeps up with Rust.", level: 2 }).toBeInTheDocument()
+    expect(container.querySelectorAll("#performance li").length).toBe 8
+    expect(container.querySelector("#performance li")).toHaveTextContent "12,802 requests per second"
     expect(getByRole "heading", { name: "Ruby first.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Fast by default.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Small by design.", level: 3 }).toBeInTheDocument()
-    expect(getByRole "link", { name: "Examples" }).toHaveAttribute "href", "https://github.com/rubyspins/road/tree/main/examples"
-    expect(getByRole "heading", { name: "Build a compatible gem", level: 3 }).toBeInTheDocument()
+    expect(getByRole "link", { name: "Examples" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-road/tree/main/examples"
+    expect(getByRole "heading", { name: "Build your own spin", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Suggest a library", level: 3 }).toBeInTheDocument()
     expect(getByRole "link", { name: "Library guide" }).toHaveAttribute "href", "https://github.com/matz/spinel/blob/master/docs/spin.md#starting-a-library"
     expect(getByRole "link", { name: "Spinel limitations" }).toHaveAttribute "href", "https://github.com/matz/spinel/blob/master/docs/limitations.md"
@@ -30,8 +33,8 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "さあ、Ruby をスピンアップ！"
     expect(getByText "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。").toBeInTheDocument()
     expect(getByRole "heading", { name: "少ないほど、いい。", level: 2 }).toBeInTheDocument()
-    expect(getByRole "link", { name: "サンプル" }).toHaveAttribute "href", "https://github.com/rubyspins/road/tree/main/examples"
-    expect(getByRole "heading", { name: "Spinel 互換の gem を作る", level: 3 }).toBeInTheDocument()
+    expect(getByRole "link", { name: "サンプル" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-road/tree/main/examples"
+    expect(getByRole "heading", { name: "自分の spin を作る", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "ライブラリを提案する", level: 3 }).toBeInTheDocument()
     expect(getByRole "link", { name: "ライブラリ作成ガイド" }).toHaveAttribute "href", "https://github.com/matz/spinel/blob/master/docs/spin.md#starting-a-library"
     expect(queryByTestId "snippet-caption").toBeNull()

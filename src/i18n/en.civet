@@ -18,6 +18,7 @@ export EN :=
     mobileMenuClose: "Close menu"
     mobileMenuTitle: "Navigation"
     projects: "Projects"
+    performance: "Performance"
     mission: "Mission"
     contribute: "Contribute"
     themeToLight: "Switch to light theme"
@@ -30,14 +31,14 @@ export EN :=
     primaryCta: "Explore projects"
     secondaryCta: "GitHub"
     roadSnippetCaption: "app.rb"
-    roadSnippetBadge: `Road ${VERSIONS.road.tag}`
+    roadSnippetBadge: `Spin Road ${VERSIONS.road.tag}`
     spinoffSnippetCaption: "db.rb"
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
     pauseAnimation: "Pause ruby animation"
     resumeAnimation: "Resume ruby animation"
   projects:
     title: "Projects"
-    lead: "Small, independent Ruby libraries — run on CRuby or compile natively with Spinel. Road works standalone without Spinoff."
+    lead: "Small, independent Ruby libraries — run on CRuby or compile natively with Spinel. Spin Road works standalone without Spinoff."
     links:
       source: "GitHub"
       docs: "Docs"
@@ -45,11 +46,18 @@ export EN :=
       contract: "Contract"
       migrationGuide: "From Sequel"
     road:
-      name: "Road"
+      name: "Spin Road"
       description: "Minimal web framework with Sinatra-like routes, typed params, sessions, and precompiled ERB — runs on CRuby (Rack) or compiles into a native binary with Spinel. Works standalone without Spinoff."
     spinoff:
       name: "Spinoff"
-      description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history. Use it with Road or on its own."
+      description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history. Use it with Spin Road or on its own."
+  performance:
+    title: "Ruby that keeps up with Rust."
+    lead: "We built the same booking app eight times. Compiled with Spinel, Spin Road kept pace with Axum, a popular Rust framework. On CRuby, it was the fastest of the five Ruby apps."
+    caption: "JSON requests per second. Higher is better."
+    unit: "requests per second"
+    note: "One web process with one request thread per app, all on SQLite and the same 2 vCPU server. These are whole apps, not languages, so your results will differ."
+    link: "See the code and run it yourself"
   mission:
     title: "Less is better."
     lead: "We build small, independent libraries that bring Ruby's simplicity to native applications."
@@ -73,8 +81,8 @@ export EN :=
     lead: "Open source from day one. Try the gems, file an issue, or send a small pull request."
     paths:
       buildGem:
-        title: "Build a compatible gem"
-        body: "Start with one small Ruby method. Run it on CRuby and compile a program that calls it with Spinel. Compare the results, then tell others which versions you tested."
+        title: "Build your own spin"
+        body: "A spin is a small gem that runs on CRuby and compiles with Spinel. Start with one Ruby method, check that both give the same result, then share it."
         gemTemplate: "Use the gem template"
         libraryGuide: "Library guide"
         limitations: "Spinel limitations"
@@ -84,7 +92,7 @@ export EN :=
         github: "GitHub"
         upstreamGuide: "Upstream Spinel guide"
     links:
-      roadIssues: "Road Issues"
+      roadIssues: "Spin Road Issues"
       spinoffIssues: "Spinoff Issues"
       spinel: "Spinel"
       spinelGems: "SpinelGems"

@@ -94,7 +94,7 @@ try {
       const html = document.documentElement
       const h1 = document.querySelector("h1")
       const cta = document.querySelector('a[href="#projects"]')
-      const examplesLink = document.querySelector('a[href="https://github.com/rubyspins/road/tree/main/examples"]')
+      const examplesLink = document.querySelector('a[href="https://github.com/rubyspins/spin-road/tree/main/examples"]')
       const headerBtns = Array.from(document.querySelectorAll("header button, header a[lang]"))
       const minTouch = headerBtns.reduce((min, el) => {
         const r = el.getBoundingClientRect()

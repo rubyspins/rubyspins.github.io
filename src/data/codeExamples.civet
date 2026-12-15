@@ -1,7 +1,7 @@
 # Connected homepage excerpts (identical across locales).
 
 export ROAD_HERO_EXAMPLE := """
-  # app.rb — Road web app
+  # app.rb — Spin Road web app
   require "road"
 
   class App < Road

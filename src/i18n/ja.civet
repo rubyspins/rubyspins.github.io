@@ -19,6 +19,7 @@ export JA: SiteCopy :=
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
+    performance: "性能"
     mission: "方針"
     contribute: "参加する"
     themeToLight: "ライトテーマに切り替え"
@@ -31,14 +32,14 @@ export JA: SiteCopy :=
     primaryCta: "ライブラリを見る"
     secondaryCta: "GitHub"
     roadSnippetCaption: "app.rb"
-    roadSnippetBadge: `Road ${VERSIONS.road.tag}`
+    roadSnippetBadge: `Spin Road ${VERSIONS.road.tag}`
     spinoffSnippetCaption: "db.rb"
     spinoffSnippetBadge: `Spinoff ${VERSIONS.spinoff.tag}`
     pauseAnimation: "ルビーのアニメーションを一時停止"
     resumeAnimation: "ルビーのアニメーションを再開"
   projects:
     title: "ライブラリ"
-    lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さく独立した Ruby ライブラリ。Road は Spinoff なしでも単独動作します。"
+    lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さく独立した Ruby ライブラリ。Spin Road は Spinoff なしでも単独動作します。"
     links:
       source: "GitHub"
       docs: "ドキュメント"
@@ -46,11 +47,18 @@ export JA: SiteCopy :=
       contract: "契約"
       migrationGuide: "Sequel から移行"
     road:
-      name: "Road"
+      name: "Spin Road"
       description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。CRuby（Rack）でも Spinel の単一ネイティブバイナリでも動作し、Spinoff なしで単独利用できます。"
     spinoff:
       name: "Spinoff"
-      description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供。Road と組み合わせても単体でも使えます。"
+      description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供。Spin Road と組み合わせても単体でも使えます。"
+  performance:
+    title: "Rust に並ぶ Ruby。"
+    lead: "同じ予約アプリを 8 通りに実装して比べました。Spinel でコンパイルした Spin Road は、Rust の人気フレームワーク Axum と同等の速さでした。CRuby でも、5 つの Ruby アプリの中で最速でした。"
+    caption: "1 秒あたりの JSON リクエスト数。多いほど高速です。"
+    unit: "リクエスト/秒"
+    note: "各アプリは Web プロセス 1 つ、リクエスト処理スレッド 1 つ。すべて SQLite を使い、同じ 2 vCPU のサーバーで計測しました。言語ではなくアプリ全体の比較であり、結果は環境によって変わります。"
+    link: "コードを見て、自分で試す"
   mission:
     title: "少ないほど、いい。"
     lead: "Ruby のシンプルさをネイティブアプリケーションへ届ける、小さく独立したライブラリを作っています。"
@@ -74,8 +82,8 @@ export JA: SiteCopy :=
     lead: "初日からオープンソースです。gem を試す、Issue を開く、小さな PR を送るだけでも歓迎します。"
     paths:
       buildGem:
-        title: "Spinel 互換の gem を作る"
-        body: "小さな Ruby メソッド 1 つから始めましょう。CRuby で動かし、それを呼ぶプログラムを Spinel でコンパイルして結果を比べ、検証したバージョンを共有してください。"
+        title: "自分の spin を作る"
+        body: "spin とは、CRuby で動き、Spinel でコンパイルもできる小さな gem のことです。Ruby メソッド 1 つから始め、両方で同じ結果になることを確かめて公開しましょう。"
         gemTemplate: "gem テンプレートを使う"
         libraryGuide: "ライブラリ作成ガイド"
         limitations: "Spinel の制限事項"
@@ -85,7 +93,7 @@ export JA: SiteCopy :=
         github: "GitHub"
         upstreamGuide: "Spinel 本体への報告ガイド"
     links:
-      roadIssues: "Road Issues"
+      roadIssues: "Spin Road Issues"
       spinoffIssues: "Spinoff Issues"
       spinel: "Spinel"
       spinelGems: "SpinelGems"

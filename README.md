@@ -1,6 +1,6 @@
 # Ruby Spins Website (`rubyspins.github.io`)
 
-Bilingual (English `/` and Japanese `/ja/`) static website for **Ruby Spins**, the independent maintainers of **Road** (`gem "road"`) and **Spinoff** (`gem "spin-off"`, `require "spinoff"`).
+Bilingual (English `/` and Japanese `/ja/`) static website for **Ruby Spins**, the independent maintainers of **Spin Road** (`gem "spin-road"`, `require "road"`) and **Spinoff** (`gem "spin-off"`, `require "spinoff"`).
 
 Built with **Civet**, **Solid 2.0**, **Kobalte**, **CSS Modules in indented Sass**, **Three.js**, and a **Blender 5.2** parametric 3D cut-ruby pipeline, statically prerendered so all essential content, navigation, language switching, and the studio ruby still work even with JavaScript disabled.
 
