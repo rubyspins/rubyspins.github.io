@@ -39,6 +39,11 @@ describe "Bilingual minimalist landing page", =>
     expect(roadLogo?.getAttribute "alt").toBe ""
     roadSource := container.querySelector '#projects source[srcset="/assets/spin-road-logo.webp"]'
     expect(roadSource?.getAttribute "type").toBe "image/webp"
+    spinoffLogo := container.querySelector '#projects img[src="/assets/spinoff-logo.png"]'
+    expect(spinoffLogo).not.toBeNull()
+    expect(spinoffLogo?.getAttribute "alt").toBe ""
+    spinoffSource := container.querySelector '#projects source[srcset="/assets/spinoff-logo.webp"]'
+    expect(spinoffSource?.getAttribute "type").toBe "image/webp"
     expect(getByRole "link", { name: "Examples" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-road/tree/main/examples"
     expect(getByRole "heading", { name: "Build your own spin", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Suggest a library", level: 3 }).toBeInTheDocument()
