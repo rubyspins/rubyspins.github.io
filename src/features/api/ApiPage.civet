@@ -3,6 +3,7 @@
 ExternalLink from lucide-solid/icons/external-link
 { API_GEMS, apiPath } from ../../data/apiGems.civet
 { searchApi, type ApiSearchItem } from ../../domain/apiSearch.civet
+{ copyDocCode } from ../../ui/guideCodeCopy.civet
 s from ./ApiPage.module.sass
 
 export interface ApiPageProps
@@ -15,6 +16,7 @@ export ApiPage = (props: ApiPageProps) =>
   [query, setQuery] = createSignal ""
   [active, setActive] = createSignal 0
   [listOpen, setListOpen] = createSignal no
+  [copyStatus, setCopyStatus] = createSignal ""
   entry = => API_GEMS.find(&.gem is props.gem)!
   results = => searchApi items(), query()
   hrefOf = (item: ApiSearchItem): string => `${apiPath props.gem}${item[3]}`
@@ -86,7 +88,8 @@ export ApiPage = (props: ApiPageProps) =>
       >Classes and methods
       <nav #api-lists .{s.lists} aria-label="API reference" data-open={listOpen() ? "true" : "false"} data-api-nav innerHTML=props.nav>
     <div .{s.main}>
-      <article .guide .api data-api-body innerHTML=props.body>
+      <article .guide .api data-api-body innerHTML=props.body onClick={(ev) => void copyDocCode ev, setCopyStatus}>
+      <span .visually-hidden aria-live="polite" aria-atomic="true">{copyStatus()}
       <p .{s.source}>
         <a href=`${entry().repo}/tree/${entry().tag}` rel="noopener noreferrer">
           <span>{`Source of ${props.gem} ${entry().tag}`}

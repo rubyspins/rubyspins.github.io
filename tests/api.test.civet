@@ -32,6 +32,7 @@ describe "API reference", =>
       [{ name: "Spinoff::Dataset", file: "Spinoff/Dataset.html" }]
     expect(page.title).toBe "Spinoff::Dataset — spin-off API"
     expect(page.body).toContain '<span class="tok-method">all</span> = <span class="tok-number">1</span>'
+    expect(page.body).toContain "data-copy-code"
     expect(page.body).not.toContain "ruby-"
     expect(page.body.indexOf "Every row.").toBeLessThan page.body.indexOf("<summary>Source")
     expect(page.nav).toContain 'href="#method-i-all"'

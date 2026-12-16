@@ -1,7 +1,9 @@
+{ createSignal } from solid-js
 ExternalLink from lucide-solid/icons/external-link
 { GUIDES, GUIDE_REPOS, guidePath } from ../../data/guides.civet
 type { ProjectSlug } from ../../domain/routes.civet
 type { PagesCopy } from ../../i18n/pages.civet
+{ copyDocCode } from ../../ui/guideCodeCopy.civet
 { ProjectSubnav } from ./ProjectSubnav.civet
 s from ./GuidePage.module.sass
 
@@ -12,6 +14,7 @@ export interface GuidePageProps
   pagesCopy: PagesCopy
 
 export GuidePage = (props: GuidePageProps) =>
+  [copyStatus, setCopyStatus] = createSignal ""
   categories = => props.pagesCopy[props.project].docs.categories
   guideFor = (docKey: string) => GUIDES[props.project].find &.docKey is docKey
   sourceUrl = =>
@@ -46,7 +49,8 @@ export GuidePage = (props: GuidePageProps) =>
             : null
         }
       <div .{s.main}>
-        <article .guide data-guide-body innerHTML=props.html>
+        <article .guide data-guide-body innerHTML=props.html onClick={(ev) => void copyDocCode ev, setCopyStatus}>
+        <span .visually-hidden aria-live="polite" aria-atomic="true">{copyStatus()}
         <p .{s.source}>
           <a href=sourceUrl() rel="noopener noreferrer">
             <span>{props.pagesCopy.actions.guideSource}

@@ -5,6 +5,7 @@
 { GUIDES, GUIDE_REPOS, guidePath } from ../data/guides.civet
 type { ProjectSlug } from ../domain/routes.civet
 { highlightRuby } from ../domain/rubyHighlight.civet
+{ wrapDocCode } from ./codeFrame.civet
 { escapeHtml } from ./seo.civet
 
 export interface RenderedGuide
@@ -59,7 +60,7 @@ export renderGuide = (project: ProjectSlug, file: string, markdown: string): Ren
 
   renderer.code = (token: Tokens.Code): string =>
     language = (token.lang ?? "").split(" ")[0]!
-    `<pre tabindex="0"><code>${highlight token.text, language}</code></pre>\n`
+    `${wrapDocCode highlight(token.text, language), language}\n`
 
   renderer.link = (token: Tokens.Link): string =>
     url = resolveGuideLink project, file, token.href
