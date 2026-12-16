@@ -1,0 +1,28 @@
+# Finds classes, methods and constants in a gem's generated search index.
+
+# Name, full name, kind, and path under the gem's API directory.
+export type ApiSearchItem = readonly [name: string, fullName: string, kind: string, path: string]
+
+rank := (item: ApiSearchItem, query: string): number =>
+  name := item[0].toLowerCase()
+  full := item[1].toLowerCase()
+  if name is query or full is query
+    0
+  else if name.startsWith query
+    1
+  else if name.includes query
+    2
+  else if full.includes query
+    3
+  else
+    4
+
+export searchApi = (items: readonly ApiSearchItem[], text: string, limit: number = 10): ApiSearchItem[] =>
+  query := text.trim().toLowerCase()
+  return [] unless query
+  items
+    .map (item) => { item, score: rank(item, query) }
+    .filter &.score < 4
+    .sort (a, b) => a.score - b.score or a.item[1].length - b.item[1].length
+    .slice 0, limit
+    .map &.item

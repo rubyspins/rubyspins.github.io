@@ -1,11 +1,11 @@
 # Server-renders the full page markup for one route and locale during static prerendering.
 { renderToStream } from @solidjs/web
 App from ../app/App.civet
-type { GuideView } from ../app/ProjectApp.civet
+type { ApiView, GuideView } from ../app/ProjectApp.civet
 type { PageId } from ../domain/routes.civet
 type { Locale } from ../i18n/index.civet
 { cleanMarkup } from ./seo.civet
 
-export renderPage = async (locale: Locale, page: PageId = "home", guide?: GuideView): Promise<string> =>
-  html := await renderToStream (=> <App {locale, page, guide} />), { noScripts: true }
+export renderPage = async (locale: Locale, page: PageId = "home", guide?: GuideView, api?: ApiView): Promise<string> =>
+  html := await renderToStream (=> <App {locale, page, guide, api} />), { noScripts: true }
   cleanMarkup html

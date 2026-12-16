@@ -1,0 +1,147 @@
+// API reference layout: search and lists beside the article, above it on small screens.
+@use "../../styles/abstracts/breakpoints" as *
+
+.layout
+  display: grid
+  gap: 1.75rem
+  padding-block: 2rem 3.5rem
+  +desktop
+    grid-template-columns: 14rem minmax(0, 1fr)
+    gap: 2.5rem
+    align-items: start
+
+.side
+  min-inline-size: 0
+  +desktop
+    position: sticky
+    top: calc(var(--header-height) + 1.5rem)
+    display: flex
+    flex-direction: column
+    max-block-size: calc(100vh - var(--header-height) - 3rem)
+
+.gem
+  margin: 0 0 0.75rem
+  a
+    color: var(--text)
+    font-weight: 700
+    text-decoration: none
+
+.version
+  margin-inline-start: 0.45rem
+  color: var(--text-subtle)
+  font-size: 0.85rem
+
+.search
+  position: relative
+
+.input
+  box-sizing: border-box
+  inline-size: 100%
+  min-block-size: 2.75rem
+  padding: 0.5rem 0.8rem
+  border: 1px solid var(--border-strong)
+  border-radius: var(--radius-sm)
+  background: var(--surface)
+  color: var(--text)
+  font: inherit
+  font-size: 1rem
+  +desktop
+    font-size: 0.9rem
+  &::placeholder
+    color: var(--text-subtle)
+    opacity: 1
+
+.results
+  position: absolute
+  z-index: 20
+  inset-block-start: calc(100% + 0.35rem)
+  inset-inline-start: 0
+  inline-size: 100%
+  margin: 0
+  padding: 0.35rem
+  border: 1px solid var(--border-strong)
+  border-radius: var(--radius-sm)
+  background: var(--surface)
+  box-shadow: var(--shadow-card)
+  list-style: none
+  +desktop
+    inline-size: 24rem
+  &[hidden]
+    display: none
+  a
+    display: block
+    padding: 0.45rem 0.6rem
+    border-radius: 0.35rem
+    color: var(--text)
+    font-family: var(--font-mono)
+    font-size: 0.84rem
+    overflow-wrap: anywhere
+    text-decoration: none
+    &:hover
+      background: var(--surface-elevated)
+  [aria-selected="true"] a
+    background: var(--accent-soft)
+    color: var(--accent-text)
+
+.listBtn
+  inline-size: 100%
+  min-block-size: 2.75rem
+  margin-block-start: 0.6rem
+  border: 1px solid var(--border-strong)
+  border-radius: var(--radius-sm)
+  background: var(--surface-elevated)
+  color: var(--text)
+  font: inherit
+  font-size: 0.92rem
+  font-weight: 600
+  cursor: pointer
+  +desktop
+    display: none
+
+.lists
+  margin-block-start: 1.25rem
+  overflow-y: auto
+  &[data-open="false"]
+    display: none
+    +desktop
+      display: block
+  h2
+    margin: 0 0 0.35rem
+    color: var(--text-subtle)
+    font-size: 0.78rem
+    font-weight: 700
+    letter-spacing: 0
+  section + section
+    margin-block-start: 1.25rem
+  ul
+    margin: 0
+    padding: 0
+    list-style: none
+  a
+    display: block
+    padding: 0.3rem 0.65rem
+    border-radius: var(--radius-sm)
+    color: var(--text-muted)
+    font-size: 0.88rem
+    overflow-wrap: anywhere
+    text-decoration: none
+    &:hover
+      background: var(--surface-elevated)
+      color: var(--text)
+    &[aria-current="page"]
+      background: var(--accent-soft)
+      color: var(--accent-text)
+      font-weight: 600
+
+.main
+  min-inline-size: 0
+
+.source
+  margin-block-start: 2.5rem
+  padding-block-start: 1rem
+  border-block-start: 1px solid var(--border)
+  font-size: 0.9rem
+  a
+    display: inline-flex
+    align-items: center
+    gap: 0.35rem

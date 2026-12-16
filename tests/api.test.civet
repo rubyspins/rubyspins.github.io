@@ -1,0 +1,52 @@
+{ describe, expect, it } from vitest
+{ API_GEMS, parseApiPath } from ../src/data/apiGems.civet
+{ searchApi, type ApiSearchItem } from ../src/domain/apiSearch.civet
+{ renderApiPage, resolveApiLink } from ../src/prerender/apiReference.civet
+
+entry := API_GEMS.find(&.gem is "spin-off")!
+source := { entry, file: "Spinoff/Dataset.html", files: new Set(["index.html", "Spinoff.html", "Spinoff/Dataset.html"]) }
+
+describe "API reference", =>
+  it "keeps links on the site, or sends them to the tagged file", =>
+    expect(resolveApiLink source, "../Spinoff.html#method-c-open").toBe "/api/spin-off/Spinoff.html#method-c-open"
+    expect(resolveApiLink source, "../index.html").toBe "/api/spin-off/"
+    index := { ...source, file: "index.html" }
+    expect(resolveApiLink index, "docs/migrations_md.html").toBe "/spinoff/docs/migrations/"
+    expect(resolveApiLink index, "CHANGELOG_md.html").toBe `${entry.repo}/blob/${entry.tag}/CHANGELOG.md`
+    expect(resolveApiLink index, "https://example.com/").toBe "https://example.com/"
+
+  it "shows a class with the site's colours and the source below the description", =>
+    page := renderApiPage
+      {
+        ...source
+        html: """
+          <nav id="sidebar-navigation" hidden><span class="nav-section-title">Instance Methods</span></summary>
+          <ul class="nav-list"><li ><a href="#method-i-all">all</a></li></ul></details></nav>
+          <main role="main"><h1 id="c" class="page-title"><span class="page-title-name">Spinoff::Dataset</span></h1>
+          <section><div id="method-i-all" class="method-detail anchor-link "><div class="method-controls"><details><summary>Source</summary></details>
+          </div><div class="method-source-code" id="all-source"><pre class="ruby"><span class="ruby-keyword">def</span> <span class="ruby-identifier">all</span> = <span class="ruby-value">1</span></pre></div>
+          <div class="method-description"><p>Every row.</p></div>
+          </div></section></main>
+        """
+      }
+      [{ name: "Spinoff::Dataset", file: "Spinoff/Dataset.html" }]
+    expect(page.title).toBe "Spinoff::Dataset — spin-off API"
+    expect(page.body).toContain '<span class="tok-method">all</span> = <span class="tok-number">1</span>'
+    expect(page.body).not.toContain "ruby-"
+    expect(page.body.indexOf "Every row.").toBeLessThan page.body.indexOf("<summary>Source")
+    expect(page.nav).toContain 'href="#method-i-all"'
+    expect(page.nav).toContain 'href="/api/spin-off/Spinoff/Dataset.html" aria-current="page"'
+
+  it "finds the gem of an API path", =>
+    expect(parseApiPath("/api/spin-off/Spinoff/Dataset.html")?.gem).toBe "spin-off"
+    expect(parseApiPath "/api/unknown/").toBeNull()
+    expect(parseApiPath "/gems/").toBeNull()
+
+  it "puts exact names first in search", =>
+    items: ApiSearchItem[] := [
+      ["where_enum", "Spinoff::Model::where_enum", "class_method", "a"]
+      ["where", "Spinoff::Dataset#where", "instance_method", "b"]
+      ["join", "Spinoff::Dataset#join", "instance_method", "c"]
+    ]
+    expect(searchApi(items, " Where ").map &[3]).toEqual ["b", "a"]
+    expect(searchApi items, " ").toEqual []

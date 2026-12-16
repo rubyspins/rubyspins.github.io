@@ -1,4 +1,5 @@
 { render } from @solidjs/web
+{ parseApiPath } from ./data/apiGems.civet
 { parseGuidePath } from ./data/guides.civet
 { parseRoute, type PageId } from ./domain/routes.civet
 import ./styles/index.sass
@@ -7,17 +8,28 @@ root = document.getElementById "root"
 throw new Error "#root element missing" unless root?
 { locale, page } := parseRoute window.location.pathname
 guide := parseGuidePath window.location.pathname
+api := parseApiPath window.location.pathname
+
+# Generated pages hold their content already, so it is not shipped twice.
+prerendered := (name: string): string => document.querySelector(`[${name}]`)?.innerHTML ?? ""
+scrollToHash := =>
+  document.getElementById(decodeURIComponent window.location.hash.slice 1)?.scrollIntoView() if window.location.hash
 
 mount := async =>
-  if guide?
-    # The article is already in the prerendered page, so it is not shipped twice.
-    html := document.querySelector("[data-guide-body]")?.innerHTML ?? ""
+  if api?
+    view := { gem: api.gem, nav: prerendered("data-api-nav"), body: prerendered("data-api-body") }
+    { ProjectApp } := await import("./app/ProjectApp.civet")
+    root.replaceChildren()
+    render (=> <ProjectApp locale="en" page="gems" api=view />), root
+    scrollToHash()
+  else if guide?
+    html := prerendered "data-guide-body"
     { ProjectApp } := await import("./app/ProjectApp.civet")
     root.replaceChildren()
     render
       => <ProjectApp locale="en" page={guide.project is "road" ? "road-docs" : "spinoff-docs"} guide={{ ...guide, html }}>
       root
-    document.getElementById(decodeURIComponent window.location.hash.slice 1)?.scrollIntoView() if window.location.hash
+    scrollToHash()
   else if page is "home"
     { HomeApp } := await import("./app/HomeApp.civet")
     root.replaceChildren()
