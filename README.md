@@ -21,7 +21,7 @@ pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 - **Code snippets & report templates:** Edit `src/data/codeExamples.civet`.
 - **English & Japanese copy:** Edit `src/i18n/en.civet` and `src/i18n/ja.civet` together (`SiteCopy` typechecks key parity).
 
-- **Guides and API reference:** Guides are each gem's own `docs/*.md`, listed in `src/data/guides.civet`. The API reference is RDoc output (needs Ruby and `bundle install`). Both are built from the release tags in `src/data/versions.civet` and `src/data/apiGems.civet`. To preview unreleased docs, point `ROAD_DOCS` or `SPINOFF_DOCS` at a checkout and run `bin/build`.
+- **Guides and API reference:** Guides are each gem's own `docs/*.md`, listed in `src/data/guides.civet`. The API reference is RDoc output shown in the site's own layout (needs Ruby and `bundle install`). Both are built from the release tags in `src/data/versions.civet` and `src/data/apiGems.civet`. To preview unreleased docs, point `ROAD_DOCS` or `SPINOFF_DOCS` at a checkout and run `bin/build`.
 
 ## Regenerating the 3D Cut Ruby & Stills (Blender)
 
@@ -35,7 +35,7 @@ pnpm run assets:ruby
 
 ## Publishing & Domain Setup
 
-See [docs/publishing.md](docs/publishing.md) for the GitHub Pages deployment guide, `rubyspins.org` domain verification, HTTPS, rollback steps, and the owner launch checklist. Publishing is intentionally left disabled until owner approval.
+See [docs/publishing.md](docs/publishing.md) for the GitHub Pages deployment guide, `rubyspins.org` domain verification, HTTPS, rollback steps, and the owner launch checklist. Merging to `main` deploys the site.
 
 ## License
 

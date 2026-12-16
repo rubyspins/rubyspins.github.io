@@ -1,30 +1,20 @@
 #!/usr/bin/env node
-# Generates each gem's API reference with RDoc from its release tag into dist/api/GEM/.
+# Runs RDoc on each gem's release tag into .cache/api/GEM. The prerender step puts the result in the site's layout.
 { execFileSync } from node:child_process
-{ mkdirSync, readdirSync, readFileSync, writeFileSync } from node:fs
+{ rmSync } from node:fs
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
 { API_GEMS } from ../src/data/apiGems.civet
 { sourceAt } from ./docs_source.civet
 
 ROOT := dirname dirname fileURLToPath import.meta.url
-OUT := resolve ROOT, "dist", "api"
-BACK := '<a href="/gems/" style="position:fixed;right:1rem;bottom:1rem;z-index:99;padding:.5rem .9rem;border-radius:99px;background:#be123c;color:#fff;font:600 .85rem system-ui;text-decoration:none">← Ruby Spins</a>'
+OUT := resolve ROOT, ".cache", "api"
 
-htmlFiles := (dir: string): string[] =>
-  readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter &.endsWith(".html")
-    .map (rel) => join dir, rel
-
-mkdirSync OUT, { recursive: true }
+rmSync OUT, { recursive: true, force: true }
 for { gem, repo, tag, envVar } of API_GEMS
   source := sourceAt repo, tag, envVar
-  out := join OUT, gem
   execFileSync "bundle", [
-    "exec", "rdoc", "--quiet", "--force-output", "--root", source, "--op", out
-    "--title", `${gem} ${tag} API`, "--main", "README.md", "README.md", "lib"
+    "exec", "rdoc", "--quiet", "--force-output", "--root", source, "--op", join(OUT, gem)
+    "--title", gem, "--main", "README.md", "README.md", "lib"
   ], { cwd: source, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, BUNDLE_GEMFILE: join(ROOT, "Gemfile") } }
-  for file of htmlFiles out
-    html := readFileSync file, "utf8"
-    writeFileSync file, html.replace("</body>", => `${BACK}</body>`)
   console.log `API reference: ${gem} ${tag}`

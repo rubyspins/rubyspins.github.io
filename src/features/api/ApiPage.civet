@@ -1,0 +1,89 @@
+# A gem's API reference: generated lists and search beside the generated article.
+{ createSignal } from solid-js
+ExternalLink from lucide-solid/icons/external-link
+{ API_GEMS, apiPath } from ../../data/apiGems.civet
+{ searchApi, type ApiSearchItem } from ../../domain/apiSearch.civet
+s from ./ApiPage.module.sass
+
+export interface ApiPageProps
+  gem: string
+  nav: string
+  body: string
+
+export ApiPage = (props: ApiPageProps) =>
+  [items, setItems] := createSignal<readonly ApiSearchItem[]> []
+  [query, setQuery] := createSignal ""
+  [active, setActive] := createSignal 0
+  [listOpen, setListOpen] := createSignal false
+  entry := => API_GEMS.find(&.gem is props.gem)!
+  results := => searchApi items(), query()
+  hrefOf := (item: ApiSearchItem): string => `${apiPath props.gem}${item[3]}`
+  asked = false
+
+  load := async : Promise<void> =>
+    return if asked
+    asked = true
+    try
+      response := await fetch `${apiPath props.gem}search.json`
+      setItems await response.json() as ApiSearchItem[]
+    catch
+      asked = false
+
+  onKeyDown := (ev: KeyboardEvent): void =>
+    count := results().length
+    switch ev.key
+      when "ArrowDown", "ArrowUp"
+        return if count is 0
+        ev.preventDefault()
+        setActive (active() + (ev.key is "ArrowDown" ? 1 : count - 1)) % count
+      when "Enter"
+        found := results()[active()]
+        return unless found?
+        ev.preventDefault()
+        setQuery ""
+        window.location.assign hrefOf found
+      when "Escape"
+        setQuery ""
+
+  <div #main-content .container .{s.layout}>
+    <aside .{s.side}>
+      <p .{s.gem}>
+        <a href=apiPath(props.gem)!>{props.gem}
+        <span .{s.version}>{entry().tag}
+      <div .{s.search}>
+        <input
+          .{s.input}
+          type="search"
+          role="combobox"
+          aria-label=`Search ${props.gem}`
+          aria-autocomplete="list"
+          aria-controls="api-results"
+          aria-expanded={results().length > 0 ? "true" : "false"}
+          aria-activedescendant={results().length > 0 ? `api-result-${active()}` : undefined}
+          placeholder="Search"
+          autocomplete="off"
+          spellcheck="false"
+          value=query()
+          onFocus={=> void load()}
+          onInput={(ev) => { setActive(0); setQuery(ev.currentTarget.value) }}
+          onKeyDown=onKeyDown
+        >
+        <ul #api-results .{s.results} role="listbox" aria-label="Search results" hidden={results().length is 0}>
+          {results().map (item, idx) =>
+            <li #{`api-result-${idx}`} role="option" aria-selected={idx is active() ? "true" : "false"}>
+              <a href=hrefOf(item) tabindex="-1" onClick={=> setQuery ""}>{item[1]}
+          }
+      <button
+        type="button"
+        .{s.listBtn}
+        aria-expanded={listOpen() ? "true" : "false"}
+        aria-controls="api-lists"
+        onClick={=> setListOpen not listOpen()}
+      >Classes and methods
+      <nav #api-lists .{s.lists} aria-label="API reference" data-open={listOpen() ? "true" : "false"} data-api-nav innerHTML=props.nav>
+    <div .{s.main}>
+      <article .guide .api data-api-body innerHTML=props.body>
+      <p .{s.source}>
+        <a href=`${entry().repo}/tree/${entry().tag}` rel="noopener noreferrer">
+          <span>{`Source of ${props.gem} ${entry().tag}`}
+          <ExternalLink size=14 aria-hidden="true">

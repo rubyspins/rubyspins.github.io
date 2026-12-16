@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 # Prerenders all English and Japanese routes (home + Spin Road & Spinoff pages) into dist/,
 # ensuring complete static HTML, navigation, per-page hreflang, og:image, sitemap, and no-JS support.
-{ mkdirSync, readFileSync, writeFileSync } from node:fs
+{ mkdirSync, readdirSync, readFileSync, writeFileSync } from node:fs
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
 { createServer } from vite
@@ -31,6 +31,8 @@ try
   { ALL_GEMS, GEMS_COPY } := await server.ssrLoadModule "/src/data/gems.civet"
   { GUIDES, GUIDE_REPOS, guidePath } := await server.ssrLoadModule "/src/data/guides.civet"
   { renderGuide } := await server.ssrLoadModule "/src/prerender/markdown.civet"
+  { API_GEMS } := await server.ssrLoadModule "/src/data/apiGems.civet"
+  { apiFilePath, renderApiPage } := await server.ssrLoadModule "/src/prerender/apiReference.civet"
   { VERSIONS } := await server.ssrLoadModule "/src/data/versions.civet"
 
   metaForRoute := (locale: Locale, page: PageId): { title: string, description: string, jsonLd: object } =>
@@ -184,6 +186,31 @@ try
       writeFileSync dest, html
       guidePaths.push path
 
+  # RDoc's pages (scripts/build_api.civet), shown in the site's own layout.
+  apiPaths: string[] := []
+  for entry of API_GEMS
+    source := resolve ROOT, ".cache", "api", entry.gem
+    files := new Set<string> readdirSync(source, { recursive: true, encoding: "utf8" }).filter(&.endsWith ".html")
+    { index } := JSON.parse readFileSync(join(source, "js", "search_data.js"), "utf8").replace(/^var search_data = /, "").replace(/;\s*$/, "")
+    names := index
+      .filter (item: { type: string }) => item.type is "class" or item.type is "module"
+      .map (item: { full_name: string, path: string }) => { name: item.full_name, file: item.path }
+      .sort (a: { name: string }, b: { name: string }) => a.name < b.name ? -1 : 1
+    for file of files
+      page := renderApiPage { entry, file, files, html: readFileSync(join(source, file), "utf8") }, names
+      path := apiFilePath entry.gem, file
+      markup := await renderPage "en", "gems", undefined, { gem: entry.gem, nav: page.nav, body: page.body }
+      html := withPageMeta
+        withRoot guideShell, markup
+        { locale: "en", path, enPath: path, jaPath: null, title: page.title, description: page.description, image: ogImageForPage "gems" }
+        SITE_ORIGIN
+      dest := join DIST, "api", entry.gem, file
+      mkdirSync dirname(dest), { recursive: true }
+      writeFileSync dest, html
+      apiPaths.push path
+    search := index.map (item: { name: string, full_name: string, type: string, path: string }) => [item.name, item.full_name, item.type, item.path]
+    writeFileSync join(DIST, "api", entry.gem, "search.json"), JSON.stringify search
+
   notFoundHtml := """
     <!doctype html>
     <html lang="en">
@@ -209,11 +236,11 @@ try
   """
   sitemapPairs := ALL_PAGES.map (page: PageId) =>
     { enPath: routePath(page, "en"), jaPath: routePath(page, "ja") }
-  guidePairs := guidePaths.map (enPath) => { enPath, jaPath: null }
+  guidePairs := [...guidePaths, ...apiPaths].map (enPath) => { enPath, jaPath: null }
   writeFileSync join(DIST, "404.html"), notFoundHtml
   writeFileSync join(DIST, "sitemap.xml"), buildSitemap(SITE_ORIGIN, [...sitemapPairs, ...guidePairs])
   writeFileSync join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
   writeFileSync join(DIST, ".nojekyll"), ""
-  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes and ${guidePaths.length} guides into ${DIST}`
+  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes and ${guidePaths.length} guides and ${apiPaths.length} API pages into ${DIST}`
 finally
   await server.close()

@@ -1,0 +1,137 @@
+# Turns one page RDoc generated into the parts the site shows: its sidebar lists and its article,
+# with the site's syntax classes and absolute links. RDoc's own theme is not used.
+{ posix } from node:path
+{ apiPath, type ApiGem } from ../data/apiGems.civet
+{ GUIDES, guidePath } from ../data/guides.civet
+{ escapeHtml } from ./seo.civet
+
+export interface ApiSource
+  entry: ApiGem
+  # Path under the gem's API directory, such as "Spinoff/Dataset.html".
+  file: string
+  # Every file RDoc generated for the gem.
+  files: ReadonlySet<string>
+  html: string
+
+export interface RenderedApiPage
+  title: string
+  description: string
+  nav: string
+  body: string
+
+between := (html: string, open: RegExp, close: string): string =>
+  found := open.exec html
+  return "" unless found?
+  start := found.index + found[0].length
+  html.slice start, html.indexOf(close, start)
+
+plain := (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replaceAll "&lt;", "<"
+    .replaceAll "&gt;", ">"
+    .replaceAll "&quot;", '"'
+    .replaceAll "&amp;", "&"
+    .replace(/\s+/g, " ")
+    .trim()
+
+# "Spinoff/Dataset.html" -> "/api/spin-off/Spinoff/Dataset.html"
+export apiFilePath = (gem: string, file: string): string =>
+  file is "index.html" ? `/api/${gem}/` : `/api/${gem}/${file}`
+
+export resolveApiLink = (source: Pick<ApiSource, "entry" | "file" | "files">, href: string): string =>
+  return href if /^(?:[a-z]+:|#|\/)/i.test href
+  { entry, file, files } := source
+  [target, hash] := href.split "#"
+  anchor := hash? ? `#${hash}` : ""
+  # RDoc rewrites docs/guide.md to docs/guide_md.html, whether or not it generated that page.
+  path := posix.normalize(posix.join posix.dirname(file), target!)
+  return `${apiFilePath entry.gem, path}${anchor}` if files.has path
+  # A README link to a file in the repository.
+  repoPath := path.replace /_(md|rb|sh|txt)\.html$/, ".$1"
+  for project of ["road", "spinoff"] as const
+    continue unless entry.gem is (project is "road" ? "spin-road" : "spin-off")
+    guide := GUIDES[project].find &.file is repoPath
+    return `${guidePath project, guide.slug}${anchor}` if guide?
+  `${entry.repo}/${repoPath.endsWith("/") ? "tree" : "blob"}/${entry.tag}/${repoPath}${anchor}`
+
+withLinks := (source: ApiSource, html: string): string =>
+  html.replace /<a href="([^"]*)"/g, (_all, href: string) =>
+    url := resolveApiLink source, href
+    rel := url.startsWith("http") ? ' rel="noopener noreferrer"' : ""
+    `<a href="${url}"${rel}`
+
+TOKENS: Record<string, string> :=
+  keyword: "keyword"
+  string: "string"
+  regexp: "string"
+  constant: "constant"
+  comment: "comment"
+  operator: "operator"
+  ivar: "param"
+
+withTokens := (html: string): string =>
+  html
+    .replace(/(<span class="ruby-keyword">def<\/span> )<span class="ruby-identifier">([^<]*)<\/span>/g, '$1<span class="tok-method">$2</span>')
+    .replace /<span class="ruby-([a-z]+)">([\s\S]*?)<\/span>/g, (_all, kind: string, text: string) =>
+      # RDoc marks numbers, symbols and hash labels all as values.
+      name := kind is "value" ? (/^[\d-]/.test(text) ? "number" : "symbol") : TOKENS[kind]
+      name? ? `<span class="tok-${name}">${text}</span>` : text
+
+# A method's source goes below its description, closed.
+withSources := (html: string): string =>
+  html
+    .replace(/<div class="method-controls">[\s\S]*?<\/details>\s*<\/div>/g, "")
+    .replace(
+      /<div class="method-source-code"[^>]*>\s*<pre[^>]*>([\s\S]*?)<\/pre>\s*<\/div>(\s*<div class="method-description">[\s\S]*?)(\s*<\/div>\s*(?=<div id="(?:method|attribute)|<\/section>))/g
+      '$2<details class="method-source"><summary>Source</summary><pre tabindex="0"><code>$1</code></pre></details>$3'
+    )
+
+# RDoc links each heading to itself, which nests links when the heading holds one.
+withHeadings := (html: string): string =>
+  html
+    .replace(/<(h[1-6]) id="([^"]*)"([^>]*)><a href="#[^"]*">([\s\S]*?)<\/a><\/\1>/g, "<$1 id=\"$2\"$3>$4</$1>")
+    .replace(/<h1([^>]*)>([\s\S]*?)<\/h1>/g, (_all, attrs: string, inner: string) => `<h1${attrs}>${inner.replace(/<\/?(?:a|code)\b[^>]*>/g, "")}</h1>`)
+    # A comment line starting with "=" reads as a title to RDoc; a page keeps only its own.
+    .replace(/<h1 id="method-[^"]*">([\s\S]*?)<\/h1>/g, "<p>$1</p>")
+    .replace(/<header>\s*<h3([^>]*)>([\s\S]*?)<\/h3>\s*<\/header>/g, "<h2$1>$2</h2>")
+
+section := (title: string, list: string): string =>
+  `<section><h2>${title}</h2>${list}</section>`
+
+# The lists of methods in RDoc's sidebar, or a README's sections.
+pageLists := (sidebar: string, body: string): string =>
+  lists := for m of sidebar.matchAll /<span class="nav-section-title">([^<]*)<\/span>[\s\S]*?<\/summary>\s*([\s\S]*?)\s*<\/details>/g
+    continue unless /Methods$/.test m[1]!
+    section m[1]!, m[2]!.replace(/<ul[^>]*>/, '<ul role="list">').replace(/<li\s*>/g, "<li>")
+  return lists.join "" if lists.length > 0 or /class="page-title-name"/.test body
+  items := for m of body.matchAll /<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g
+    `<li><a href="#${m[1]}">${escapeHtml plain m[2]!}</a></li>`
+  items.length > 0 ? section("On this page", `<ul role="list">${items.join ""}</ul>`) : ""
+
+# Classes and modules, flat and by full name, with the current page marked.
+export classList = (source: ApiSource, names: readonly { name: string, file: string }[]): string =>
+  items := names.map ({ name, file }) =>
+    current := file is source.file ? ' aria-current="page"' : ""
+    `<li><a href="${apiFilePath source.entry.gem, file}"${current}>${escapeHtml name}</a></li>`
+  section "Classes and modules", `<ul role="list">${items.join ""}</ul>`
+
+export renderApiPage = (source: ApiSource, names: readonly { name: string, file: string }[]): RenderedApiPage =>
+  { html, entry } := source
+  main := between html, /<main[^>]*>/, "</main>"
+  throw new Error `${entry.gem} ${source.file}: RDoc page has no <main>` unless main
+  body := withLinks source, withTokens withHeadings withSources main
+    .replace(/<span id="5Buntitled-5D" class="legacy-anchor"><\/span>/g, "")
+    .replace(/<pre class="ruby">([\s\S]*?)<\/pre>/g, '<pre tabindex="0"><code>$1</code></pre>')
+    .replace(/<pre(?: class="[a-z]+")?>(?!<code)([\s\S]*?)<\/pre>/g, '<pre tabindex="0"><code>$1</code></pre>')
+    .replace(/<table[\s\S]*?<\/table>/g, '<div class="guide-table" tabindex="0">$&</div>')
+    .replace(/<div class="method-description">\s*<\/div>/g, '<div class="method-description"></div>')
+  nav := pageLists(between(html, /<nav id="sidebar-navigation"[^>]*>/, "</nav>"), body) + classList source, names
+  heading := plain body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?[1] ?? entry.gem
+  intro := plain body.match(/<p>([\s\S]*?)<\/p>/)?[1] ?? ""
+  {
+    title: source.file is "index.html" ? `${entry.gem} API` : `${heading} — ${entry.gem} API`
+    description: (intro or `${heading}: API reference for ${entry.gem} ${entry.tag}.`).slice 0, 160
+    nav
+    body
+  }

@@ -1,0 +1,66 @@
+// Class pages from RDoc (src/prerender/apiReference.civet), on top of the guide styles.
+
+.api
+  .breadcrumb
+    display: flex
+    flex-wrap: wrap
+    margin: 0 0 0.75rem
+    padding: 0
+    color: var(--text-subtle)
+    font-size: 0.9rem
+    list-style: none
+    li
+      margin: 0
+  .page-title-kind
+    display: block
+    margin-block-end: 0.35rem
+    color: var(--accent-text)
+    font-size: 0.85rem
+    font-weight: 650
+    letter-spacing: 0
+  .page-title-name
+    overflow-wrap: anywhere
+  [id]
+    scroll-margin-top: calc(var(--header-height) + 1.5rem)
+
+  .method-detail
+    padding-block: 1.1rem
+    border-block-start: 1px solid var(--border)
+    &:target
+      border-block-start-color: var(--accent-text)
+  .method-heading a
+    color: var(--text)
+    font-family: var(--font-mono)
+    font-size: 0.92rem
+    text-decoration: none
+    &:hover .method-name
+      text-decoration: underline
+  .method-name
+    font-weight: 700
+  .method-args, .attribute-access-type
+    color: var(--text-muted)
+  .method-description
+    margin-block-start: 0.5rem
+    &:empty
+      display: none
+    > :last-child
+      margin-block-end: 0
+  .method-source
+    margin-block-start: 0.6rem
+    summary
+      inline-size: fit-content
+      color: var(--text-subtle)
+      font-size: 0.85rem
+      cursor: pointer
+      &:hover
+        color: var(--text)
+    pre
+      margin: 0.5rem 0 0
+
+  dt
+    margin-block-start: 0.9rem
+    font-family: var(--font-mono)
+    font-size: 0.92rem
+    font-weight: 700
+  dd
+    margin: 0.25rem 0 0

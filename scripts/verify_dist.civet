@@ -50,19 +50,31 @@ for rel of requiredFiles
   assert existsSync(join DIST, rel), `Missing required output file: ${rel}`
 
 guidePaths := (["road", "spinoff"] as const).flatMap (project) => GUIDES[project].map (guide) => guidePath project, guide.slug
-apiPaths := API_GEMS.map (entry) => apiPath(entry.gem)!
-validRoutePaths := new Set [...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPaths]
+# Every page of each gem's API reference, with its file in dist/.
+apiPages := new Map API_GEMS.flatMap (entry): [string, string][] =>
+  base := apiPath(entry.gem)!
+  unless existsSync join(DIST, base, "index.html")
+    errors.push `Missing API reference: ${base}`
+    return []
+  readdirSync(join(DIST, base), { recursive: true, encoding: "utf8" })
+    .filter &.endsWith(".html")
+    .map (file): [string, string] => [file is "index.html" ? base : `${base}${file}`, join(DIST, base, file)]
+validRoutePaths := new Set [...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPages.keys()]
 
 idsIn := (html: string): Set<string> => new Set Array.from html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!
 
-for path of apiPaths
-  assert existsSync(join DIST, path, "index.html"), `Missing API reference: ${path}`
+idCache := new Map<string, Set<string>>()
+idsAt := (path: string): Set<string> =>
+  cached := idCache.get path
+  return cached if cached?
+  ids := idsIn readFileSync(apiPages.get(path) ?? join(DIST, path, "index.html"), "utf8")
+  idCache.set path, ids
+  ids
 
-# Guide links must reach a page and, with a hash, a heading on it.
-verifyGuide := (path: string) =>
-  file := join DIST, path, "index.html"
+# Links on guides and API pages must reach a page and, with a hash, a heading on it.
+verifyGenerated := (path: string, file: string) =>
   unless existsSync file
-    errors.push `Missing guide: ${path}`
+    errors.push `Missing page: ${path}`
     return
   html := readFileSync file, "utf8"
   assert (html.match(/<h1[\s>]/g) ?? []).length is 1, `${path}: expected one <h1>`
@@ -73,11 +85,12 @@ verifyGuide := (path: string) =>
     to := target or path
     assert validRoutePaths.has(to), `${path}: broken link ${m[1]}`
     continue unless hash and validRoutePaths.has to
-    ids := idsIn readFileSync(join(DIST, to, "index.html"), "utf8")
-    assert ids.has(decodeURIComponent hash), `${path}: broken anchor ${m[1]}`
+    assert idsAt(to).has(decodeURIComponent hash), `${path}: broken anchor ${m[1]}`
 
 for path of guidePaths
-  verifyGuide path
+  verifyGenerated path, join DIST, path, "index.html"
+for [path, file] of apiPages
+  verifyGenerated path, file
 
 verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
   rel := entry.outFile
@@ -162,4 +175,4 @@ if errors.length > 0
     console.error `  - ${err}`
   process.exit 1
 
-console.log `Verified ${DIST}: ${ALL_STATIC_ROUTES.length} EN/JA routes, ${guidePaths.length} guides, ${apiPaths.length} API references, internal links, anchors, assets, hreflang, og:image, hygiene, and Safari 15 safety passed.`
+console.log `Verified ${DIST}: ${ALL_STATIC_ROUTES.length} EN/JA routes, ${guidePaths.length} guides, ${apiPages.size} API pages, internal links, anchors, assets, hreflang, og:image, hygiene, and Safari 15 safety passed.`
