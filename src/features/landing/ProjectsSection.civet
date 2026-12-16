@@ -20,6 +20,20 @@ ProjectEmblem := (props: { png: string; webp: string }) =>
       loading="lazy"
     >
 
+ProjectBanner := (props: { png: string; webp: string }) =>
+  <div .{s.banner} aria-hidden="true">
+    <picture>
+      <source srcset=props.webp type="image/webp">
+      <img
+        .{s.bannerImg}
+        src=props.png
+        alt=""
+        width="1200"
+        height="600"
+        decoding="async"
+        loading="lazy"
+      >
+
 export ProjectsSection = (props: ProjectsSectionProps) =>
   p := => props.copy.projects
 
@@ -30,6 +44,7 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
 
       <div .{s.grid}>
         <article .{s.card}>
+          <ProjectBanner png="/assets/spin-road-banner.png" webp="/assets/spin-road-banner.webp">
           <div .{s.head}>
             <div .{s.titleGroup}>
               <ProjectEmblem png="/assets/spin-road-logo.png" webp="/assets/spin-road-logo.webp">
@@ -51,6 +66,7 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
               <ExternalLink size=14 aria-hidden="true">
 
         <article .{s.card}>
+          <ProjectBanner png="/assets/spinoff-banner.png" webp="/assets/spinoff-banner.webp">
           <div .{s.head}>
             <div .{s.titleGroup}>
               <ProjectEmblem png="/assets/spinoff-logo.png" webp="/assets/spinoff-logo.webp">
