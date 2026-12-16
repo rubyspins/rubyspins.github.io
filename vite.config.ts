@@ -24,6 +24,7 @@ export default defineConfig({
   ],
   build: {
     target: ["es2020", "safari15"],
+    cssCodeSplit: false,
   },
   test: {
     environment: "happy-dom",

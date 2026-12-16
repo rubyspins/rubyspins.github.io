@@ -1,0 +1,32 @@
+{ createEffect, createSignal } from solid-js
+type { JSX } from @solidjs/web
+{ switchLocaleHref, type PageId } from ../domain/routes.civet
+{ copyFor, type Locale } from ../i18n/index.civet
+{ Header } from ../ui/Header.civet
+{ Footer } from ../ui/Footer.civet
+
+export interface AppShellProps
+  locale: Locale
+  page: PageId
+  children: JSX.Element
+
+export AppShell = (props: AppShellProps) =>
+  copy := => copyFor props.locale
+  targetLocale := => props.locale is "en" ? "ja" : "en"
+
+  [activeHash, setActiveHash] := createSignal ""
+
+  createEffect (=> true), =>
+    return if typeof window is "undefined"
+    syncHash := => setActiveHash window.location.hash
+    syncHash()
+    window.addEventListener "hashchange", syncHash
+    => window.removeEventListener "hashchange", syncHash
+
+  switchHref := => switchLocaleHref props.page, targetLocale(), activeHash()
+
+  <div data-locale=props.locale data-page=props.page>
+    <Header copy=copy() switchHref=switchHref() page=props.page>
+    <main>
+      {props.children}
+    <Footer copy=copy() switchHref=switchHref() page=props.page>

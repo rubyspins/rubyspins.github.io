@@ -1,17 +1,7 @@
-{ createEffect, createSignal } from solid-js
-{ switchLocaleHref, type PageId } from ../domain/routes.civet
-{ copyFor, type Locale } from ../i18n/index.civet
-{ pagesCopyFor } from ../i18n/pages.civet
-{ Header } from ../ui/Header.civet
-{ Footer } from ../ui/Footer.civet
-{ HeroSection } from ../features/landing/HeroSection.civet
-{ ProjectsSection } from ../features/landing/ProjectsSection.civet
-{ PerformanceSection } from ../features/landing/PerformanceSection.civet
-{ MissionSection } from ../features/landing/MissionSection.civet
-{ ContributeSection } from ../features/landing/ContributeSection.civet
-{ ProjectOverviewPage } from ../features/project/ProjectOverviewPage.civet
-{ ProjectStartPage } from ../features/project/ProjectStartPage.civet
-{ ProjectDocsPage } from ../features/project/ProjectDocsPage.civet
+type { PageId } from ../domain/routes.civet
+type { Locale } from ../i18n/index.civet
+{ HomeApp } from ./HomeApp.civet
+{ ProjectApp } from ./ProjectApp.civet
 
 export interface AppProps
   locale?: Locale
@@ -20,47 +10,10 @@ export interface AppProps
 export App = (props: AppProps) =>
   locale := => props.locale ?? "en"
   page := => props.page ?? "home"
-  copy := => copyFor locale()
-  pagesCopy := => pagesCopyFor locale()
-  targetLocale := => locale() is "en" ? "ja" : "en"
 
-  [activeHash, setActiveHash] := createSignal ""
-
-  createEffect (=> true), =>
-    return if typeof window is "undefined"
-    syncHash := => setActiveHash window.location.hash
-    syncHash()
-    window.addEventListener "hashchange", syncHash
-    => window.removeEventListener "hashchange", syncHash
-
-  switchHref := => switchLocaleHref page(), targetLocale(), activeHash()
-
-  renderMain := =>
-    switch page()
-      when "road"
-        <ProjectOverviewPage slug="road" locale=locale() copy=copy() pagesCopy=pagesCopy()>
-      when "road-start"
-        <ProjectStartPage slug="road" locale=locale() copy=copy() pagesCopy=pagesCopy()>
-      when "road-docs"
-        <ProjectDocsPage slug="road" locale=locale() pagesCopy=pagesCopy()>
-      when "spinoff"
-        <ProjectOverviewPage slug="spinoff" locale=locale() copy=copy() pagesCopy=pagesCopy()>
-      when "spinoff-start"
-        <ProjectStartPage slug="spinoff" locale=locale() copy=copy() pagesCopy=pagesCopy()>
-      when "spinoff-docs"
-        <ProjectDocsPage slug="spinoff" locale=locale() pagesCopy=pagesCopy()>
-      else
-        <>
-          <HeroSection copy=copy()>
-          <ProjectsSection copy=copy()>
-          <PerformanceSection copy=copy()>
-          <MissionSection copy=copy()>
-          <ContributeSection copy=copy()>
-
-  <div data-locale=locale() data-page=page()>
-    <Header copy=copy() switchHref=switchHref() page=page()>
-    <main>
-      {renderMain()}
-    <Footer copy=copy() switchHref=switchHref() page=page()>
+  if page() is "home"
+    <HomeApp locale=locale()>
+  else
+    <ProjectApp locale=locale() page={page() as Exclude<PageId, "home">}>
 
 export default App

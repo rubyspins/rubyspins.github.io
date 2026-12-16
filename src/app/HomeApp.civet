@@ -1,0 +1,22 @@
+{ copyFor, type Locale } from ../i18n/index.civet
+{ HeroSection } from ../features/landing/HeroSection.civet
+{ ProjectsSection } from ../features/landing/ProjectsSection.civet
+{ PerformanceSection } from ../features/landing/PerformanceSection.civet
+{ MissionSection } from ../features/landing/MissionSection.civet
+{ ContributeSection } from ../features/landing/ContributeSection.civet
+{ AppShell } from ./AppShell.civet
+
+export interface HomeAppProps
+  locale: Locale
+
+export HomeApp = (props: HomeAppProps) =>
+  copy := => copyFor props.locale
+
+  <AppShell locale=props.locale page="home">
+    <HeroSection copy=copy()>
+    <ProjectsSection copy=copy()>
+    <PerformanceSection copy=copy()>
+    <MissionSection copy=copy()>
+    <ContributeSection copy=copy()>
+
+export default HomeApp
