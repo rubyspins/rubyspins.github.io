@@ -1,0 +1,52 @@
+{ describe, expect, it, afterEach } from vitest
+{ cleanup, render } from @solidjs/testing-library
+{ App } from ../src/app/App.civet
+
+afterEach =>
+  cleanup()
+
+describe "Dedicated Spin Road and Spinoff pages", =>
+  it "renders Spin Road overview with banner, naming story, quick start, and locale-preserving switch", =>
+    { getByRole, getByText, container } := render => <App locale="en" page="road">
+    expect(getByRole "heading", { name: "Spin Road", level: 1 }).toBeInTheDocument()
+    expect(getByRole "heading", { name: 'Why "Spin Road"?', level: 2 }).toBeInTheDocument()
+    expect(getByText /blur on the horizon/i).toBeInTheDocument()
+    expect(container.querySelector 'img[src="/assets/spin-road-banner.png"]').not.toBeNull()
+    expect(container.querySelector 'img[src="/assets/spin-road-banner-light.png"]').not.toBeNull()
+    expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spin-road/"
+    expect(getByRole "link", { name: "Start tutorial" }).toHaveAttribute "href", "/spin-road/start/"
+    expect(getByRole "link", { name: "Browse docs" }).toHaveAttribute "href", "/spin-road/docs/"
+
+  it "renders Spin Road tutorial with 6 numbered steps, TOC anchors, and copyable code blocks", =>
+    { getByRole, container } := render => <App locale="en" page="road-start">
+    expect(getByRole "heading", { name: "Start with Spin Road", level: 1 }).toBeInTheDocument()
+    expect(container.querySelectorAll "section[id]").toHaveLength 6
+    expect(container.querySelectorAll "figure pre code").toHaveLength 6
+    expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spin-road/start/"
+
+  it "renders Spin Road docs hub in Japanese with Rails-style categories and how-to guides", =>
+    { getByRole, getByText, container } := render => <App locale="ja" page="road-docs">
+    expect(getByRole "heading", { name: "Spin Road ドキュメント", level: 1 }).toBeInTheDocument()
+    expect(getByText "まずここから").toBeInTheDocument()
+    expect(getByRole "heading", { name: "目的別ガイド（How to）", level: 2 }).toBeInTheDocument()
+    expect(getByRole "link", { name: "英語ページへ切り替え" }).toHaveAttribute "href", "/spin-road/docs/"
+    docLinks := container.querySelectorAll 'a[href^="https://github.com/rubyspins/spin-road"]'
+    expect(docLinks.length).toBeGreaterThan 10
+
+  it "renders Spinoff overview, start tutorial, and docs hub in English and Japanese", =>
+    r1 := render => <App locale="en" page="spinoff">
+    expect(r1.getByRole "heading", { name: "Spinoff", level: 1 }).toBeInTheDocument()
+    expect(r1.container.querySelector 'img[src="/assets/spinoff-banner.png"]').not.toBeNull()
+    expect(r1.getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spinoff/"
+    cleanup()
+
+    r2 := render => <App locale="ja" page="spinoff-start">
+    expect(r2.getByRole "heading", { name: "Spinoff を始める", level: 1 }).toBeInTheDocument()
+    expect(r2.container.querySelectorAll "section[id]").toHaveLength 6
+    expect(r2.getByRole "link", { name: "英語ページへ切り替え" }).toHaveAttribute "href", "/spinoff/start/"
+    cleanup()
+
+    r3 := render => <App locale="en" page="spinoff-docs">
+    expect(r3.getByRole "heading", { name: "Spinoff Docs", level: 1 }).toBeInTheDocument()
+    expect(r3.getByRole "link", { name: /Coming from Sequel/i }).toHaveAttribute "href", "https://github.com/rubyspins/spinoff/blob/main/docs/coming-from-sequel.md"
+    expect(r3.getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spinoff/docs/"

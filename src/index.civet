@@ -1,10 +1,20 @@
 { render } from @solidjs/web
-App from ./app/App.civet
-{ detectLocaleFromPath } from ./i18n/index.civet
+{ parseRoute, type PageId } from ./domain/routes.civet
 import ./styles/index.sass
 
 root = document.getElementById "root"
 throw new Error "#root element missing" unless root?
-locale := detectLocaleFromPath window.location.pathname
-root.replaceChildren()
-render (=> <App {locale} />), root
+{ locale, page } := parseRoute window.location.pathname
+
+mount := async =>
+  if page is "home"
+    { HomeApp } := await import("./app/HomeApp.civet")
+    root.replaceChildren()
+    render (=> <HomeApp {locale} />), root
+  else
+    { ProjectApp } := await import("./app/ProjectApp.civet")
+    projectPage := page as Exclude<PageId, "home">
+    root.replaceChildren()
+    render (=> <ProjectApp {locale} page=projectPage />), root
+
+void mount()

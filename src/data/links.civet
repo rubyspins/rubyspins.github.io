@@ -17,7 +17,15 @@ export LINKS :=
     docs: `${ROAD_REPO}/blob/main/docs/README.md`
     examples: `${ROAD_REPO}/tree/main/examples`
     gettingStarted: `${ROAD_REPO}/blob/main/docs/getting-started.md`
+    guide: `${ROAD_REPO}/blob/main/docs/guide.md`
+    cli: `${ROAD_REPO}/blob/main/docs/road-cli.md`
     api: `${ROAD_REPO}/blob/main/docs/road-api.md`
+    sessions: `${ROAD_REPO}/blob/main/docs/sessions.md`
+    deployMany: `${ROAD_REPO}/blob/main/docs/deploy-many-apps.md`
+    operations: `${ROAD_REPO}/blob/main/docs/operations.md`
+    benchmarks: `${ROAD_REPO}/blob/main/docs/benchmarks.md`
+    outbox: `${ROAD_REPO}/blob/main/examples/outbox/README.md`
+    blueprint: `${ROAD_REPO}/blob/main/docs/blueprint.md`
     contract: `${ROAD_REPO}/blob/main/docs/contract.md`
     developing: `${ROAD_REPO}/blob/main/DEVELOPING.md`
     changelog: `${ROAD_REPO}/blob/main/CHANGELOG.md`
@@ -29,6 +37,10 @@ export LINKS :=
     docs: `${SPINOFF_REPO}/blob/main/docs/README.md`
     gettingStarted: `${SPINOFF_REPO}/blob/main/docs/getting-started.md`
     migrations: `${SPINOFF_REPO}/blob/main/docs/migrations.md`
+    models: `${SPINOFF_REPO}/blob/main/docs/models.md`
+    recovery: `${SPINOFF_REPO}/blob/main/docs/recovery.md`
+    connections: `${SPINOFF_REPO}/blob/main/docs/connections.md`
+    concurrency: `${SPINOFF_REPO}/blob/main/docs/concurrency.md`
     comingFromSequel: `${SPINOFF_REPO}/blob/main/docs/coming-from-sequel.md`
     contract: `${SPINOFF_REPO}/blob/main/docs/contract.md`
     developing: `${SPINOFF_REPO}/blob/main/DEVELOPING.md`
@@ -56,7 +68,15 @@ export function allExternalUrls(): string[]
     LINKS.road.docs
     LINKS.road.examples
     LINKS.road.gettingStarted
+    LINKS.road.guide
+    LINKS.road.cli
     LINKS.road.api
+    LINKS.road.sessions
+    LINKS.road.deployMany
+    LINKS.road.operations
+    LINKS.road.benchmarks
+    LINKS.road.outbox
+    LINKS.road.blueprint
     LINKS.road.contract
     LINKS.road.developing
     LINKS.road.changelog
@@ -66,6 +86,10 @@ export function allExternalUrls(): string[]
     LINKS.spinoff.docs
     LINKS.spinoff.gettingStarted
     LINKS.spinoff.migrations
+    LINKS.spinoff.models
+    LINKS.spinoff.recovery
+    LINKS.spinoff.connections
+    LINKS.spinoff.concurrency
     LINKS.spinoff.comingFromSequel
     LINKS.spinoff.contract
     LINKS.spinoff.developing

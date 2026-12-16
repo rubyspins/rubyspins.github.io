@@ -1,8 +1,10 @@
 { describe, expect, it } from vitest
 { allExternalUrls, LINKS } from ../src/data/links.civet
+{ DOC_URLS, PROJECT_SPECS } from ../src/data/projectPages.civet
 { EN } from ../src/i18n/en.civet
 { JA } from ../src/i18n/ja.civet
 { buildSwitchHref, copyFor, detectLocaleFromPath } from ../src/i18n/index.civet
+{ pagesCopyFor } from ../src/i18n/pages.civet
 
 describe "links and i18n", =>
   it "keeps all external links as valid https URLs under rubyspins org without shogi-dojo", =>
@@ -29,3 +31,17 @@ describe "links and i18n", =>
     expect(copyFor("ja").locale).toBe "ja"
     expect(EN.mission.pillars.length).toBe JA.mission.pillars.length
     expect(EN.mission.pillars.length).toBe 3
+
+  it "keeps Spin Road and Spinoff tutorial steps and doc references aligned across EN and JA", =>
+    enPages := pagesCopyFor "en"
+    jaPages := pagesCopyFor "ja"
+    for slug of ["road", "spinoff"] as const
+      spec := PROJECT_SPECS[slug]
+      expect(enPages[slug].start.steps.length).toBe spec.tutorialSnippets.length
+      expect(jaPages[slug].start.steps.length).toBe spec.tutorialSnippets.length
+      expect(enPages[slug].docs.categories.length).toBe jaPages[slug].docs.categories.length
+      for cat of enPages[slug].docs.categories
+        for item of cat.items
+          expect(DOC_URLS[item.docKey]?.startsWith "https://").toBe true
+      for howTo of enPages[slug].docs.howTos
+        expect(DOC_URLS[howTo.docKey]?.startsWith "https://").toBe true

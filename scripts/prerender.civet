@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-# Prerenders English (/) and Japanese (/ja/) into dist/ after `vite build`,
-# ensuring complete static HTML, navigation, hreflang, sitemap, and no-JS availability.
+# Prerenders all English and Japanese routes (home + Spin Road & Spinoff pages) into dist/,
+# ensuring complete static HTML, navigation, per-page hreflang, og:image, sitemap, and no-JS support.
 { mkdirSync, readFileSync, writeFileSync } from node:fs
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
 { createServer } from vite
+type { PageId } from ../src/domain/routes.civet
+type { Locale } from ../src/i18n/index.civet
 
 ROOT := dirname dirname fileURLToPath import.meta.url
 DIST := resolve ROOT, process.argv[2] ?? "dist"
@@ -21,38 +23,125 @@ server := await createServer
 try
   { renderPage } := await server.ssrLoadModule "/src/prerender/renderPage.civet"
   { buildSitemap, withJsonLd, withPageMeta, withRoot } := await server.ssrLoadModule "/src/prerender/seo.civet"
+  { ALL_PAGES, ALL_STATIC_ROUTES, routePath } := await server.ssrLoadModule "/src/domain/routes.civet"
   { copyFor } := await server.ssrLoadModule "/src/i18n/index.civet"
+  { pagesCopyFor } := await server.ssrLoadModule "/src/i18n/pages.civet"
   { LINKS, SITE_ORIGIN } := await server.ssrLoadModule "/src/data/links.civet"
+  { VERSIONS } := await server.ssrLoadModule "/src/data/versions.civet"
 
-  pages: Array<{ locale: "en" | "ja", path: string, outFile: string }> := [
-    { locale: "en", path: "/", outFile: "index.html" }
-    { locale: "ja", path: "/ja/", outFile: "ja/index.html" }
-  ]
+  metaForRoute := (locale: Locale, page: PageId): { title: string, description: string, jsonLd: object } =>
+    siteCopy := copyFor locale
+    pagesCopy := pagesCopyFor locale
+    url := `${SITE_ORIGIN}${routePath(page, locale)}`
 
-  for page of pages
-    copy := copyFor page.locale
-    markup := await renderPage page.locale
-    throw new Error `Empty prerender output for ${page.path}` unless markup.includes 'id="mission"'
-    jsonLd :=
-      "@context": "https://schema.org"
-      "@type": "Organization"
-      name: "Ruby Spins"
-      url: SITE_ORIGIN
-      description: copy.meta.description
-      sameAs: [LINKS.org, LINKS.road.repo, LINKS.spinoff.repo]
+    switch page
+      when "road"
+        {
+          title: pagesCopy.road.meta.overviewTitle
+          description: pagesCopy.road.meta.overviewDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "SoftwareApplication"
+            name: "Spin Road"
+            applicationCategory: "DeveloperApplication"
+            softwareVersion: VERSIONS.road.version
+            url: url
+            codeRepository: LINKS.road.repo
+            description: pagesCopy.road.meta.overviewDesc
+        }
+      when "road-start"
+        {
+          title: pagesCopy.road.meta.startTitle
+          description: pagesCopy.road.meta.startDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "TechArticle"
+            headline: pagesCopy.road.start.title
+            url: url
+            description: pagesCopy.road.meta.startDesc
+        }
+      when "road-docs"
+        {
+          title: pagesCopy.road.meta.docsTitle
+          description: pagesCopy.road.meta.docsDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "TechArticle"
+            headline: pagesCopy.road.docs.title
+            url: url
+            description: pagesCopy.road.meta.docsDesc
+        }
+      when "spinoff"
+        {
+          title: pagesCopy.spinoff.meta.overviewTitle
+          description: pagesCopy.spinoff.meta.overviewDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "SoftwareApplication"
+            name: "Spinoff"
+            applicationCategory: "DeveloperApplication"
+            softwareVersion: VERSIONS.spinoff.version
+            url: url
+            codeRepository: LINKS.spinoff.repo
+            description: pagesCopy.spinoff.meta.overviewDesc
+        }
+      when "spinoff-start"
+        {
+          title: pagesCopy.spinoff.meta.startTitle
+          description: pagesCopy.spinoff.meta.startDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "TechArticle"
+            headline: pagesCopy.spinoff.start.title
+            url: url
+            description: pagesCopy.spinoff.meta.startDesc
+        }
+      when "spinoff-docs"
+        {
+          title: pagesCopy.spinoff.meta.docsTitle
+          description: pagesCopy.spinoff.meta.docsDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "TechArticle"
+            headline: pagesCopy.spinoff.docs.title
+            url: url
+            description: pagesCopy.spinoff.meta.docsDesc
+        }
+      else
+        {
+          title: siteCopy.meta.title
+          description: siteCopy.meta.description
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "Organization"
+            name: "Ruby Spins"
+            url: SITE_ORIGIN
+            description: siteCopy.meta.description
+            sameAs: [LINKS.org, LINKS.road.repo, LINKS.spinoff.repo]
+        }
+
+  for entry of ALL_STATIC_ROUTES
+    markup := await renderPage entry.locale, entry.page
+    throw new Error `Empty prerender output for ${entry.path}` unless markup.includes "<h1"
+    { title, description, jsonLd } := metaForRoute entry.locale, entry.page
+    pageShell := entry.page is "home"
+      ? shell
+      : shell.replace(/\s*<link rel="preload" href="\/assets\/ruby\.glb"[^>]*>\n?/g, "\n")
     html := withJsonLd
       withPageMeta
-        withRoot shell, markup
+        withRoot pageShell, markup
         {
-          locale: page.locale
-          path: page.path
-          title: copy.meta.title
-          description: copy.meta.description
-          image: "/assets/og-card.png"
+          locale: entry.locale
+          path: entry.path
+          enPath: entry.enPath
+          jaPath: entry.jaPath
+          title: title
+          description: description
+          image: entry.ogImage
         }
         SITE_ORIGIN
       jsonLd
-    dest := join DIST, page.outFile
+    dest := join DIST, entry.outFile
     mkdirSync dirname(dest), { recursive: true }
     writeFileSync dest, html
 
@@ -79,10 +168,12 @@ try
       </body>
     </html>
   """
+  sitemapPairs := ALL_PAGES.map (page: PageId) =>
+    { enPath: routePath(page, "en"), jaPath: routePath(page, "ja") }
   writeFileSync join(DIST, "404.html"), notFoundHtml
-  writeFileSync join(DIST, "sitemap.xml"), buildSitemap SITE_ORIGIN
+  writeFileSync join(DIST, "sitemap.xml"), buildSitemap(SITE_ORIGIN, sitemapPairs)
   writeFileSync join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
   writeFileSync join(DIST, ".nojekyll"), ""
-  console.log `Prerendered EN (/) and JA (/ja/) into ${DIST}`
+  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes into ${DIST}`
 finally
   await server.close()

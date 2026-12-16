@@ -19,6 +19,8 @@ export JA: SiteCopy :=
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
+    road: "Spin Road"
+    spinoff: "Spinoff"
     performance: "性能"
     mission: "方針"
     contribute: "参加する"
@@ -39,8 +41,10 @@ export JA: SiteCopy :=
     resumeAnimation: "ルビーのアニメーションを再開"
   projects:
     title: "ライブラリ"
-    lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さく独立した Ruby ライブラリ。Spin Road は Spinoff なしでも単独動作します。"
+    lead: "小さく独立した Ruby ライブラリ。CRuby で動かすことも、Spinel でコンパイルすることもできます。"
     links:
+      overview: "概要"
+      start: "入門"
       source: "GitHub"
       docs: "ドキュメント"
       examples: "サンプル"
@@ -48,10 +52,10 @@ export JA: SiteCopy :=
       migrationGuide: "Sequel から移行"
     road:
       name: "Spin Road"
-      description: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB を備えた小型 Web フレームワーク。CRuby（Rack）でも Spinel の単一ネイティブバイナリでも動作し、Spinoff なしで単独利用できます。0.8 の新機能：スレッドプール、ストリーミングと Server-Sent Events、chunked アップロード、Argon2id パスワード、Web ヘルパー、road setup・road generate resource・road db migrate。"
+      description: "小型 Web フレームワーク：ルーティング、型付きパラメータ、セッション、事前コンパイル ERB。Rack でも、単一のネイティブバイナリでも動きます。"
     spinoff:
       name: "Spinoff"
-      description: "Sequel 風の SQLite データセット、バインドクエリ、既存の schema_info 履歴を引き継ぐマイグレーションを提供。Spin Road と組み合わせても単体でも使えます。"
+      description: "SQLite 向けの Sequel 風データセット、モデル、マイグレーション。PostgreSQL は任意。Spin Road と組み合わせても単体でも使えます。"
   performance:
     title: "数字が語る強さ。"
     lead: "1 つの予約アプリ。8 通りの実装。Ruby と Rust。"

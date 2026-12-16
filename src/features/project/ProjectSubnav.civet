@@ -1,0 +1,67 @@
+ExternalLink from lucide-solid/icons/external-link
+{ PROJECT_SPECS } from ../../data/projectPages.civet
+{ routePath, type PageId, type ProjectSlug } from ../../domain/routes.civet
+type { Locale } from ../../i18n/index.civet
+type { PagesCopy } from ../../i18n/pages.civet
+{ cx } from ../../styles/cssModules.ts
+s from ./ProjectPage.module.sass
+
+export interface ProjectSubnavProps
+  slug: ProjectSlug
+  activePage: PageId
+  locale: Locale
+  pagesCopy: PagesCopy
+
+export ProjectSubnav = (props: ProjectSubnavProps) =>
+  spec := => PROJECT_SPECS[props.slug]
+  overviewId := => (props.slug is "road" ? "road" : "spinoff") as PageId
+  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+  projectName := => props.pagesCopy[props.slug].name
+
+  <nav .{s.subnav} aria-label=props.pagesCopy.subnav.ariaLabel>
+    <div .container .{s.subnavInner}>
+      <a .{s.subnavBrand} href=routePath(overviewId(), props.locale)>
+        <picture aria-hidden="true">
+          <source srcset=spec().emblemWebp type="image/webp">
+          <img
+            .{s.subnavEmblem}
+            src=spec().emblemPng
+            alt=""
+            width="28"
+            height="28"
+            decoding="async"
+          >
+        <span>{projectName()}
+        <span .{s.subnavTag}>{spec().versionTag}
+
+      <ul .{s.subnavLinks} role="list">
+        <li>
+          <a
+            class={cx s.subnavLink, props.activePage is overviewId() and s.subnavLinkActive}
+            href=routePath(overviewId(), props.locale)
+            aria-current={props.activePage is overviewId() ? "page" : undefined}
+          >
+            {props.pagesCopy.subnav.overview}
+        <li>
+          <a
+            class={cx s.subnavLink, props.activePage is startId() and s.subnavLinkActive}
+            href=routePath(startId(), props.locale)
+            aria-current={props.activePage is startId() ? "page" : undefined}
+          >
+            {props.pagesCopy.subnav.start}
+        <li>
+          <a
+            class={cx s.subnavLink, props.activePage is docsId() and s.subnavLinkActive}
+            href=routePath(docsId(), props.locale)
+            aria-current={props.activePage is docsId() ? "page" : undefined}
+          >
+            {props.pagesCopy.subnav.docs}
+        <li>
+          <a
+            .{s.subnavLink}
+            href=spec().repoUrl
+            rel="noopener noreferrer"
+          >
+            <span>{props.pagesCopy.subnav.github}
+            <ExternalLink size=14 aria-hidden="true">

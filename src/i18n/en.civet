@@ -18,6 +18,8 @@ export EN :=
     mobileMenuClose: "Close menu"
     mobileMenuTitle: "Navigation"
     projects: "Projects"
+    road: "Spin Road"
+    spinoff: "Spinoff"
     performance: "Performance"
     mission: "Mission"
     contribute: "Contribute"
@@ -38,8 +40,10 @@ export EN :=
     resumeAnimation: "Resume ruby animation"
   projects:
     title: "Projects"
-    lead: "Small, independent Ruby libraries — run on CRuby or compile natively with Spinel. Spin Road works standalone without Spinoff."
+    lead: "Small, independent Ruby libraries. Run them on CRuby or compile them with Spinel."
     links:
+      overview: "Overview"
+      start: "Start"
       source: "GitHub"
       docs: "Docs"
       examples: "Examples"
@@ -47,10 +51,10 @@ export EN :=
       migrationGuide: "From Sequel"
     road:
       name: "Spin Road"
-      description: "Minimal web framework with Sinatra-like routes, typed params, sessions, and precompiled ERB — runs on CRuby (Rack) or compiles into a native binary with Spinel. Works standalone without Spinoff. New in 0.8: thread pools, streaming and server-sent events, chunked uploads, Argon2id passwords, web helpers, and road setup, road generate resource and road db migrate."
+      description: "Minimal web framework: routes, typed params, sessions and precompiled ERB. Runs on Rack, or as one native binary."
     spinoff:
       name: "Spinoff"
-      description: "Sequel-inspired SQLite datasets, bound queries, and compiled-in migrations that preserve existing schema_info history. Use it with Spin Road or on its own."
+      description: "Sequel-like datasets, models and migrations for SQLite, with optional PostgreSQL. Use it with Spin Road or on its own."
   performance:
     title: "Strength in numbers."
     lead: "One booking app. Eight implementations. Ruby and Rust."

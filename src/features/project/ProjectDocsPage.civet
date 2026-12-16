@@ -1,0 +1,85 @@
+ArrowLeft from lucide-solid/icons/arrow-left
+ExternalLink from lucide-solid/icons/external-link
+{ DOC_URLS, PROJECT_SPECS } from ../../data/projectPages.civet
+{ routePath, type PageId, type ProjectSlug } from ../../domain/routes.civet
+type { Locale } from ../../i18n/index.civet
+type { PagesCopy } from ../../i18n/pages.civet
+{ ProjectSubnav } from ./ProjectSubnav.civet
+s from ./ProjectPage.module.sass
+
+export interface ProjectDocsPageProps
+  slug: ProjectSlug
+  locale: Locale
+  pagesCopy: PagesCopy
+
+export ProjectDocsPage = (props: ProjectDocsPageProps) =>
+  spec := => PROJECT_SPECS[props.slug]
+  project := => props.pagesCopy[props.slug]
+  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+
+  <div #main-content>
+    <ProjectSubnav
+      slug=props.slug
+      activePage=docsId()
+      locale=props.locale
+      pagesCopy=props.pagesCopy
+    >
+
+    <section .{s.pageHead}>
+      <div .container>
+        <p .eyebrow>{project().docs.eyebrow}
+        <h1 .{s.pageHeadTitle}>{project().docs.title}
+        <p .{s.pageHeadLead}>{project().docs.lead}
+        <p .{s.docsNote}>{props.pagesCopy.actions.canonicalNote}
+
+    <div .container .{s.docGroups}>
+      {project().docs.categories.map (category) =>
+        <section>
+          <h2 .{s.docGroupTitle}>{category.title}
+          <div .{s.docGroupGrid}>
+            {category.items.map (item) =>
+              <a
+                .{s.docCard}
+                href=DOC_URLS[item.docKey]!
+                rel="noopener noreferrer"
+              >
+                <div .{s.docCardHead}>
+                  <span>{item.title}
+                  <ExternalLink size=15 aria-hidden="true">
+                <p .{s.docCardSummary}>{item.summary}
+            }
+      }
+
+    <section #how-to .{s.band}>
+      <div .container>
+        <h2 .section-title>{props.pagesCopy.actions.howToTitle}
+        <div .{s.howToGrid}>
+          {project().docs.howTos.map (item) =>
+            <a
+              .{s.docCard}
+              href=DOC_URLS[item.docKey]!
+              rel="noopener noreferrer"
+            >
+              <div .{s.docCardHead}>
+                <span>{item.title}
+                <ExternalLink size=15 aria-hidden="true">
+              <p .{s.docCardSummary}>{item.summary}
+          }
+
+    <section .{s.band}>
+      <div .container>
+        <h2 .section-title>{props.pagesCopy.actions.referenceLinksTitle}
+        <div .{s.refLinks}>
+          <a .btn href=spec().contractUrl rel="noopener noreferrer">
+            <span>{props.pagesCopy.actions.contractLabel}
+            <ExternalLink size=15 aria-hidden="true">
+          <a .btn href=spec().changelogUrl rel="noopener noreferrer">
+            <span>{props.pagesCopy.actions.changelogLabel}
+            <ExternalLink size=15 aria-hidden="true">
+          <a .btn href=spec().issuesUrl rel="noopener noreferrer">
+            <span>{props.pagesCopy.actions.issuesLabel}
+            <ExternalLink size=15 aria-hidden="true">
+          <a .btn .btn--ghost href=routePath(startId(), props.locale)>
+            <ArrowLeft size=15 aria-hidden="true">
+            <span>{props.pagesCopy.actions.getStarted}

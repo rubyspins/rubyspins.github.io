@@ -1,12 +1,19 @@
 { LINKS } from ../data/links.civet
+{ routePath, type PageId } from ../domain/routes.civet
 type { SiteCopy } from ../i18n/index.civet
 s from ./Footer.module.sass
 
 export interface FooterProps
   copy: SiteCopy
   switchHref: string
+  page?: PageId
 
 export Footer = (props: FooterProps) =>
+  page := => props.page ?? "home"
+  locale := => props.copy.locale
+  homeHref := => routePath "home", locale()
+  sectionHref := (hash: string) => page() is "home" ? hash : `${homeHref()}${hash}`
+
   <footer .{s.root}>
     <div .container .{s.inner}>
       <div .{s.left}>
@@ -25,13 +32,15 @@ export Footer = (props: FooterProps) =>
       <nav aria-label=props.copy.nav.footerAria>
         <ul .{s.nav} role="list">
           <li>
-            <a .{s.link} href="#projects">{props.copy.nav.projects}
+            <a .{s.link} href=routePath("road", locale())>{props.copy.nav.road}
           <li>
-            <a .{s.link} href="#performance">{props.copy.nav.performance}
+            <a .{s.link} href=routePath("spinoff", locale())>{props.copy.nav.spinoff}
           <li>
-            <a .{s.link} href="#mission">{props.copy.nav.mission}
+            <a .{s.link} href=sectionHref("#performance")>{props.copy.nav.performance}
           <li>
-            <a .{s.link} href="#contribute">{props.copy.nav.contribute}
+            <a .{s.link} href=sectionHref("#mission")>{props.copy.nav.mission}
+          <li>
+            <a .{s.link} href=sectionHref("#contribute")>{props.copy.nav.contribute}
           <li>
             <a .{s.link} href=LINKS.org rel="noopener noreferrer">GitHub
           <li>

@@ -1,0 +1,35 @@
+type { PageId } from ../domain/routes.civet
+{ copyFor, type Locale } from ../i18n/index.civet
+{ pagesCopyFor } from ../i18n/pages.civet
+{ ProjectOverviewPage } from ../features/project/ProjectOverviewPage.civet
+{ ProjectStartPage } from ../features/project/ProjectStartPage.civet
+{ ProjectDocsPage } from ../features/project/ProjectDocsPage.civet
+{ AppShell } from ./AppShell.civet
+
+export interface ProjectAppProps
+  locale: Locale
+  page: Exclude<PageId, "home">
+
+export ProjectApp = (props: ProjectAppProps) =>
+  copy := => copyFor props.locale
+  pagesCopy := => pagesCopyFor props.locale
+
+  renderPageBody := =>
+    switch props.page
+      when "road"
+        <ProjectOverviewPage slug="road" locale=props.locale copy=copy() pagesCopy=pagesCopy()>
+      when "road-start"
+        <ProjectStartPage slug="road" locale=props.locale copy=copy() pagesCopy=pagesCopy()>
+      when "road-docs"
+        <ProjectDocsPage slug="road" locale=props.locale pagesCopy=pagesCopy()>
+      when "spinoff"
+        <ProjectOverviewPage slug="spinoff" locale=props.locale copy=copy() pagesCopy=pagesCopy()>
+      when "spinoff-start"
+        <ProjectStartPage slug="spinoff" locale=props.locale copy=copy() pagesCopy=pagesCopy()>
+      when "spinoff-docs"
+        <ProjectDocsPage slug="spinoff" locale=props.locale pagesCopy=pagesCopy()>
+
+  <AppShell locale=props.locale page=props.page>
+    {renderPageBody()}
+
+export default ProjectApp

@@ -366,6 +366,7 @@ try {
   })
   await racePage.goto(`${BASE}/`, { waitUntil: "domcontentloaded" })
   await glbRequested
+  await racePage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="loading"]', { timeout: 4000 })
   await racePage.evaluate(() => window.dispatchEvent(new Event("blur")))
   await racePage.waitForSelector('[data-testid="ruby-stage"][data-motion-state="suspended"]', { timeout: 4000 })
   await racePage.evaluate(() => window.dispatchEvent(new Event("focus")))
@@ -395,6 +396,100 @@ try {
   await zoomPage.waitForSelector('[role="dialog"]', { state: "detached" })
   await zoomCtx.close()
   console.log("PASS 200% zoom reflow and Kobalte mobile drawer keyboard open/Escape-close")
+
+  // 8. Dedicated Spin Road and Spinoff pages: layout, dark/light banners, full-card click, copy buttons, locale switching, zero WebGL
+  const projectRoutes = [
+    { name: "road-overview-1440-dark", path: "/spin-road/", width: 1440, height: 900, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png", hiddenBanner: "/assets/spin-road-banner-light.png" },
+    { name: "road-overview-1440-light", path: "/spin-road/", width: 1440, height: 900, theme: "light", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner-light.png", hiddenBanner: "/assets/spin-road-banner.png" },
+    { name: "road-overview-375-dark", path: "/spin-road/", width: 375, height: 667, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png", hiddenBanner: "/assets/spin-road-banner-light.png" },
+    { name: "road-start-1440-dark", path: "/spin-road/start/", width: 1440, height: 900, theme: "dark", heading: "Start with Spin Road", minSteps: 6, copySnippet: "road-routes", switchTarget: "/ja/spin-road/start/" },
+    { name: "spinoff-overview-1440-light", path: "/spinoff/", width: 1440, height: 900, theme: "light", heading: "Spinoff", expectedBanner: "/assets/spinoff-banner-light.png", hiddenBanner: "/assets/spinoff-banner.png" },
+    { name: "spinoff-docs-ja-1440-light", path: "/ja/spinoff/docs/", width: 1440, height: 900, theme: "light", heading: "Spinoff ドキュメント", switchTarget: "/spinoff/docs/" },
+  ]
+
+  for (const item of projectRoutes) {
+    const pCtx = await browser.newContext({ viewport: { width: item.width, height: item.height } })
+    const pPage = await pCtx.newPage()
+    const pErrors = []
+    pPage.on("pageerror", (e) => pErrors.push(`pageerror: ${e.message}`))
+    pPage.on("console", (msg) => {
+      if (msg.type() === "error") pErrors.push(`console.error: ${msg.text()}`)
+    })
+    pPage.on("response", (res) => {
+      if (res.status() >= 400) pErrors.push(`HTTP ${res.status()} ${res.url()}`)
+    })
+    await pPage.addInitScript((theme) => {
+      window.localStorage.setItem("rubyspins:theme", theme)
+      window.__copied = []
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.__copied.push(text)
+          },
+        },
+        configurable: true,
+      })
+    }, item.theme)
+
+    await pPage.goto(`${BASE}${item.path}`, { waitUntil: "networkidle" })
+    const pMetrics = await pPage.evaluate(({ expectedBanner, hiddenBanner }) => {
+      const html = document.documentElement
+      const h1 = document.querySelector("h1")?.textContent?.trim() ?? ""
+      const banner = expectedBanner ? document.querySelector(`img[src="${expectedBanner}"]`) : null
+      const hidden = hiddenBanner ? document.querySelector(`img[src="${hiddenBanner}"]`) : null
+      const hiddenPicture = hidden?.closest("picture")
+      return {
+        overflow: html.scrollWidth - window.innerWidth,
+        theme: html.getAttribute("data-theme"),
+        h1,
+        webglCount: document.querySelectorAll('canvas[data-webgl="true"]').length,
+        bannerLoaded: expectedBanner ? Boolean(banner && banner.complete && banner.naturalWidth > 0 && getComputedStyle(banner.closest("picture")).display !== "none") : true,
+        otherBannerHidden: hiddenPicture ? getComputedStyle(hiddenPicture).display === "none" : true,
+        stepCount: document.querySelectorAll("section[id]").length,
+      }
+    }, { expectedBanner: item.expectedBanner ?? null, hiddenBanner: item.hiddenBanner ?? null })
+
+    assert(pErrors.length === 0, `${item.name}: unexpected errors: ${pErrors.join("; ")}`)
+    assert(pMetrics.overflow <= 0, `${item.name}: horizontal overflow of ${pMetrics.overflow}px`)
+    assert(pMetrics.theme === item.theme, `${item.name}: expected theme ${item.theme}, got ${pMetrics.theme}`)
+    assert(pMetrics.h1 === item.heading, `${item.name}: expected h1 "${item.heading}", got "${pMetrics.h1}"`)
+    assert(pMetrics.webglCount === 0, `${item.name}: expected 0 WebGL canvases on project page, got ${pMetrics.webglCount}`)
+    assert(pMetrics.bannerLoaded, `${item.name}: expected banner ${item.expectedBanner} to be visible and loaded`)
+    assert(pMetrics.otherBannerHidden, `${item.name}: expected opposite-theme banner ${item.hiddenBanner} to be hidden`)
+    if (item.minSteps) {
+      assert(pMetrics.stepCount >= item.minSteps, `${item.name}: expected >= ${item.minSteps} step sections, got ${pMetrics.stepCount}`)
+    }
+    if (item.copySnippet) {
+      await pPage.locator(`[data-snippet="${item.copySnippet}"] button`).click()
+      const copied = await pPage.evaluate(() => window.__copied.slice())
+      assert(copied.length === 1 && copied[0].includes("class BookstoreApp"), `${item.name}: tutorial Copy button failed`)
+    }
+    if (item.switchTarget) {
+      const switchSel = item.path.startsWith("/ja/") ? 'header a[lang="en"]' : 'header a[lang="ja"]'
+      await pPage.locator(switchSel).click()
+      await pPage.waitForLoadState("networkidle")
+      assert(pPage.url().endsWith(item.switchTarget), `${item.name}: expected locale switch to ${item.switchTarget}, got ${pPage.url()}`)
+    }
+    console.log(`PASS ${item.name} (${item.width}x${item.height}, overflow=${pMetrics.overflow}px)`)
+    await pCtx.close()
+  }
+
+  // 9. Clicking the homepage Spin Road card banner area navigates straight to /spin-road/
+  const cardCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const cardPage = await cardCtx.newPage()
+  await cardPage.addInitScript(() => window.localStorage.setItem("rubyspins:theme", "light"))
+  await cardPage.goto(`${BASE}/`, { waitUntil: "networkidle" })
+  const firstCardBanner = cardPage.locator("#projects article").first().locator("img[src='/assets/spin-road-banner-light.png']")
+  await firstCardBanner.scrollIntoViewIfNeeded()
+  const bannerBox = await firstCardBanner.boundingBox()
+  assert(bannerBox && bannerBox.width > 200 && bannerBox.height > 100, "Spin Road light card banner missing or collapsed")
+  await Promise.all([
+    cardPage.waitForURL("**/spin-road/"),
+    cardPage.mouse.click(bannerBox.x + bannerBox.width / 2, bannerBox.y + bannerBox.height / 2),
+  ])
+  assert(cardPage.url().endsWith("/spin-road/"), `Expected clicking Spin Road card banner to navigate to /spin-road/, got ${cardPage.url()}`)
+  console.log("PASS homepage project card full-surface click navigates to /spin-road/")
+  await cardCtx.close()
 
   console.log("ALL BROWSER VERIFICATION CHECKS PASSED.")
 } finally {

@@ -1,40 +1,19 @@
-{ createEffect, createSignal } from solid-js
-{ buildSwitchHref, copyFor, type Locale } from ../i18n/index.civet
-{ Header } from ../ui/Header.civet
-{ Footer } from ../ui/Footer.civet
-{ HeroSection } from ../features/landing/HeroSection.civet
-{ ProjectsSection } from ../features/landing/ProjectsSection.civet
-{ PerformanceSection } from ../features/landing/PerformanceSection.civet
-{ MissionSection } from ../features/landing/MissionSection.civet
-{ ContributeSection } from ../features/landing/ContributeSection.civet
+type { PageId } from ../domain/routes.civet
+type { Locale } from ../i18n/index.civet
+{ HomeApp } from ./HomeApp.civet
+{ ProjectApp } from ./ProjectApp.civet
 
 export interface AppProps
   locale?: Locale
+  page?: PageId
 
 export App = (props: AppProps) =>
   locale := => props.locale ?? "en"
-  copy := => copyFor locale()
-  targetLocale := => locale() is "en" ? "ja" : "en"
+  page := => props.page ?? "home"
 
-  [activeHash, setActiveHash] := createSignal ""
-
-  createEffect (=> true), =>
-    return if typeof window is "undefined"
-    syncHash := => setActiveHash window.location.hash
-    syncHash()
-    window.addEventListener "hashchange", syncHash
-    => window.removeEventListener "hashchange", syncHash
-
-  switchHref := => buildSwitchHref targetLocale(), activeHash()
-
-  <div data-locale=locale()>
-    <Header copy=copy() switchHref=switchHref()>
-    <main>
-      <HeroSection copy=copy()>
-      <ProjectsSection copy=copy()>
-      <PerformanceSection copy=copy()>
-      <MissionSection copy=copy()>
-      <ContributeSection copy=copy()>
-    <Footer copy=copy() switchHref=switchHref()>
+  if page() is "home"
+    <HomeApp locale=locale()>
+  else
+    <ProjectApp locale=locale() page={page() as Exclude<PageId, "home">}>
 
 export default App
