@@ -27,10 +27,14 @@ requiredFiles := [
   "assets/ruby-spins-logo-top.svg"
   "assets/spin-road-logo.png"
   "assets/spin-road-logo.webp"
+  "assets/spin-road-banner.png"
+  "assets/spin-road-banner.webp"
   "assets/spin-road-og.png"
   "assets/spin-road-og.webp"
   "assets/spinoff-logo.png"
   "assets/spinoff-logo.webp"
+  "assets/spinoff-banner.png"
+  "assets/spinoff-banner.webp"
 ]
 
 for rel of requiredFiles
