@@ -45,14 +45,14 @@ export guidePath = (project: ProjectSlug, slug: string): string =>
 # The on-site path of a doc card, or null for docs that stay on GitHub.
 export guideHref = (docKey: string): string | null =>
   for project of ["road", "spinoff"] as const
-    found := GUIDES[project].find &.docKey is docKey
+    found = GUIDES[project].find &.docKey is docKey
     return guidePath project, found.slug if found?
   null
 
 # "/spinoff/docs/migrations/" -> its project and slug. Guides are English only.
 export parseGuidePath = (pathname: string): { project: ProjectSlug, slug: string } | null =>
-  path := pathname.split(/[?#]/)[0]!.replace(/\/index\.html$/, "/").replace(/\/?$/, "/")
+  path = pathname.split(/[?#]/)[0]!.replace(/\/index\.html$/, "/").replace(/\/?$/, "/")
   for project of ["road", "spinoff"] as const
-    found := GUIDES[project].find (guide) => guidePath(project, guide.slug) is path
+    found = GUIDES[project].find (guide) => guidePath(project, guide.slug) is path
     return { project, slug: found.slug } if found?
   null

@@ -15,27 +15,27 @@ export interface HeaderProps
   page?: PageId
 
 export Header = (props: HeaderProps) =>
-  [menuOpen, setMenuOpen] := createSignal false
-  page := => props.page ?? "home"
-  locale := => props.copy.locale
-  homeHref := => routePath "home", locale()
-  sectionHref := (hash: string) => page() is "home" ? hash : `${homeHref()}${hash}`
-  activeProject := => projectOfPage page()
+  [menuOpen, setMenuOpen] = createSignal no
+  page = => props.page ?? "home"
+  locale = => props.copy.locale
+  homeHref = => routePath "home", locale()
+  sectionHref = (hash: string) => page() is "home" ? hash : `${homeHref()}${hash}`
+  activeProject = => projectOfPage page()
 
-  navItems := =>
+  navItems = =>
     [
       { href: routePath("gems", locale()), label: props.copy.nav.gems, active: page() is "gems" }
       { href: routePath("road", locale()), label: props.copy.nav.road, active: activeProject() is "road" }
       { href: routePath("spinoff", locale()), label: props.copy.nav.spinoff, active: activeProject() is "spinoff" }
-      { href: sectionHref("#performance"), label: props.copy.nav.performance, active: false }
-      { href: sectionHref("#mission"), label: props.copy.nav.mission, active: false }
-      { href: sectionHref("#contribute"), label: props.copy.nav.contribute, active: false }
+      { href: sectionHref("#performance"), label: props.copy.nav.performance, active: no }
+      { href: sectionHref("#mission"), label: props.copy.nav.mission, active: no }
+      { href: sectionHref("#contribute"), label: props.copy.nav.contribute, active: no }
     ]
 
-  themeLabel := =>
+  themeLabel = =>
     currentTheme() is "dark" ? props.copy.nav.themeToLight : props.copy.nav.themeToDark
 
-  otherLang := => props.copy.locale is "en" ? "ja" : "en"
+  otherLang = => props.copy.locale is "en" ? "ja" : "en"
 
   <header #top .{s.root}>
     <a .skip-link .visually-hidden href="#main-content">
@@ -81,7 +81,7 @@ export Header = (props: HeaderProps) =>
           .{s.menuBtn}
           aria-label=props.copy.nav.mobileMenuOpen
           aria-expanded={menuOpen() ? "true" : "false"}
-          onClick={=> setMenuOpen true}
+          onClick={=> setMenuOpen yes}
         >
           <Menu size=20 aria-hidden="true">
 
@@ -97,7 +97,7 @@ export Header = (props: HeaderProps) =>
             <ul .{s.drawerList} role="list">
               {navItems().map (item) =>
                 <li>
-                  <a .{s.drawerLink} {item.href} onClick={=> setMenuOpen false}>
+                  <a .{s.drawerLink} {item.href} onClick={=> setMenuOpen no}>
                     {item.label}
               }
           <div .{s.drawerFooter}>

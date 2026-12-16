@@ -11,20 +11,19 @@ export interface CachedLoaderOptions<T>
   timeoutMs?: number
 
 export function createCachedAssetLoader<T>(options: CachedLoaderOptions<T>): => Promise<T>
-  { load, clone, fallback } := options
-  timeoutMs := options.timeoutMs ?? RUBY_GLB_TIMEOUT_MS
+  { load, clone, fallback } = options
+  timeoutMs = options.timeoutMs ?? RUBY_GLB_TIMEOUT_MS
 
-  let cached: T | null = null
-  let pending: Promise<T | null> | null = null
+  cached = null as T | null
+  pending = null as Promise<T | null> | null
 
-  startLoad := =>
+  startLoad = =>
     return pending if pending?
-    let raw: Promise<T | null>
-    try
-      raw = load()
+    raw = try
+      load()
     catch
-      raw = Promise.resolve null
-    req := raw
+      Promise.resolve null
+    req = raw
       .then (asset) =>
         cached = asset if asset?
         asset
@@ -37,16 +36,16 @@ export function createCachedAssetLoader<T>(options: CachedLoaderOptions<T>): => 
   =>
     return clone cached if cached?
 
-    req := startLoad()
-    let timer: ReturnType<typeof setTimeout> | null = null
-    timedOut = false
+    req = startLoad()
+    timer = null as ReturnType<typeof setTimeout> | null
+    timedOut = no
 
-    result := await Promise.race [
+    result = await Promise.race [
       req
       new Promise<null> (resolve) =>
         timer = setTimeout
           =>
-            timedOut = true
+            timedOut = yes
             pending = null if pending is req
             resolve null
           timeoutMs

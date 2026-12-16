@@ -19,6 +19,6 @@ export detectLocaleFromPath = (pathname: string): Locale =>
   /^\/ja(?:\/|$)/.test(pathname) ? "ja" : "en"
 
 export buildSwitchHref = (targetLocale: Locale, hash: string): string =>
-  base := targetLocale is "ja" ? "/ja/" : "/"
-  cleanHash := hash and hash.startsWith("#") ? hash : ""
+  base = targetLocale is "ja" ? "/ja/" : "/"
+  cleanHash = hash and hash.startsWith("#") ? hash : ""
   `${base}${cleanHash}`

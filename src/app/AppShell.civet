@@ -11,19 +11,19 @@ export interface AppShellProps
   children: JSX.Element
 
 export AppShell = (props: AppShellProps) =>
-  copy := => copyFor props.locale
-  targetLocale := => props.locale is "en" ? "ja" : "en"
+  copy = => copyFor props.locale
+  targetLocale = => props.locale is "en" ? "ja" : "en"
 
-  [activeHash, setActiveHash] := createSignal ""
+  [activeHash, setActiveHash] = createSignal ""
 
-  createEffect (=> true), =>
+  createEffect (=> yes), =>
     return if typeof window is "undefined"
-    syncHash := => setActiveHash window.location.hash
+    syncHash = => setActiveHash window.location.hash
     syncHash()
     window.addEventListener "hashchange", syncHash
     => window.removeEventListener "hashchange", syncHash
 
-  switchHref := => switchLocaleHref props.page, targetLocale(), activeHash()
+  switchHref = => switchLocaleHref props.page, targetLocale(), activeHash()
 
   <div data-locale=props.locale data-page=props.page>
     <Header copy=copy() switchHref=switchHref() page=props.page>

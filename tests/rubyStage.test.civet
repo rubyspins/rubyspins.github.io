@@ -9,16 +9,16 @@ afterEach =>
 
 describe "RubyStage", =>
   it "does not mount a static fallback image during normal 3D load and provides a visually-hidden keyboard motion toggle", async =>
-    onMotionChange := vi.fn()
-    { container, getByRole } := render => <RubyStage copy=EN onMotionChange=onMotionChange>
+    onMotionChange = vi.fn()
+    { container, getByRole } = render => <RubyStage copy=EN onMotionChange=onMotionChange>
     expect(container.querySelectorAll "img").toHaveLength 0
     expect(container.querySelector "noscript").not.toBeNull()
 
-    btn := getByRole "button", { name: EN.hero.pauseAnimation }
+    btn = getByRole "button", { name: EN.hero.pauseAnimation }
     expect(btn.className).toContain "visually-hidden"
     fireEvent.click btn
     await Promise.resolve()
-    expect(onMotionChange).toHaveBeenCalledWith false
+    expect(onMotionChange).toHaveBeenCalledWith no
     expect(getByRole "button", { name: EN.hero.resumeAnimation }).toBeInTheDocument()
 
   it "mounts the static Blender still when prefers-reduced-motion is active", =>
@@ -31,11 +31,11 @@ describe "RubyStage", =>
         removeListener: =>
         addEventListener: =>
         removeEventListener: =>
-        dispatchEvent: => false
+        dispatchEvent: => no
       }) as MediaQueryList
 
-    { container } := render => <RubyStage copy=EN>
-    img := container.querySelector "img"
+    { container } = render => <RubyStage copy=EN>
+    img = container.querySelector "img"
     expect(img).toHaveAttribute "src", "/assets/ruby-still.png"
     expect(img).toHaveAttribute "alt", ""
     expect(img).toHaveAttribute "draggable", "false"

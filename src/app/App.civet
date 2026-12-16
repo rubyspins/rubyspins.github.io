@@ -10,8 +10,8 @@ export interface AppProps
   api?: ApiView
 
 export App = (props: AppProps) =>
-  locale := => props.locale ?? "en"
-  page := => props.page ?? "home"
+  locale = => props.locale ?? "en"
+  page = => props.page ?? "home"
 
   if page() is "home"
     <HomeApp locale=locale()>

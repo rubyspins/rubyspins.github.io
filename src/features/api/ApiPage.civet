@@ -11,33 +11,37 @@ export interface ApiPageProps
   body: string
 
 export ApiPage = (props: ApiPageProps) =>
-  [items, setItems] := createSignal<readonly ApiSearchItem[]> []
-  [query, setQuery] := createSignal ""
-  [active, setActive] := createSignal 0
-  [listOpen, setListOpen] := createSignal false
-  entry := => API_GEMS.find(&.gem is props.gem)!
-  results := => searchApi items(), query()
-  hrefOf := (item: ApiSearchItem): string => `${apiPath props.gem}${item[3]}`
-  asked = false
+  [items, setItems] = createSignal<readonly ApiSearchItem[]> []
+  [query, setQuery] = createSignal ""
+  [active, setActive] = createSignal 0
+  [listOpen, setListOpen] = createSignal no
+  entry = => API_GEMS.find(&.gem is props.gem)!
+  results = => searchApi items(), query()
+  hrefOf = (item: ApiSearchItem): string => `${apiPath props.gem}${item[3]}`
+  asked = no
 
-  load := async : Promise<void> =>
+  load = async : Promise<void> =>
     return if asked
-    asked = true
+    asked = yes
     try
-      response := await fetch `${apiPath props.gem}search.json`
+      response = await fetch `${apiPath props.gem}search.json`
       setItems await response.json() as ApiSearchItem[]
     catch
-      asked = false
+      asked = no
 
-  onKeyDown := (ev: KeyboardEvent): void =>
-    count := results().length
+  onInput = (ev: InputEvent & { currentTarget: HTMLInputElement }): void =>
+    setActive 0
+    setQuery ev.currentTarget.value
+
+  onKeyDown = (ev: KeyboardEvent): void =>
+    count = results().length
     switch ev.key
       when "ArrowDown", "ArrowUp"
         return if count is 0
         ev.preventDefault()
         setActive (active() + (ev.key is "ArrowDown" ? 1 : count - 1)) % count
       when "Enter"
-        found := results()[active()]
+        found = results()[active()]
         return unless found?
         ev.preventDefault()
         setQuery ""
@@ -65,7 +69,7 @@ export ApiPage = (props: ApiPageProps) =>
           spellcheck="false"
           value=query()
           onFocus={=> void load()}
-          onInput={(ev) => { setActive(0); setQuery(ev.currentTarget.value) }}
+          onInput=onInput
           onKeyDown=onKeyDown
         >
         <ul #api-results .{s.results} role="listbox" aria-label="Search results" hidden={results().length is 0}>

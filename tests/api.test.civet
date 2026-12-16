@@ -3,20 +3,20 @@
 { searchApi, type ApiSearchItem } from ../src/domain/apiSearch.civet
 { renderApiPage, resolveApiLink } from ../src/prerender/apiReference.civet
 
-entry := API_GEMS.find(&.gem is "spin-off")!
-source := { entry, file: "Spinoff/Dataset.html", files: new Set(["index.html", "Spinoff.html", "Spinoff/Dataset.html"]) }
+entry = API_GEMS.find(&.gem is "spin-off")!
+source = { entry, file: "Spinoff/Dataset.html", files: new Set(["index.html", "Spinoff.html", "Spinoff/Dataset.html"]) }
 
 describe "API reference", =>
   it "keeps links on the site, or sends them to the tagged file", =>
     expect(resolveApiLink source, "../Spinoff.html#method-c-open").toBe "/api/spin-off/Spinoff.html#method-c-open"
     expect(resolveApiLink source, "../index.html").toBe "/api/spin-off/"
-    index := { ...source, file: "index.html" }
+    index = { ...source, file: "index.html" }
     expect(resolveApiLink index, "docs/migrations_md.html").toBe "/spinoff/docs/migrations/"
     expect(resolveApiLink index, "CHANGELOG_md.html").toBe `${entry.repo}/blob/${entry.tag}/CHANGELOG.md`
     expect(resolveApiLink index, "https://example.com/").toBe "https://example.com/"
 
   it "shows a class with the site's colours and the source below the description", =>
-    page := renderApiPage
+    page = renderApiPage
       {
         ...source
         html: """
@@ -43,10 +43,10 @@ describe "API reference", =>
     expect(parseApiPath "/gems/").toBeNull()
 
   it "puts exact names first in search", =>
-    items: ApiSearchItem[] := [
+    items = [
       ["where_enum", "Spinoff::Model::where_enum", "class_method", "a"]
       ["where", "Spinoff::Dataset#where", "instance_method", "b"]
       ["join", "Spinoff::Dataset#join", "instance_method", "c"]
-    ]
+    ] as ApiSearchItem[]
     expect(searchApi(items, " Where ").map &[3]).toEqual ["b", "a"]
     expect(searchApi items, " ").toEqual []

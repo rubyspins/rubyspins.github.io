@@ -3,7 +3,7 @@
 
 describe "gems page", =>
   it "builds every set from listed gems, and lists each gem once", =>
-    names := ALL_GEMS.map &.gem
+    names = ALL_GEMS.map &.gem
     expect(new Set(names).size).toBe names.length
     for kit of GEM_KITS
       for gem of kit.gems

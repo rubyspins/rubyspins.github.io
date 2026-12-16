@@ -13,7 +13,7 @@ export interface CodeBlockProps
   snippetId?: string
   copy: SiteCopy
 
-tokenClass := (kind: RubyTokenKind): string | undefined =>
+tokenClass = (kind: RubyTokenKind): string | undefined =>
   switch kind
     when "comment" then s.tokComment
     when "keyword" then s.tokKeyword
@@ -26,29 +26,29 @@ tokenClass := (kind: RubyTokenKind): string | undefined =>
     when "operator" then s.tokOperator
     else undefined
 
-highlightShellLines := (source: string): Array<{ comment: boolean, text: string }> =>
-  lines := source.split "\n"
+highlightShellLines = (source: string): Array<{ comment: boolean, text: string }> =>
+  lines = source.split "\n"
   lines.map (line, idx) =>
-    suffix := idx < lines.length - 1 ? "\n" : ""
+    suffix = idx < lines.length - 1 ? "\n" : ""
     { comment: /^\s*#/.test(line), text: `${line}${suffix}` }
 
 export CodeBlock = (props: CodeBlockProps) =>
-  [copied, setCopied] := createSignal false
-  [announcement, setAnnouncement] := createSignal ""
-  let timer: ReturnType<typeof setTimeout> | null = null
+  [copied, setCopied] = createSignal no
+  [announcement, setAnnouncement] = createSignal ""
+  timer = null as ReturnType<typeof setTimeout> | null
 
-  trimmed := => props.code.trim()
-  lang := => props.language ?? "ruby"
+  trimmed = => props.code.trim()
+  lang = => props.language ?? "ruby"
 
-  handleCopy := async =>
+  handleCopy = async =>
     try
       await navigator.clipboard?.writeText trimmed()
-      setCopied true
+      setCopied yes
       setAnnouncement props.copy.common.copiedAnnouncement props.caption
       clearTimeout timer if timer?
       timer = setTimeout
         =>
-          setCopied false
+          setCopied no
           setAnnouncement ""
         2200
     catch
@@ -74,7 +74,7 @@ export CodeBlock = (props: CodeBlockProps) =>
           ? highlightShellLines(trimmed()).map (seg) =>
               seg.comment ? <span class=s.tokComment>{seg.text}</span> : seg.text
           : highlightRuby(trimmed()).map (tok) =>
-              cls := tokenClass tok.kind
+              cls = tokenClass tok.kind
               cls? ? <span class=cls>{tok.text}</span> : tok.text
         }
     <span .visually-hidden aria-live="polite" aria-atomic="true">

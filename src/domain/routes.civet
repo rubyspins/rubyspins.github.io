@@ -48,14 +48,14 @@ export ALL_PAGES: readonly PageId[] := [
 ]
 
 export routePath = (page: PageId, locale: Locale): string =>
-  seg := PAGE_SEGMENTS[page]
+  seg = PAGE_SEGMENTS[page]
   if locale is "ja"
     seg.length > 0 ? `/ja/${seg}/` : "/ja/"
   else
     seg.length > 0 ? `/${seg}/` : "/"
 
 export outFileFor = (page: PageId, locale: Locale): string =>
-  rel := routePath(page, locale).replace /^\//, ""
+  rel = routePath(page, locale).replace /^\//, ""
   `${rel}index.html`
 
 export projectOfPage = (page: PageId): ProjectSlug | null =>
@@ -67,7 +67,7 @@ export projectOfPage = (page: PageId): ProjectSlug | null =>
     null
 
 export ogImageForPage = (page: PageId): string =>
-  project := projectOfPage page
+  project = projectOfPage page
   if project is "road"
     "/assets/spin-road-og.png"
   else if project is "spinoff"
@@ -75,10 +75,10 @@ export ogImageForPage = (page: PageId): string =>
   else
     "/assets/og-card.png"
 
-normalizePath := (pathname: string): string =>
-  cleaned := pathname.split(/[?#]/)[0] ?? "/"
-  collapsed := cleaned.replace(/\/+/g, "/").replace(/\/index\.html$/, "")
-  trimmed := collapsed.replace(/^\/+|\/+$/g, "")
+normalizePath = (pathname: string): string =>
+  cleaned = pathname.split(/[?#]/)[0] ?? "/"
+  collapsed = cleaned.replace(/\/+/g, "/").replace(/\/index\.html$/, "")
+  trimmed = collapsed.replace(/^\/+|\/+$/g, "")
   trimmed
 
 SEGMENT_TO_PAGE: Record<string, PageId> :=
@@ -91,22 +91,22 @@ SEGMENT_TO_PAGE: Record<string, PageId> :=
   "spinoff/docs": "spinoff-docs"
 
 export parseRoute = (pathname: string): ResolvedRoute =>
-  norm := normalizePath pathname
-  isJa := norm is "ja" or norm.startsWith "ja/"
-  locale: Locale := isJa ? "ja" : "en"
-  rest := isJa ? norm.replace(/^ja\/?/, "") : norm
-  page: PageId := SEGMENT_TO_PAGE[rest] ?? "home"
+  norm = normalizePath pathname
+  isJa = norm is "ja" or norm.startsWith "ja/"
+  locale = (isJa ? "ja" : "en") as Locale
+  rest = isJa ? norm.replace(/^ja\/?/, "") : norm
+  page = (SEGMENT_TO_PAGE[rest] ?? "home") as PageId
   { locale, page }
 
 export switchLocaleHref = (page: PageId, targetLocale: Locale, hash: string = ""): string =>
-  base := routePath page, targetLocale
-  cleanHash := hash and hash.startsWith("#") ? hash : ""
+  base = routePath page, targetLocale
+  cleanHash = hash and hash.startsWith("#") ? hash : ""
   `${base}${cleanHash}`
 
 export ALL_STATIC_ROUTES: readonly StaticRouteEntry[] := ALL_PAGES.flatMap (page) =>
-  enPath := routePath page, "en"
-  jaPath := routePath page, "ja"
-  ogImage := ogImageForPage page
+  enPath = routePath page, "en"
+  jaPath = routePath page, "ja"
+  ogImage = ogImageForPage page
   [
     { locale: "en" as const, page, path: enPath, enPath, jaPath, outFile: outFileFor(page, "en"), ogImage }
     { locale: "ja" as const, page, path: jaPath, enPath, jaPath, outFile: outFileFor(page, "ja"), ogImage }

@@ -4,9 +4,9 @@
 { fileURLToPath } from node:url
 { dirname, join } from node:path
 
-root := dirname dirname fileURLToPath import.meta.url
-civetBin := join root, "node_modules", ".bin", "civet"
-result := spawnSync civetBin, ["--config", join(root, "civetconfig.json"), "--typecheck"],
+root = dirname dirname fileURLToPath import.meta.url
+civetBin = join root, "node_modules", ".bin", "civet"
+result = spawnSync civetBin, ["--config", join(root, "civetconfig.json"), "--typecheck"],
   cwd: root
   stdio: "inherit"
 process.exit result.status ?? 1

@@ -17,7 +17,7 @@ describe "guides", =>
     expect(resolveGuideLink "spinoff", "docs/contract.md", "../probe/probe.rb").toMatch /\/spinoff\/blob\/v[\d.]+\/probe\/probe\.rb$/
 
   it "renders headings with GitHub's anchors, highlighted Ruby and escaped text", =>
-    { title, description, html } := renderGuide "spinoff", "docs/x.md", "# A `Model` & more\n\nFirst line.\n\n## Same\n\n## Same\n\n```ruby\ndef a = \"<b>\"\n```\n\n```sh\na < b\n```\n"
+    { title, description, html } = renderGuide "spinoff", "docs/x.md", "# A `Model` & more\n\nFirst line.\n\n## Same\n\n## Same\n\n```ruby\ndef a = \"<b>\"\n```\n\n```sh\na < b\n```\n"
     expect(title).toBe "A Model & more"
     expect(description).toBe "First line."
     expect(html).toContain '<h2 id="same">'

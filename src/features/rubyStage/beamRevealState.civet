@@ -12,11 +12,11 @@ export interface BeamRevealState
 export function createBeamRevealState(initialActive: boolean): BeamRevealState
   {
     active: initialActive
-    rubyReady: false
-    beamMounted: false
-    hasRevealedOnce: false
-    motionPlaying: true
-    fallbackActive: false
+    rubyReady: no
+    beamMounted: no
+    hasRevealedOnce: no
+    motionPlaying: yes
+    fallbackActive: no
   }
 
 export function shouldScheduleReveal(state: BeamRevealState): boolean
@@ -26,22 +26,22 @@ export function initialRevealProgress(state: BeamRevealState): number
   state.hasRevealedOnce ? 1 : 0
 
 export function markBeamMounted(state: BeamRevealState): { state: BeamRevealState, scheduleReveal: boolean }
-  next := { ...state, beamMounted: true }
+  next = { ...state, beamMounted: yes }
   { state: next, scheduleReveal: shouldScheduleReveal next }
 
 export function markBeamTeardown(state: BeamRevealState): BeamRevealState
   {
     ...state
-    beamMounted: false
-    rubyReady: state.hasRevealedOnce ? state.rubyReady : false
+    beamMounted: no
+    rubyReady: state.hasRevealedOnce ? state.rubyReady : no
   }
 
 export function markRubyReady(state: BeamRevealState): { state: BeamRevealState, scheduleReveal: boolean }
-  next := { ...state, rubyReady: true }
+  next = { ...state, rubyReady: yes }
   { state: next, scheduleReveal: shouldScheduleReveal next }
 
 export function markRevealTriggered(state: BeamRevealState): BeamRevealState
-  { ...state, hasRevealedOnce: true }
+  { ...state, hasRevealedOnce: yes }
 
 export function setBeamActive(state: BeamRevealState, active: boolean): BeamRevealState
   { ...state, active }
@@ -50,10 +50,10 @@ export function setBeamFallback(state: BeamRevealState, fallbackActive: boolean)
   { ...state, fallbackActive }
 
 export function setBeamMotion(state: BeamRevealState, playing: boolean): { state: BeamRevealState, triggerImmediateReveal: boolean }
-  next := {
+  next = {
     ...state
     motionPlaying: playing
-    hasRevealedOnce: playing ? true : state.hasRevealedOnce
+    hasRevealedOnce: playing ? yes : state.hasRevealedOnce
   }
   {
     state: next

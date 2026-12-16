@@ -31,15 +31,15 @@ function measureBeamLayout(
   codeEl?: HTMLElement
   copyEl?: HTMLElement
 ): BeamLayout
-  br := beamEl.getBoundingClientRect()
-  bw := Math.max 1, br.width
-  bh := Math.max 1, br.height
+  br = beamEl.getBoundingClientRect()
+  bw = Math.max 1, br.width
+  bh = Math.max 1, br.height
 
   rubyX = bw * 0.70
   rubyY = bh * 0.32
   rubyRadius = Math.min bw, bh * 0.16
   if stageEl?
-    sr := stageEl.getBoundingClientRect()
+    sr = stageEl.getBoundingClientRect()
     rubyX = sr.left - br.left + sr.width * 0.5
     rubyY = sr.top - br.top + sr.height * 0.5
     rubyRadius = Math.min(sr.width, sr.height) * 0.36
@@ -49,7 +49,7 @@ function measureBeamLayout(
   codeHalfW = 0
   codeHalfH = 0
   if codeEl?
-    cr := codeEl.getBoundingClientRect()
+    cr = codeEl.getBoundingClientRect()
     codeCx = cr.left - br.left + cr.width * 0.5
     codeCy = cr.top - br.top + cr.height * 0.5
     codeHalfW = cr.width * 0.5
@@ -61,7 +61,7 @@ function measureBeamLayout(
   copyHalfH = 0
   stacked = bw < 1024
   if copyEl?
-    pr := copyEl.getBoundingClientRect()
+    pr = copyEl.getBoundingClientRect()
     copyCx = pr.left - br.left + pr.width * 0.5
     copyCy = pr.top - br.top + pr.height * 0.5
     copyHalfW = pr.width * 0.5
@@ -85,33 +85,33 @@ function measureBeamLayout(
   }
 
 export HeroSection = (props: HeroSectionProps) =>
-  let heroEl: HTMLElement | undefined = undefined
-  let beamHost: HTMLDivElement | undefined = undefined
-  let stageEl: HTMLDivElement | undefined = undefined
-  let codeWindowEl: HTMLDivElement | undefined = undefined
-  let copyEl: HTMLDivElement | undefined = undefined
-  let beamCtrl: HeroBeamController | null = null
-  let beamSnapshotEl: HTMLCanvasElement | null = null
-  let beamRo: ResizeObserver | null = null
-  let lifecycle: StageLifecycleController | null = null
-  let revealTimer: ReturnType<typeof setTimeout> | null = null
-  initialActive := typeof document is "undefined" or document.visibilityState is not "hidden"
+  heroEl = undefined as HTMLElement | undefined
+  beamHost = undefined as HTMLDivElement | undefined
+  stageEl = undefined as HTMLDivElement | undefined
+  codeWindowEl = undefined as HTMLDivElement | undefined
+  copyEl = undefined as HTMLDivElement | undefined
+  beamCtrl = null as HeroBeamController | null
+  beamSnapshotEl = null as HTMLCanvasElement | null
+  beamRo = null as ResizeObserver | null
+  lifecycle = null as StageLifecycleController | null
+  revealTimer = null as ReturnType<typeof setTimeout> | null
+  initialActive = typeof document is "undefined" or document.visibilityState is not "hidden"
   beamState = createBeamRevealState initialActive
   lastRubyAngle = 0
   beamGeneration = 0
 
-  [webglActive, setWebglActive] := createSignal initialActive
+  [webglActive, setWebglActive] = createSignal initialActive
 
-  clearBeamSnapshot := =>
+  clearBeamSnapshot = =>
     if beamSnapshotEl?
       beamSnapshotEl.remove()
       beamSnapshotEl = null
 
-  syncLayout := =>
+  syncLayout = =>
     return unless beamHost? and beamCtrl?
     beamCtrl.updateLayout measureBeamLayout beamHost, stageEl, codeWindowEl, copyEl
 
-  scheduleBeamReveal := =>
+  scheduleBeamReveal = =>
     return unless beamCtrl?
     clearTimeout revealTimer if revealTimer?
     revealTimer = setTimeout
@@ -121,7 +121,7 @@ export HeroSection = (props: HeroSectionProps) =>
         beamCtrl?.triggerReveal()
       220
 
-  teardownBeam := (captureFreezeFrame: boolean) =>
+  teardownBeam = (captureFreezeFrame: boolean) =>
     beamGeneration += 1
     clearTimeout revealTimer if revealTimer?
     revealTimer = null
@@ -131,7 +131,7 @@ export HeroSection = (props: HeroSectionProps) =>
     window.removeEventListener "resize", syncLayout
     if beamCtrl?
       if captureFreezeFrame and beamHost?
-        snap := beamCtrl.captureSnapshot()
+        snap = beamCtrl.captureSnapshot()
         if snap?
           clearBeamSnapshot()
           beamHost.appendChild snap
@@ -140,17 +140,17 @@ export HeroSection = (props: HeroSectionProps) =>
       beamCtrl = null
     clearBeamSnapshot() unless captureFreezeFrame
 
-  mountBeam := =>
+  mountBeam = =>
     return if typeof window is "undefined" or not beamHost? or beamCtrl? or beamState.fallbackActive or not beamState.active
-    prefersReduced := typeof window.matchMedia is "function" and
+    prefersReduced = typeof window.matchMedia is "function" and
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     # Never draw the WebGL beam behind the static Blender fallback still (which has its own beams).
     return if prefersReduced
 
-    gen := ++beamGeneration
+    gen = ++beamGeneration
     void import("../rubyStage/heroBeam.civet").then ({ mountHeroBeam }) =>
       return if gen is not beamGeneration or not beamHost? or not beamState.active or beamState.fallbackActive
-      ctrl := mountHeroBeam
+      ctrl = mountHeroBeam
         container: beamHost
         initialPlaying: beamState.motionPlaying
         initialLightMode: currentTheme() is "light"
@@ -167,13 +167,13 @@ export HeroSection = (props: HeroSectionProps) =>
       beamRo.observe copyEl if copyEl?
       window.addEventListener "resize", syncLayout
       requestAnimationFrame syncLayout
-      mounted := markBeamMounted beamState
+      mounted = markBeamMounted beamState
       beamState = mounted.state
       scheduleBeamReveal() if mounted.scheduleReveal
 
-  createEffect (=> true), =>
+  createEffect (=> yes), =>
     return if typeof window is "undefined" or not heroEl?
-    ctrl := createStageLifecycle
+    ctrl = createStageLifecycle
       target: heroEl
       onActiveChange: (active) => setWebglActive active
     lifecycle = ctrl
@@ -181,35 +181,35 @@ export HeroSection = (props: HeroSectionProps) =>
     =>
       lifecycle?.dispose()
       lifecycle = null
-      teardownBeam false
+      teardownBeam no
 
   createEffect (=> webglActive()), (active) =>
     beamState = setBeamActive beamState, active
     if active
       mountBeam()
     else
-      teardownBeam true
+      teardownBeam yes
     return
 
   createEffect (=> currentTheme()), (theme) =>
     beamCtrl?.setLightMode theme is "light"
 
-  handleRubyReady := =>
-    res := markRubyReady beamState
+  handleRubyReady = =>
+    res = markRubyReady beamState
     beamState = res.state
     scheduleBeamReveal() if res.scheduleReveal
 
-  handleRubyFrame := (angle: number, energy: number) =>
+  handleRubyFrame = (angle: number, energy: number) =>
     lastRubyAngle = angle
     beamCtrl?.updateRubyState angle, energy
 
-  handleFallbackChange := (fallback: boolean) =>
+  handleFallbackChange = (fallback: boolean) =>
     beamState = setBeamFallback beamState, fallback
     if fallback
-      teardownBeam false
+      teardownBeam no
 
-  handleMotionChange := (playing: boolean) =>
-    res := setBeamMotion beamState, playing
+  handleMotionChange = (playing: boolean) =>
+    res = setBeamMotion beamState, playing
     beamState = res.state
     beamCtrl?.setPlaying playing
     beamCtrl?.triggerReveal() if res.triggerImmediateReveal

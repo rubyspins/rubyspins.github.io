@@ -14,73 +14,73 @@ export interface RubyStageProps
   stageRef?: (el: HTMLDivElement) => void
 
 function readPrefersReducedMotion(): boolean
-  return false if typeof window is "undefined" or typeof window.matchMedia is not "function"
+  return no if typeof window is "undefined" or typeof window.matchMedia is not "function"
   window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export RubyStage = (props: RubyStageProps) =>
-  isClient := typeof window is not "undefined"
-  reducedMotion := isClient and readPrefersReducedMotion()
-  initialPlaying := resolveInitialMotion
+  isClient = typeof window is not "undefined"
+  reducedMotion = isClient and readPrefersReducedMotion()
+  initialPlaying = resolveInitialMotion
     stored: null
     prefersReducedMotion: reducedMotion
 
-  [playing, setPlaying] := createSignal initialPlaying
-  [sceneReady, setSceneReady] := createSignal false
-  [hasSnapshot, setHasSnapshot] := createSignal false
-  [fallbackActive, setFallbackActive] := createSignal false
-  [clickCount, setClickCount] := createSignal 0
+  [playing, setPlaying] = createSignal initialPlaying
+  [sceneReady, setSceneReady] = createSignal no
+  [hasSnapshot, setHasSnapshot] = createSignal no
+  [fallbackActive, setFallbackActive] = createSignal no
+  [clickCount, setClickCount] = createSignal 0
 
-  let canvasHost: HTMLDivElement | undefined = undefined
-  let controller: RubySceneController | null = null
-  let snapshotEl: HTMLCanvasElement | null = null
-  let loadingGen: number | null = null
+  canvasHost = undefined as HTMLDivElement | undefined
+  controller = null as RubySceneController | null
+  snapshotEl = null as HTMLCanvasElement | null
+  loadingGen = null as number | null
   lastAngle = 0
-  mounted = true
-  fallbackFlag = false
+  mounted = yes
+  fallbackFlag = no
   playingFlag = initialPlaying
-  activeFlag = false
+  activeFlag = no
   mountGeneration = 0
 
-  isLifecycleActive := => props.active ?? true
+  isLifecycleActive = => props.active ?? yes
 
-  clearSnapshot := =>
+  clearSnapshot = =>
     if snapshotEl?
       snapshotEl.remove()
       snapshotEl = null
-    setHasSnapshot false
+    setHasSnapshot no
 
-  markFallback := =>
-    fallbackFlag = true
+  markFallback = =>
+    fallbackFlag = yes
     clearSnapshot()
-    setSceneReady false
-    setFallbackActive true
-    props.onFallbackChange? true
+    setSceneReady no
+    setFallbackActive yes
+    props.onFallbackChange? yes
 
-  suspendScene := =>
+  suspendScene = =>
     mountGeneration += 1
     if controller?
       lastAngle = controller.getAngle()
-      snap := controller.captureSnapshot()
+      snap = controller.captureSnapshot()
       if snap? and canvasHost?
         clearSnapshot()
         canvasHost.appendChild snap
         snapshotEl = snap
-        setHasSnapshot true
+        setHasSnapshot yes
       controller.dispose()
       controller = null
-    setSceneReady false
+    setSceneReady no
 
-  startScene := async (autoPlay: boolean) =>
+  startScene = async (autoPlay: boolean) =>
     return if typeof window is "undefined" or not canvasHost? or controller? or fallbackFlag
     return unless activeFlag
     return if loadingGen is mountGeneration
-    gen := ++mountGeneration
+    gen = ++mountGeneration
     loadingGen = gen
-    isCurrent := => mounted and gen is mountGeneration and activeFlag
+    isCurrent = => mounted and gen is mountGeneration and activeFlag
     try
-      { mountRubyScene } := await import("./rubyScene.civet")
+      { mountRubyScene } = await import("./rubyScene.civet")
       return unless isCurrent() and canvasHost?
-      ctrl := await mountRubyScene
+      ctrl = await mountRubyScene
         container: canvasHost
         initialPlaying: autoPlay
         initialAngle: lastAngle
@@ -88,7 +88,7 @@ export RubyStage = (props: RubyStageProps) =>
         onReady: =>
           return unless isCurrent()
           clearSnapshot()
-          setSceneReady true
+          setSceneReady yes
           props.onReady?()
         onFallback: =>
           markFallback() if isCurrent()
@@ -98,9 +98,9 @@ export RubyStage = (props: RubyStageProps) =>
           return unless isCurrent()
           setClickCount (prev) => prev + 1
           if clicks > 0 and not playingFlag
-            playingFlag = true
-            setPlaying true
-            props.onMotionChange? true
+            playingFlag = yes
+            setPlaying yes
+            props.onMotionChange? yes
       if not isCurrent()
         ctrl?.dispose()
         return
@@ -114,39 +114,39 @@ export RubyStage = (props: RubyStageProps) =>
       loadingGen = null if loadingGen is gen
 
   createEffect (=> isLifecycleActive()), (active) =>
-    mounted = true
+    mounted = yes
     activeFlag = active
     if active
       if playingFlag and not fallbackFlag and not controller?
-        void startScene true
+        void startScene yes
     else
       suspendScene()
     return
 
-  createEffect (=> true), =>
-    mounted = true
+  createEffect (=> yes), =>
+    mounted = yes
     =>
-      mounted = false
+      mounted = no
       mountGeneration += 1
       clearSnapshot()
       controller?.dispose()
       controller = null
 
-  handleMotionToggle := =>
-    next := not playingFlag
+  handleMotionToggle = =>
+    next = not playingFlag
     playingFlag = next
     setPlaying next
     props.onMotionChange? next
     if controller?
       controller.setPlaying next
     else if next and not fallbackFlag and activeFlag
-      void startScene true
+      void startScene yes
 
   # Only render static Blender image when 3D is unsupported or reduced-motion prevented 3D mount.
-  showStaticFallback := =>
+  showStaticFallback = =>
     fallbackActive() or (not playing() and not sceneReady() and not hasSnapshot())
 
-  stateAttr := =>
+  stateAttr = =>
     return "fallback" if fallbackActive()
     return "paused" unless playing()
     return "suspended" unless isLifecycleActive()

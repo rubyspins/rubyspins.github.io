@@ -8,30 +8,30 @@ afterEach =>
   vi.restoreAllMocks()
   window.localStorage.removeItem THEME_STORAGE_KEY
   document.documentElement.removeAttribute "data-theme"
-  applyTheme "dark", false
+  applyTheme "dark", no
   window.location.hash = ""
 
 describe "Page chrome (Header, Footer, theme, locale)", =>
   it "renders English navigation, skip link, language switch, and compact footer note", =>
-    { getByRole, getByText } := render => <App locale="en">
+    { getByRole, getByText } = render => <App locale="en">
     expect(getByText "Skip to main content").toHaveAttribute "href", "#main-content"
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/"
     expect(getByText /Independent Ruby maintainers/i).toBeInTheDocument()
 
   it "renders natural Japanese navigation and switch link back to English", =>
-    { getByRole, getByText } := render => <App locale="ja">
+    { getByRole, getByText } = render => <App locale="ja">
     expect(getByText "本文へスキップ").toHaveAttribute "href", "#main-content"
     expect(getByRole "link", { name: "英語ページへ切り替え" }).toHaveAttribute "href", "/"
 
   it "preserves active section hash when switching languages", =>
     window.location.hash = "#contribute"
-    { getByRole } := render => <App locale="en">
+    { getByRole } = render => <App locale="en">
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/#contribute"
 
   it "toggles between dark and light theme and persists choice in localStorage", async =>
-    { getByRole } := render => <App locale="en">
-    btn := getByRole "button", { name: "Switch to light theme" }
+    { getByRole } = render => <App locale="en">
+    btn = getByRole "button", { name: "Switch to light theme" }
     fireEvent.click btn
     await Promise.resolve()
     expect(document.documentElement.getAttribute "data-theme").toBe "light"
@@ -49,7 +49,7 @@ describe "Page chrome (Header, Footer, theme, locale)", =>
         removeListener: =>
         addEventListener: =>
         removeEventListener: =>
-        dispatchEvent: => false
+        dispatchEvent: => no
       }) as MediaQueryList
 
     expect(readInitialTheme()).toBe "light"

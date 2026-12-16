@@ -12,11 +12,11 @@ export interface GuidePageProps
   pagesCopy: PagesCopy
 
 export GuidePage = (props: GuidePageProps) =>
-  categories := => props.pagesCopy[props.project].docs.categories
-  guideFor := (docKey: string) => GUIDES[props.project].find &.docKey is docKey
-  sourceUrl := =>
-    { repo, tag } := GUIDE_REPOS[props.project]
-    file := GUIDES[props.project].find(&.slug is props.slug)!.file
+  categories = => props.pagesCopy[props.project].docs.categories
+  guideFor = (docKey: string) => GUIDES[props.project].find &.docKey is docKey
+  sourceUrl = =>
+    { repo, tag } = GUIDE_REPOS[props.project]
+    file = GUIDES[props.project].find(&.slug is props.slug)!.file
     `${repo}/blob/${tag}/${file}`
 
   <div #main-content>
@@ -29,13 +29,13 @@ export GuidePage = (props: GuidePageProps) =>
     <div .container .{s.layout}>
       <nav .{s.side} aria-label=props.pagesCopy.actions.guidesLabel>
         {categories().map (category) =>
-          items := category.items.filter (item) => guideFor(item.docKey)?
+          items = category.items.filter (item) => guideFor(item.docKey)?
           items.length > 0
             ? <div>
                 <p .{s.sideTitle}>{category.title}
                 <ul .{s.sideList} role="list">
                   {items.map (item) =>
-                    slug := guideFor(item.docKey)!.slug
+                    slug = guideFor(item.docKey)!.slug
                     <li>
                       <a
                         .{s.sideLink}

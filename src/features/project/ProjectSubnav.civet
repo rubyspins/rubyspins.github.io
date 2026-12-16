@@ -13,11 +13,11 @@ export interface ProjectSubnavProps
   pagesCopy: PagesCopy
 
 export ProjectSubnav = (props: ProjectSubnavProps) =>
-  spec := => PROJECT_SPECS[props.slug]
-  overviewId := => (props.slug is "road" ? "road" : "spinoff") as PageId
-  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
-  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
-  projectName := => props.pagesCopy[props.slug].name
+  spec = => PROJECT_SPECS[props.slug]
+  overviewId = => (props.slug is "road" ? "road" : "spinoff") as PageId
+  startId = => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId = => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+  projectName = => props.pagesCopy[props.slug].name
 
   <nav .{s.subnav} aria-label=props.pagesCopy.subnav.ariaLabel>
     <div .container .{s.subnavInner}>

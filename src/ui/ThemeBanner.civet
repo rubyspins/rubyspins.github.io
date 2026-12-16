@@ -8,7 +8,7 @@ export interface ThemeBannerProps
   loading?: "lazy" | "eager"
 
 export ThemeBanner = (props: ThemeBannerProps) =>
-  loading := => props.loading ?? "lazy"
+  loading = => props.loading ?? "lazy"
 
   <div .{s.root} aria-hidden="true">
     <picture .{s.dark}>

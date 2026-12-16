@@ -15,11 +15,11 @@ export interface ProjectStartPageProps
   pagesCopy: PagesCopy
 
 export ProjectStartPage = (props: ProjectStartPageProps) =>
-  spec := => PROJECT_SPECS[props.slug]
-  project := => props.pagesCopy[props.slug]
-  overviewId := => (props.slug is "road" ? "road" : "spinoff") as PageId
-  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
-  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+  spec = => PROJECT_SPECS[props.slug]
+  project = => props.pagesCopy[props.slug]
+  overviewId = => (props.slug is "road" ? "road" : "spinoff") as PageId
+  startId = => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId = => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
 
   <div #main-content>
     <ProjectSubnav
@@ -46,7 +46,7 @@ export ProjectStartPage = (props: ProjectStartPageProps) =>
 
     <div .container .{s.steps}>
       {project().start.steps.map (step, idx) =>
-        snippet := spec().tutorialSnippets[idx]!
+        snippet = spec().tutorialSnippets[idx]!
         <section id=step.id .{s.step}>
           <div .{s.stepHead}>
             <span .{s.stepNum}>{`${props.pagesCopy.actions.stepPrefix} ${idx + 1}`}

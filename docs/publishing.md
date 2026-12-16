@@ -1,6 +1,6 @@
 # Publishing & Operations Guide
 
-Publishing is intentionally left disabled until owner approval. This document describes how to push the repository, enable GitHub Pages, attach `rubyspins.org`, and roll back safely.
+The site is live, and merging to `main` deploys it. This document describes how to push the repository, enable GitHub Pages, attach `rubyspins.org`, and roll back safely.
 
 ## 1. Repository & Branch Setup
 
