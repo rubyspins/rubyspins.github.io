@@ -1,0 +1,16 @@
+# Typed bilingual accessor for Spin Road and Spinoff dedicated pages.
+{ PAGES_EN } from ./pages.en.civet
+{ PAGES_JA } from ./pages.ja.civet
+type { Locale } from ./index.civet
+
+type DeepWidenPages<T> =
+  T extends readonly (infer U)[] ? readonly DeepWidenPages<U>[]
+  : T extends object ? { [K in keyof T]: K extends "id" | "docKey" ? string : DeepWidenPages<T[K]> }
+  : T extends string ? string
+  : T
+
+export type PagesCopy = DeepWidenPages<typeof PAGES_EN>
+export type ProjectPageCopy = PagesCopy["road"]
+
+export pagesCopyFor = (locale: Locale): PagesCopy =>
+  locale is "ja" ? PAGES_JA : PAGES_EN

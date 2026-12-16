@@ -1,0 +1,284 @@
+# Shared visual assets, code snippets, and doc link targets for Spin Road and Spinoff pages.
+{ LINKS } from ./links.civet
+{ VERSIONS } from ./versions.civet
+type { ProjectSlug } from ../domain/routes.civet
+
+export interface CodeSnippetSpec
+  caption: string
+  language: "ruby" | "shell"
+  code: string
+
+export interface ProjectVisualSpec
+  slug: ProjectSlug
+  gemName: string
+  requirePath: string
+  versionTag: string
+  emblemPng: string
+  emblemWebp: string
+  bannerPng: string
+  bannerWebp: string
+  repoUrl: string
+  issuesUrl: string
+  changelogUrl: string
+  contractUrl: string
+  quickstartInstall: CodeSnippetSpec
+  quickstartCode: CodeSnippetSpec
+  tutorialSnippets: readonly CodeSnippetSpec[]
+
+export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
+  road:
+    slug: "road"
+    gemName: VERSIONS.road.gemName
+    requirePath: VERSIONS.road.requirePath
+    versionTag: VERSIONS.road.tag
+    emblemPng: "/assets/spin-road-logo.png"
+    emblemWebp: "/assets/spin-road-logo.webp"
+    bannerPng: "/assets/spin-road-banner.png"
+    bannerWebp: "/assets/spin-road-banner.webp"
+    repoUrl: LINKS.road.repo
+    issuesUrl: LINKS.road.issues
+    changelogUrl: LINKS.road.changelog
+    contractUrl: LINKS.road.contract
+    quickstartInstall:
+      caption: "Terminal"
+      language: "shell"
+      code: """
+        gem install spin-road --pre
+        road new bookstore
+        cd bookstore
+        road spin-up
+      """
+    quickstartCode:
+      caption: "app.rb"
+      language: "ruby"
+      code: """
+        require "road"
+
+        class App < Road
+          default_headers "x-frame-options" => "DENY"
+          log_requests
+
+          get "/hello/:name" do |name|
+            text "Hello, #{name}!"
+          end
+
+          get "/books/:id(int)" do |id|
+            halt 404, { error: "not_found" } unless id == 1
+            { id: id, title: "Spin Road Guide" }
+          end
+        end
+      """
+    tutorialSnippets: [
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # Requires Ruby 3.3+
+          gem install spin-road --pre
+          road new bookstore
+          cd bookstore
+          road doctor
+        """
+      }
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # Checks bundle, runs pending migrations, starts dev server with reload
+          road spin-up
+        """
+      }
+      {
+        caption: "app.rb"
+        language: "ruby"
+        code: """
+          class BookstoreApp < Road
+            on "/api" do
+              get "/books" do
+                { books: Bookstore.db[:books].order(:id).all }
+              end
+
+              get "/books/:id(int)" do |id|
+                book = Bookstore.db[:books].where(id: id).first
+                halt 404, { error: "not_found" } unless book
+                book
+              end
+
+              post "/books" do
+                title = param("title").to_s.strip
+                halt 422, { error: "title_required" } if title.empty?
+                id = Bookstore.db[:books].insert(title: title)
+                status 201
+                { id: id, title: title }
+              end
+            end
+          end
+        """
+      }
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          bundle exec road generate migration create_books
+          bundle exec road db migrate
+        """
+      }
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # Precompile views/*.erb into plain Ruby (views.rb)
+          bundle exec road views
+          bundle exec road views --check
+        """
+      }
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # Verify parity on CRuby and native Spinel, then ship one binary
+          bundle exec road test
+          SPINEL_ROOT=~/spinel bundle exec road build server.rb -o build/bookstore
+          build/bookstore migrate && PORT=8080 build/bookstore serve
+        """
+      }
+    ]
+  spinoff:
+    slug: "spinoff"
+    gemName: VERSIONS.spinoff.gemName
+    requirePath: VERSIONS.spinoff.requirePath
+    versionTag: VERSIONS.spinoff.tag
+    emblemPng: "/assets/spinoff-logo.png"
+    emblemWebp: "/assets/spinoff-logo.webp"
+    bannerPng: "/assets/spinoff-banner.png"
+    bannerWebp: "/assets/spinoff-banner.webp"
+    repoUrl: LINKS.spinoff.repo
+    issuesUrl: LINKS.spinoff.issues
+    changelogUrl: LINKS.spinoff.changelog
+    contractUrl: LINKS.spinoff.contract
+    quickstartInstall:
+      caption: "Terminal"
+      language: "shell"
+      code: """
+        bundle add spin-off
+      """
+    quickstartCode:
+      caption: "db.rb"
+      language: "ruby"
+      code: """
+        require "spinoff"
+
+        DB = Spinoff.sqlite("app.sqlite3")
+        items = DB[:items]
+
+        id = items.insert(name: "Pen", price: 120, status: "active")
+        items
+          .where(status: "active")
+          .where("price > ?", 100)
+          .order(Spinoff.desc(:price))
+          .limit(10)
+          .all
+      """
+    tutorialSnippets: [
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # Ruby 3.3+ (the gem is spin-off; require "spinoff")
+          bundle add spin-off
+        """
+      }
+      {
+        caption: "db/migrations.rb"
+        language: "ruby"
+        code: """
+          require "spinoff"
+
+          DB = Spinoff.sqlite("app.sqlite3")
+
+          Spinoff::Migrator.run(DB, [
+            Spinoff::Migration.new(1) do |schema|
+              schema.create_table(:items) do |t|
+                t.primary_key :id
+                t.string :name, null: false
+                t.integer :price, null: false
+                t.string :status, default: "active"
+              end
+            end
+          ])
+        """
+      }
+      {
+        caption: "queries.rb"
+        language: "ruby"
+        code: """
+          items = DB[:items]
+
+          # Immutable, chainable datasets with bound ? placeholders
+          active = items.where(status: "active").exclude(price: nil)
+          top = active.where("price >= ?", 100).order(Spinoff.desc(:price)).limit(10).all
+          by_ids = items.where(id: [1, 2, 3]).select(:id, :name).all
+          total = active.count
+        """
+      }
+      {
+        caption: "writes.rb"
+        language: "ruby"
+        code: """
+          # Commits on normal exit, rolls back on any raised exception
+          DB.transaction(immediate: true) do
+            id = items.insert(name: "Notebook", price: 350)
+            items.where(id: id).update(price: 380)
+          end
+        """
+      }
+      {
+        caption: "models/item.rb"
+        language: "ruby"
+        code: """
+          class Item < Spinoff::Model
+            table :items
+            column :id, :integer, primary_key: true
+            column :name, :string
+            column :price, :integer
+          end
+
+          Item.where(DB, "price > ?", 100).all
+        """
+      }
+      {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # Default native build (FFI to libsqlite3 — supports models & dates)
+          $SPINEL_ROOT/bin/spinel -I $(bundle info --path spin-off)/lib app.rb -o build/app
+
+          # Or use Spinel's bundled sqlite3 driver for datasets & migrations
+          $SPINEL_ROOT/bin/spinel -D SPINOFF_BUNDLED_SQLITE -I $(bundle info --path spin-off)/lib app.rb -o build/app
+        """
+      }
+    ]
+
+export DOC_URLS: Record<string, string> :=
+  "road-getting-started": LINKS.road.gettingStarted
+  "road-guide": LINKS.road.guide
+  "road-cli": LINKS.road.cli
+  "road-api": LINKS.road.api
+  "road-sessions": LINKS.road.sessions
+  "road-deploy-many": LINKS.road.deployMany
+  "road-operations": LINKS.road.operations
+  "road-outbox": LINKS.road.outbox
+  "road-benchmarks": LINKS.road.benchmarks
+  "road-contract": LINKS.road.contract
+  "road-blueprint": LINKS.road.blueprint
+  "road-developing": LINKS.road.developing
+  "road-examples": LINKS.road.examples
+  "spinoff-getting-started": LINKS.spinoff.gettingStarted
+  "spinoff-migrations": LINKS.spinoff.migrations
+  "spinoff-models": LINKS.spinoff.models
+  "spinoff-recovery": LINKS.spinoff.recovery
+  "spinoff-connections": LINKS.spinoff.connections
+  "spinoff-concurrency": LINKS.spinoff.concurrency
+  "spinoff-sequel": LINKS.spinoff.comingFromSequel
+  "spinoff-contract": LINKS.spinoff.contract
+  "spinoff-developing": LINKS.spinoff.developing

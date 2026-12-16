@@ -1,0 +1,254 @@
+# English copy catalog for Spin Road and Spinoff dedicated pages.
+
+export PAGES_EN :=
+  subnav:
+    overview: "Overview"
+    start: "Start & Tutorial"
+    docs: "Docs"
+    github: "GitHub"
+    ariaLabel: "Project navigation"
+  actions:
+    getStarted: "Start tutorial"
+    readDocs: "Browse docs"
+    viewOnGithub: "View on GitHub"
+    nextToDocs: "Continue to Docs & Guides"
+    backToOverview: "Back to Overview"
+    tocLabel: "On this page"
+    stepPrefix: "Step"
+    howToTitle: "How to…"
+    referenceLinksTitle: "Reference & Community"
+    contractLabel: "Runtime contract"
+    changelogLabel: "Changelog"
+    issuesLabel: "Issues"
+    canonicalNote: "Guides below link straight to the versioned Markdown docs beside the parity probes on GitHub."
+  road:
+    name: "Spin Road"
+    meta:
+      overviewTitle: "Spin Road — Small Ruby web framework for CRuby and Spinel"
+      overviewDesc: "Write Sinatra-like Ruby routes, typed params, sessions, and precompiled ERB; run on Rack or compile into one native executable with Spinel."
+      startTitle: "Start with Spin Road — Quick Start & Small Tutorial"
+      startDesc: "Build a Spin Road web app step by step: install, road new, typed routes, SQLite migrations, precompiled ERB views, and native Spinel binary builds."
+      docsTitle: "Spin Road Documentation & How-To Guides"
+      docsDesc: "Rails Guides-style index for Spin Road: getting started, CLI, routing API, sessions, deploying many native apps, operations, and runtime contract."
+    overview:
+      eyebrow: "Web Framework · CRuby & Spinel"
+      lead: "A small Ruby web framework that runs on Rack under CRuby and compiles, unchanged, into one native executable with Spinel."
+      aboutTitle: "About Spin Road"
+      aboutBody: "Spin Road combines Sinatra's clarity with Roda's structured routing—written in plain Ruby without metaprogramming so one codebase runs identically on CRuby and natively. A compiled app idles around 3.5 MB RSS and streams 1 GB transfers under 42 MB peak memory."
+      originTitle: "Why \"Spin Road\"?"
+      originBody: "The project began as an attempt to port a Roda app to Spinel. When Roda proved incompatible with ahead-of-time compilation, we rebuilt the parts we loved into a small new library—Road, a play on Roda and Rails (because you end up on the road when you go off rails). Grouping gems under the spin- prefix gave us Spin Road—matching the 1992 G1 Autobot Turbomaster whose motto fits a little too well: \"Don't blink, I was that blur on the horizon.\""
+      quickstartTitle: "30-second Quick Start"
+      quickstartLead: "Develop on CRuby with live reload; build a standalone native binary when you ship."
+      featuresTitle: "What's built in"
+      features: [
+        {
+          title: "One source, two runtimes"
+          body: "Every feature is guarded by parity probes whose CRuby and native outputs must match byte for byte."
+        }
+        {
+          title: "Typed routes & structured APIs"
+          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, JSON returns, and optional formats."
+        }
+        {
+          title: "Opt-in web batteries"
+          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms, flash, i18n, and precompiled ERB."
+        }
+        {
+          title: "Streaming, SSE & thread pools"
+          body: "Chunked request decoding, constant-memory streaming responses, Server-Sent Events, and opt-in worker threads."
+        }
+      ]
+    start:
+      eyebrow: "Spin Road · Tutorial"
+      title: "Start with Spin Road"
+      lead: "Go from zero to a tested web app running on CRuby and compiled into a single native executable."
+      steps: [
+        {
+          id: "install"
+          title: "Install and generate an app"
+          body: "Install the spin-road gem on Ruby 3.3+, scaffold a new app with road new, and run road doctor to check your local toolchain."
+        }
+        {
+          id: "dev-server"
+          title: "Boot the development server"
+          body: "road spin-up checks your bundle, runs pending development migrations, and launches the reloading CRuby dev server."
+        }
+        {
+          id: "routes"
+          title: "Add typed routes and JSON endpoints"
+          body: "Group endpoints with on, capture integers directly via :id(int), return Hashes as JSON, and stop early with halt."
+        }
+        {
+          id: "migrations"
+          title: "Add a SQLite migration"
+          body: "Generate a numbered migration wired into db/migrations.rb and apply it with road db migrate."
+        }
+        {
+          id: "views"
+          title: "Precompile ERB views"
+          body: "Compile templates under views/*.erb into plain Ruby (views.rb) so native builds render HTML with zero runtime eval."
+        }
+        {
+          id: "native-build"
+          title: "Test and ship a single native binary"
+          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable."
+        }
+      ]
+    docs:
+      eyebrow: "Spin Road · Documentation"
+      title: "Spin Road Docs"
+      lead: "Task-oriented guides and reference docs—organized like Rails Guides so you can jump straight to what you need."
+      categories: [
+        {
+          title: "Start Here"
+          items: [
+            { docKey: "road-getting-started", title: "Getting Started", summary: "Install the gems, run on Rack, compile natively, and structure migrate/serve entry points." }
+            { docKey: "road-guide", title: "End-to-End Guide", summary: "Walk through one complete booking app from road new through migrations, views, guards, and restart." }
+            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road test, and road build." }
+          ]
+        }
+        {
+          title: "Web Framework Core"
+          items: [
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, and Sinatra/Roda comparison." }
+            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
+            { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
+          ]
+        }
+        {
+          title: "Production & Operations"
+          items: [
+            { docKey: "road-deploy-many", title: "Deploying Many Apps", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
+            { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, nginx SSE buffering, and jobs." }
+            { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
+          ]
+        }
+        {
+          title: "Reference & Internals"
+          items: [
+            { docKey: "road-contract", title: "The 1.x Runtime Contract", summary: "Exact parity matrix: what is guaranteed on CRuby and native Spinel, checked by which probe." }
+            { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, Roda, and Rust." }
+            { docKey: "road-blueprint", title: "Blueprint & Architecture", summary: "Design principles, segment-tree router decisions, and Spinel compiler constraints." }
+          ]
+        }
+      ]
+      howTos: [
+        { docKey: "road-cli", title: "Scaffold a CRUD resource", summary: "Use road generate resource with typed columns, migrations, routes, and tests." }
+        { docKey: "road-sessions", title: "Add login sessions & CSRF", summary: "Switch between signed cookie sessions and revocable SQLite sessions." }
+        { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "Keep idle memory around 3.5 MB per app with one binary per service." }
+        { docKey: "road-operations", title: "Stream SSE behind nginx", summary: "Configure X-Accel-Buffering and graceful disconnects for Server-Sent Events." }
+      ]
+  spinoff:
+    name: "Spinoff"
+    meta:
+      overviewTitle: "Spinoff — Sequel-inspired SQLite datasets for CRuby and Spinel"
+      overviewDesc: "Immutable chainable SQLite datasets, prepared ? bindings, compiled-in migrations, and typed models in plain Ruby for CRuby and native Spinel binaries."
+      startTitle: "Start with Spinoff — Quick Start & Small Tutorial"
+      startDesc: "Learn Spinoff step by step: install spin-off, run compiled-in migrations, build chainable datasets, use transactions, define models, and compile natively."
+      docsTitle: "Spinoff Documentation & How-To Guides"
+      docsDesc: "Guides and reference for Spinoff: getting started, migrations, recovery, multi-process SQLite concurrency, coming from Sequel, and runtime contract."
+    overview:
+      eyebrow: "SQLite Toolkit · CRuby & Spinel"
+      lead: "Sequel-inspired SQLite datasets, bound prepared queries, and compiled-in migrations written in plain Ruby for CRuby and native Spinel binaries."
+      aboutTitle: "About Spinoff"
+      aboutBody: "Spinoff is not a fork of Sequel and shares no code with it. It keeps the ergonomic, chainable dataset API Ruby developers love while avoiding metaprogramming so the exact same database code runs on CRuby and compiles ahead of time with Spinel—with standalone use or alongside Spin Road."
+      originTitle: "Built to continue Sequel's history"
+      originBody: "Spinoff grew out of Spin Road when porting Sequel to Spinel proved impractical. Its migrator preserves Sequel's schema_info table so an existing SQLite database migrated with Sequel can carry on right where it left off."
+      quickstartTitle: "30-second Quick Start"
+      quickstartLead: "Zero metaprogramming, prepared statements reused per SQL text, and every value bound via ? placeholders."
+      featuresTitle: "What's built in"
+      features: [
+        {
+          title: "Immutable chainable datasets"
+          body: "Compose where, exclude, select, order, joins, aggregates, limit, insert, update, and delete cleanly."
+        }
+        {
+          title: "Compiled-in migrations"
+          body: "Literal Ruby migration lists bundled right into your native binary, compatible with Sequel's schema_info."
+        }
+        {
+          title: "Safe transactions & cursors"
+          body: "Immediate transactions, savepoints, rollback on break/return/exception, and safe nested query cursors."
+        }
+        {
+          title: "Optional typed models"
+          body: "Literal Spinoff::Model columns with typed integers, booleans, dates, and optional schema-drift checking."
+        }
+      ]
+    start:
+      eyebrow: "Spinoff · Tutorial"
+      title: "Start with Spinoff"
+      lead: "Set up SQLite, run a compiled-in migration, query with chainable datasets, and compile a native binary."
+      steps: [
+        {
+          id: "install"
+          title: "Install the spin-off gem"
+          body: "Add spin-off to your Gemfile (Ruby 3.3+). From 0.8.4 onward Bundler.require loads it automatically via lib/spin-off.rb."
+        }
+        {
+          id: "migrations"
+          title: "Connect and run a migration"
+          body: "Open a SQLite database with Spinoff.sqlite and run a literal migration list that records schema_info cleanly."
+        }
+        {
+          id: "datasets"
+          title: "Query with immutable datasets"
+          body: "Chain filters, exclusions, ordering, and limits. Every parameter binds safely through SQLite ? placeholders."
+        }
+        {
+          id: "transactions"
+          title: "Write inside transactions"
+          body: "Wrap multi-step writes in DB.transaction(immediate: true) so concurrent readers never cause mid-transaction lock upgrades."
+        }
+        {
+          id: "models"
+          title: "Add an optional Spinoff::Model"
+          body: "Declare literal table and column definitions for typed attributes without runtime reflection."
+        }
+        {
+          id: "native-build"
+          title: "Compile natively with Spinel"
+          body: "Build with the default FFI adapter (full models and dates support) or select Spinel's bundled sqlite3 driver at compile time."
+        }
+      ]
+    docs:
+      eyebrow: "Spinoff · Documentation"
+      title: "Spinoff Docs"
+      lead: "Practical SQLite guides—from first dataset and migrations to multi-process concurrency and recovery runbooks."
+      categories: [
+        {
+          title: "Start Here"
+          items: [
+            { docKey: "spinoff-getting-started", title: "Getting Started", summary: "Install spin-off, open SQLite, build datasets, run writes, and use transactions." }
+            { docKey: "spinoff-sequel", title: "Coming from Sequel", summary: "Side-by-side mapping of Sequel APIs to Spinoff—and what Spinoff intentionally leaves out." }
+          ]
+        }
+        {
+          title: "Schema, Models & Queries"
+          items: [
+            { docKey: "spinoff-migrations", title: "Migrations", summary: "Literal migration lists, backups before migrating, rollbacks, and Sequel schema_info compatibility." }
+            { docKey: "spinoff-models", title: "Typed Models & Emitter", summary: "Spinoff::Model literal column definitions and Spinoff::ModelEmitter schema-drift checks." }
+          ]
+        }
+        {
+          title: "Connections, Concurrency & Recovery"
+          items: [
+            { docKey: "spinoff-connections", title: "Opening Connections", summary: "WAL mode, busy timeouts, foreign keys, per-connection pragmas, and fork safety." }
+            { docKey: "spinoff-concurrency", title: "Multi-Process SQLite", summary: "Handling busy errors, bounded waits, cursor leasing, and where to retry writes." }
+            { docKey: "spinoff-recovery", title: "Upgrading & Restoring", summary: "Rehearsed backup, write-freeze, failed-upgrade recovery, and safe binary rollback runbook." }
+          ]
+        }
+        {
+          title: "Reference & Contract"
+          items: [
+            { docKey: "spinoff-contract", title: "Runtime Contract", summary: "Exact driver matrix across CRuby, native FFI, and bundled SQLite, including instrumentation hooks." }
+            { docKey: "spinoff-developing", title: "Developing Spinoff", summary: "Compiler compatibility rules, CRuby tests, and native dual-driver probes." }
+          ]
+        }
+      ]
+      howTos: [
+        { docKey: "spinoff-sequel", title: "Migrate an existing Sequel app", summary: "Keep your existing schema_info table and map Sequel datasets directly to Spinoff." }
+        { docKey: "spinoff-concurrency", title: "Prevent SQLITE_BUSY across workers", summary: "Combine WAL mode, immediate transactions, and bounded busy waits." }
+        { docKey: "spinoff-recovery", title: "Safely back up and restore before deploy", summary: "Follow the rehearsed online backup and rollback procedure." }
+        { docKey: "spinoff-models", title: "Detect model schema drift in CI", summary: "Run Spinoff::ModelEmitter checks against a migrated SQLite database." }
+      ]

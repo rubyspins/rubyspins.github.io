@@ -1,0 +1,255 @@
+# Japanese copy catalog for Spin Road and Spinoff dedicated pages (/ja/).
+type { PagesCopy } from ./pages.civet
+
+export PAGES_JA: PagesCopy :=
+  subnav:
+    overview: "概要"
+    start: "スタート・チュートリアル"
+    docs: "ドキュメント"
+    github: "GitHub"
+    ariaLabel: "プロジェクトナビゲーション"
+  actions:
+    getStarted: "チュートリアルを始める"
+    readDocs: "ドキュメントを見る"
+    viewOnGithub: "GitHub で見る"
+    nextToDocs: "ドキュメント・ガイドへ進む"
+    backToOverview: "概要に戻る"
+    tocLabel: "このページの内容"
+    stepPrefix: "ステップ"
+    howToTitle: "目的別ガイド（How to）"
+    referenceLinksTitle: "リファレンス・コミュニティ"
+    contractLabel: "ランタイム契約"
+    changelogLabel: "変更履歴"
+    issuesLabel: "Issues"
+    canonicalNote: "以下の各ガイドは、GitHub リポジトリ内のパリティプローブと並置された最新の Markdown ドキュメントへ直接リンクします。"
+  road:
+    name: "Spin Road"
+    meta:
+      overviewTitle: "Spin Road — CRuby と Spinel で動く小型 Ruby Web フレームワーク"
+      overviewDesc: "Sinatra 風のルーティング、型付きパラメータ、セッション、事前コンパイル ERB。CRuby（Rack）で開発し、Spinel で単一ネイティブバイナリにコンパイル。"
+      startTitle: "Spin Road 入門 — クイックスタート＆ミニチュートリアル"
+      startDesc: "Spin Road アプリを順を追って構築：インストール、road new、型付きルート、SQLite マイグレーション、ERB 事前コンパイル、ネイティブビルド。"
+      docsTitle: "Spin Road ドキュメント・ガイド一覧"
+      docsDesc: "Rails ガイド風の Spin Road ドキュメント索引：入門、CLI、ルーティング API、セッション、複数アプリのデプロイ、運用、ランタイム契約。"
+    overview:
+      eyebrow: "Web フレームワーク · CRuby & Spinel"
+      lead: "CRuby の Rack 上で開発・テストでき、そのまま変更なしで Spinel の単一ネイティブ実行ファイルにコンパイルできる小型 Ruby Web フレームワーク。"
+      aboutTitle: "Spin Road について"
+      aboutBody: "Sinatra の読みやすさと Roda の構造化ルーティングを、メタプログラミングなしの素直な Ruby で実装しました。同じソースが CRuby でもネイティブでも同一に動作し、ネイティブ実行時はアイドル約 3.5 MB RSS、1 GB 転送でも最大 42 MB 未満に収まります。"
+      originTitle: "「Spin Road」という名前の由来"
+      originBody: "もとは Roda 製アプリを Spinel へ移植しようとしたところから始まりました。Roda 自体は事前コンパイルに適合しなかったため、気に入っていた要素を小さな新ライブラリとして再構築し、Roda と Rails を掛けて「レール（Rails）を外れたら道（Road）に出る」という意味で Road と命名。gem 群を spin- 接頭辞で揃えたところ、1992 年の G1 トランスフォーマー「スピンロード（Spin Road）」と偶然一致しました。そのモットー「まばたきするな、水平線の残像は俺だ（Don't blink, I was that blur on the horizon.）」は驚くほどフレームワークに重なります。"
+      quickstartTitle: "30 秒クイックスタート"
+      quickstartLead: "開発時は CRuby で自動リロード実行し、リリース時に単一ネイティブバイナリへコンパイルできます。"
+      featuresTitle: "主な機能"
+      features: [
+        {
+          title: "1 つのソース、2 つのランタイム"
+          body: "すべての機能にパリティプローブがあり、CRuby とネイティブ出力のバイト単位の一致を検証します。"
+        }
+        {
+          title: "型付きルートと明確な API"
+          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、フィルタ、JSON 自動返却。"
+        }
+        {
+          title: "必要な分だけ選ぶ Web 機能"
+          body: "署名クッキー／SQLite セッション、CSRF、CORS、Argon2id パスワード、フォーム、フラッシュ、i18n、事前コンパイル ERB。"
+        }
+        {
+          title: "ストリーミング・SSE・スレッドプール"
+          body: "chunked 受信、定数メモリのストリーミング応答、Server-Sent Events、オプトインのスレッドプールに対応。"
+        }
+      ]
+    start:
+      eyebrow: "Spin Road · チュートリアル"
+      title: "Spin Road を始める"
+      lead: "インストールからテスト済みの Web アプリ作成、単一ネイティブバイナリのビルドまでを順に進めます。"
+      steps: [
+        {
+          id: "install"
+          title: "インストールしてアプリを生成する"
+          body: "Ruby 3.3+ 環境に spin-road を入れ、road new でひな形を生成し、road doctor でツールチェーンを確認します。"
+        }
+        {
+          id: "dev-server"
+          title: "開発サーバーを起動する"
+          body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。"
+        }
+        {
+          id: "routes"
+          title: "型付きルートと JSON エンドポイントを書く"
+          body: "on でパスをまとめ、:id(int) で整数を受け取り、Hash をそのまま JSON として返し、異常系は halt で抜けます。"
+        }
+        {
+          id: "migrations"
+          title: "SQLite マイグレーションを追加する"
+          body: "連番マイグレーションを生成して db/migrations.rb へ登録し、road db migrate で適用します。"
+        }
+        {
+          id: "views"
+          title: "ERB ビューを事前コンパイルする"
+          body: "views/*.erb を素の Ruby（views.rb）へ事前コンパイルするため、ネイティブでも実行時 eval なしで描画できます。"
+        }
+        {
+          id: "native-build"
+          title: "テストして単一ネイティブバイナリをビルドする"
+          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。"
+        }
+      ]
+    docs:
+      eyebrow: "Spin Road · ドキュメント"
+      title: "Spin Road ドキュメント"
+      lead: "Rails ガイドのように目的別で探せる構成です。知りたいトピックからすぐ開けます。"
+      categories: [
+        {
+          title: "まずここから"
+          items: [
+            { docKey: "road-getting-started", title: "Getting Started", summary: "gem の導入、Rack での実行、ネイティブビルド、migrate/serve エントリ構成。" }
+            { docKey: "road-guide", title: "実践ガイド（1 本通し）", summary: "road new からマイグレーション、ビュー、認証ガード、再起動耐性まで予約アプリを 1 本構築。" }
+            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / test / build の使い方。" }
+          ]
+        }
+        {
+          title: "Web フレームワーク基礎"
+          items: [
+            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、Sinatra/Roda 比較。" }
+            { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名クッキーと SQLite セッションの選択、ログイン時ローテーション、失効、CSRF 対策。" }
+            { docKey: "road-examples", title: "サンプルアプリ集", summary: "スターター、installed ペア、掲示板 PoC、トランザクション Outbox の実装例。" }
+          ]
+        }
+        {
+          title: "本番デプロイと運用"
+          items: [
+            { docKey: "road-deploy-many", title: "複数アプリのデプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
+            { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、nginx の SSE バッファ設定。" }
+            { docKey: "road-outbox", title: "トランザクション Outbox", summary: "データ更新と同じ SQLite トランザクションに非同期ジョブを記録し、リトライ付きで配送。" }
+          ]
+        }
+        {
+          title: "リファレンスと設計"
+          items: [
+            { docKey: "road-contract", title: "1.x ランタイム契約", summary: "CRuby とネイティブ Spinel で何が保証され、どのプローブが検証しているかの一覧。" }
+            { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda・Rust とのスループットおよびメモリ計測比較。" }
+            { docKey: "road-blueprint", title: "ブループリントと設計方針", summary: "設計原則、セグメント木ルーターの選定理由、Spinel コンパイラ制約への対応。" }
+          ]
+        }
+      ]
+      howTos: [
+        { docKey: "road-cli", title: "CRUD リソースを一括生成したい", summary: "road generate resource でマイグレーション・モデル・ルート・テストを同時生成。" }
+        { docKey: "road-sessions", title: "ログインセッションと CSRF を入れたい", summary: "署名クッキー方式とサーバー側 SQLite セッション方式の切り替え手順。" }
+        { docKey: "road-deploy-many", title: "1 台の VPS で複数アプリを動かしたい", summary: "アイドル約 3.5 MB の単一バイナリで複数サービスを独立運用。" }
+        { docKey: "road-operations", title: "nginx 配下で SSE を安定配信したい", summary: "X-Accel-Buffering と切断ハンドリングの設定ポイント。" }
+      ]
+  spinoff:
+    name: "Spinoff"
+    meta:
+      overviewTitle: "Spinoff — CRuby と Spinel で動く Sequel 風 SQLite ツールキット"
+      overviewDesc: "イミュータブルなチェーン式データセット、? バインドのプリペアドクエリ、バイナリ組み込みマイグレーション、型付きモデルを素直な Ruby で提供。"
+      startTitle: "Spinoff 入門 — クイックスタート＆ミニチュートリアル"
+      startDesc: "Spinoff を順を追って学ぶ：spin-off 導入、組み込みマイグレーション、データセット検索、トランザクション、モデル定義、Spinel ネイティブビルド。"
+      docsTitle: "Spinoff ドキュメント・ガイド一覧"
+      docsDesc: "Spinoff のガイドとリファレンス：入門、マイグレーション、バックアップ復旧、マルチプロセス SQLite 並行制御、Sequel からの移行、ランタイム契約。"
+    overview:
+      eyebrow: "SQLite ツールキット · CRuby & Spinel"
+      lead: "Sequel に着想を得た SQLite データセット、? バインドのプリペアドクエリ、バイナリ組み込みマイグレーションを素の Ruby で実現。"
+      aboutTitle: "Spinoff について"
+      aboutBody: "Spinoff は Sequel のフォークではなくコードを共有しません。Sequel の扱いやすいチェーン式データセット API の形を保ちつつメタプログラミングを排しているため、同じデータベースコードが CRuby でも Spinel のネイティブバイナリでもそのまま動きます。Spin Road とも単体でも利用できます。"
+      originTitle: "Sequel の履歴をそのまま引き継ぐ"
+      originBody: "Spin Road 開発中に Sequel 本体の Spinel 移植が現実的でないと分かり、Spinoff が生まれました。マイグレーターは Sequel の schema_info テーブルをそのまま引き継げるため、既存の SQLite データベースから無理なく移行できます。"
+      quickstartTitle: "30 秒クイックスタート"
+      quickstartLead: "メタプログラミングなし。SQL ごとにプリペアドステートメントを再利用し、値はすべて ? プレースホルダで安全にバインドします。"
+      featuresTitle: "主な機能"
+      features: [
+        {
+          title: "イミュータブルなデータセット"
+          body: "where / exclude / select / order / joins / limit / insert / update / delete を宣言的に連結。"
+        }
+        {
+          title: "バイナリ組み込みマイグレーション"
+          body: "リテラル配列のマイグレーションをバイナリに同梱でき、Sequel の schema_info 履歴とも互換。"
+        }
+        {
+          title: "安全なトランザクションとカーソル"
+          body: "immediate トランザクション、セーブポイント、break/return/例外時の確実なロールバック、ネストクエリ対応。"
+        }
+        {
+          title: "オプトインの型付きモデル"
+          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、スキーマ差分チェックにも対応。"
+        }
+      ]
+    start:
+      eyebrow: "Spinoff · チュートリアル"
+      title: "Spinoff を始める"
+      lead: "SQLite 接続とマイグレーション、チェーン式クエリ、トランザクション、ネイティブコンパイルまでを順に試します。"
+      steps: [
+        {
+          id: "install"
+          title: "spin-off gem をインストールする"
+          body: "Gemfile に spin-off を追加します（Ruby 3.3+）。0.8.4 以降は Bundler.require で自動ロードされます。"
+        }
+        {
+          id: "migrations"
+          title: "接続してマイグレーションを実行する"
+          body: "Spinoff.sqlite で DB を開き、リテラル配列のマイグレーションを実行すると schema_info に履歴が記録されます。"
+        }
+        {
+          id: "datasets"
+          title: "イミュータブルなデータセットで検索する"
+          body: "条件・除外・並び替え・件数制限をチェーンできます。すべての値は SQLite の ? プレースホルダでバインドされます。"
+        }
+        {
+          id: "transactions"
+          title: "トランザクション内で書き込む"
+          body: "複数ステップの更新は DB.transaction(immediate: true) で囲み、読み取りからのロック昇格競合を防ぎます。"
+        }
+        {
+          id: "models"
+          title: "必要に応じて Spinoff::Model を定義する"
+          body: "実行時リフレクションを使わず、リテラルなテーブルとカラム定義で型付きモデルを記述できます。"
+        }
+        {
+          id: "native-build"
+          title: "Spinel でネイティブビルドする"
+          body: "標準の FFI アダプタ（モデル・日付対応）またはコンパイル時フラグ -D SPINOFF_BUNDLED_SQLITE を選択してビルドします。"
+        }
+      ]
+    docs:
+      eyebrow: "Spinoff · ドキュメント"
+      title: "Spinoff ドキュメント"
+      lead: "最初のデータセットとマイグレーションから、複数プロセス並行制御と復旧ランブックまでを整理しています。"
+      categories: [
+        {
+          title: "まずここから"
+          items: [
+            { docKey: "spinoff-getting-started", title: "Getting Started", summary: "spin-off の導入、SQLite 接続、データセット構築、書き込み、トランザクションの基本。" }
+            { docKey: "spinoff-sequel", title: "Sequel からの移行ガイド", summary: "Sequel API と Spinoff の対応表、および意図的に省いている機能の整理。" }
+          ]
+        }
+        {
+          title: "スキーマ・モデル・クエリ"
+          items: [
+            { docKey: "spinoff-migrations", title: "マイグレーション", summary: "リテラル定義、実行前バックアップ、ロールバック、Sequel schema_info 互換。" }
+            { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のリテラルカラム定義とスキーマ差分検出。" }
+          ]
+        }
+        {
+          title: "接続・並行制御・復旧"
+          items: [
+            { docKey: "spinoff-connections", title: "接続設定と fork 安全性", summary: "WAL モード、busy タイムアウト、外部キー制約、fork 時の注意点。" }
+            { docKey: "spinoff-concurrency", title: "複数プロセスからの SQLite 利用", summary: "busy エラーの扱い、上限付き待機、カーソル管理、リトライ設計。" }
+            { docKey: "spinoff-recovery", title: "アップグレードとリストア手順", summary: "書き込み凍結、失敗時のバックアップ復旧、安全なバイナリロールバック手順。" }
+          ]
+        }
+        {
+          title: "リファレンスと契約"
+          items: [
+            { docKey: "spinoff-contract", title: "ランタイム契約", summary: "CRuby・ネイティブ FFI・バンドル SQLite の対応マトリクスと計測フック仕様。" }
+            { docKey: "spinoff-developing", title: "Spinoff の開発ガイド", summary: "コンパイラ互換ルール、CRuby テスト、2 ドライバのネイティブプローブ実行方法。" }
+          ]
+        }
+      ]
+      howTos: [
+        { docKey: "spinoff-sequel", title: "既存の Sequel アプリを移行したい", summary: "既存の schema_info を保ったまま Sequel のデータセットを Spinoff へ書き換える。" }
+        { docKey: "spinoff-concurrency", title: "ワーカー間の SQLITE_BUSY を防ぎたい", summary: "WAL モード、immediate トランザクション、上限付き待機を組み合わせる。" }
+        { docKey: "spinoff-recovery", title: "デプロイ前に安全にバックアップ＆復旧したい", summary: "検証済みのオンラインバックアップとロールバック手順を使う。" }
+        { docKey: "spinoff-models", title: "CI でモデルとスキーマのズレを検知したい", summary: "マイグレーション済み DB に対して Spinoff::ModelEmitter の検査を実行する。" }
+      ]
