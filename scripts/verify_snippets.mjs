@@ -88,6 +88,29 @@ const spinoffTag = spinoffTagMatch[1]
 
 console.log(`Extracted identical EN/JA hero snippets (Spin Road ${roadTag}, Spinoff ${spinoffTag}).`)
 
+const projectRubySnippets = [
+  { enFile: "spin-road/index.html", jaFile: "ja/spin-road/index.html", id: "road-quickstart" },
+  { enFile: "spin-road/start/index.html", jaFile: "ja/spin-road/start/index.html", id: "road-routes" },
+  { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-quickstart" },
+  { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-migrations" },
+  { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-datasets" },
+  { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-transactions" },
+  { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-models" },
+]
+
+for (const item of projectRubySnippets) {
+  const enPage = readFileSync(join(DIST, item.enFile), "utf8")
+  const jaPage = readFileSync(join(DIST, item.jaFile), "utf8")
+  const enSnip = extractSnippet(enPage, item.id)
+  const jaSnip = extractSnippet(jaPage, item.id)
+  assert(enSnip.code === jaSnip.code, `Rendered Ruby snippet "${item.id}" differs between EN and JA`)
+  execFileSync("ruby", ["-c", "-"], {
+    input: `${enSnip.code}\n`,
+    stdio: ["pipe", "ignore", "pipe"],
+  })
+}
+console.log(`Verified EN/JA parity and Ruby syntax (ruby -c) for ${projectRubySnippets.length} project page snippets.`)
+
 const roadGitUrl = process.env.ROAD_GIT_URL || "https://github.com/rubyspins/spin-road.git"
 const spinoffGitUrl = process.env.SPINOFF_GIT_URL || "https://github.com/rubyspins/spinoff.git"
 

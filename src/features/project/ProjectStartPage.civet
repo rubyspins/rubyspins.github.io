@@ -56,6 +56,7 @@ export ProjectStartPage = (props: ProjectStartPageProps) =>
             code=snippet.code
             caption=snippet.caption
             language=snippet.language
+            snippetId={snippet.language is "ruby" ? `${props.slug}-${step.id}` : undefined}
             copy=props.copy
           >
       }
