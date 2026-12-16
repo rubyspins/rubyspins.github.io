@@ -1,4 +1,5 @@
 @use "../../styles/abstracts/breakpoints" as *
+@use "../../styles/abstracts/palette" as p
 
 .root
   border-block-start: 1px solid var(--border)
@@ -16,9 +17,23 @@
     gap: 0.9rem
     min-inline-size: 0
     padding: 1.5rem
+    overflow: hidden
     border-radius: var(--radius-lg)
     border: 1px solid var(--border)
     background: var(--surface)
+
+  &__banner
+    margin: -1.5rem -1.5rem 0.25rem
+    aspect-ratio: 2 / 1
+    overflow: hidden
+    border-block-end: 1px solid var(--border)
+    background: p.$obsidian-950
+
+  &__bannerImg
+    display: block
+    inline-size: 100%
+    block-size: 100%
+    object-fit: cover
 
   &__head
     display: flex
