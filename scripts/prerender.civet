@@ -124,9 +124,12 @@ try
     markup := await renderPage entry.locale, entry.page
     throw new Error `Empty prerender output for ${entry.path}` unless markup.includes "<h1"
     { title, description, jsonLd } := metaForRoute entry.locale, entry.page
+    pageShell := entry.page is "home"
+      ? shell
+      : shell.replace(/\s*<link rel="preload" href="\/assets\/ruby\.glb"[^>]*>\n?/g, "\n")
     html := withJsonLd
       withPageMeta
-        withRoot shell, markup
+        withRoot pageShell, markup
         {
           locale: entry.locale
           path: entry.path
