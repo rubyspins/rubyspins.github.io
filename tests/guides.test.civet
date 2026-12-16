@@ -1,6 +1,7 @@
-{ describe, expect, it } from vitest
+{ describe, expect, it, vi } from vitest
 { guideHref, guidePath, parseGuidePath } from ../src/data/guides.civet
 { headingId, renderGuide, resolveGuideLink } from ../src/prerender/markdown.civet
+{ copyDocCode } from ../src/ui/guideCodeCopy.civet
 
 describe "guides", =>
   it "maps doc cards and paths to guides, and leaves other docs on GitHub", =>
@@ -25,4 +26,22 @@ describe "guides", =>
     expect(html).toContain '<span class="tok-keyword">def</span>'
     expect(html).toContain "a &lt; b"
     expect(html).not.toContain "<b>"
+    expect(html).toContain 'data-copy-code'
+    expect(html).toContain '<span class="guide-code__lang">ruby</span>'
+    expect(html).toContain '<span class="guide-code__lang">sh</span>'
     expect(headingId "Transactions (stable on all three runtimes)").toBe "transactions-stable-on-all-three-runtimes"
+
+  it "copies code text and updates button state on click", async =>
+    { html } = renderGuide "spinoff", "docs/x.md", "# T\n\n```ruby\nputs 42\n```\n"
+    root = document.createElement "article"
+    root.innerHTML = html
+    writeText = vi.fn().mockResolvedValue undefined
+    Object.defineProperty navigator, "clipboard", { configurable: yes, value: { writeText } }
+    announced = [] as string[]
+    btn = root.querySelector<HTMLButtonElement> "button[data-copy-code]"
+    expect(btn).not.toBeNull()
+    await copyDocCode { target: btn } as unknown as MouseEvent, (msg) => announced.push msg
+    expect(writeText).toHaveBeenCalledWith "puts 42"
+    expect(btn?.dataset.copied).toBe "true"
+    expect(btn?.querySelector(".guide-code__label")?.textContent).toBe "Copied"
+    expect(announced).toEqual ["Copied code to clipboard."]

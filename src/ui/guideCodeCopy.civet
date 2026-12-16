@@ -1,0 +1,26 @@
+# Delegated click handler for copy buttons rendered inside prerendered guide and API HTML.
+timers = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>()
+
+export copyDocCode = async (event: MouseEvent, announce?: (msg: string) => void): Promise<void> =>
+  target = event.target as HTMLElement | null
+  btn = target?.closest<HTMLButtonElement> "button[data-copy-code]"
+  return unless btn?
+  code = btn.closest(".guide-code")?.querySelector "pre code"
+  text = code?.textContent?.trim()
+  return unless text
+  try
+    await navigator.clipboard?.writeText text
+    btn.dataset.copied = "true"
+    label = btn.querySelector ".guide-code__label"
+    label.textContent = "Copied" if label?
+    announce? "Copied code to clipboard."
+    prev = timers.get btn
+    clearTimeout prev if prev?
+    timers.set btn, setTimeout
+      =>
+        delete btn.dataset.copied
+        label.textContent = "Copy" if label?
+        announce? ""
+      2200
+  catch
+    # Fallback if clipboard API is restricted.
