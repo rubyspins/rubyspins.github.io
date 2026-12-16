@@ -1,0 +1,10 @@
+# Wraps prebuilt guide and API code blocks in a frame with a copy button matching CodeBlock.
+{ escapeHtml } from ./seo.civet
+
+COPY_ICON := '<svg class="guide-code__icon guide-code__icon--copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>'
+CHECK_ICON := '<svg class="guide-code__icon guide-code__icon--check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>'
+
+export wrapDocCode = (codeHtml: string, language = ""): string =>
+  lang = language.trim()
+  label = lang ? `<span class="guide-code__lang">${escapeHtml lang}</span>` : "<span></span>"
+  `<div class="guide-code"><div class="guide-code__bar">${label}<button type="button" class="guide-code__copy" data-copy-code aria-label="Copy code">${COPY_ICON}${CHECK_ICON}<span class="guide-code__label">Copy</span></button></div><pre tabindex="0"><code>${codeHtml}</code></pre></div>`

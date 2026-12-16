@@ -3,6 +3,7 @@
 { posix } from node:path
 { apiPath, type ApiGem } from ../data/apiGems.civet
 { GUIDES, guidePath } from ../data/guides.civet
+{ wrapDocCode } from ./codeFrame.civet
 { escapeHtml } from ./seo.civet
 
 export interface ApiSource
@@ -97,7 +98,7 @@ withSources = (html: string): string =>
     .replace(/<div class="method-controls">[\s\S]*?<\/details>\s*<\/div>/g, "")
     .replace(
       /<div class="method-source-code"[^>]*>\s*<pre[^>]*>([\s\S]*?)<\/pre>\s*<\/div>(\s*<div class="method-description">[\s\S]*?)(\s*<\/div>\s*(?=<div id="(?:method|attribute)|<\/section>))/g
-      '$2<details class="method-source"><summary>Source</summary><pre tabindex="0"><code>$1</code></pre></details>$3'
+      '$2<details class="method-source"><summary>Source</summary><pre class="ruby">$1</pre></details>$3'
     )
 
 # RDoc links each heading to itself, which nests links when the heading holds one.
@@ -135,8 +136,11 @@ export renderApiPage = (source: ApiSource, names: readonly { name: string, file:
   throw new Error `${entry.gem} ${source.file}: RDoc page has no <main>` unless main
   body = withImages source, withLinks source, withTokens withHeadings withSources main
     .replace(/<span id="5Buntitled-5D" class="legacy-anchor"><\/span>/g, "")
-    .replace(/<pre class="ruby">([\s\S]*?)<\/pre>/g, '<pre tabindex="0"><code>$1</code></pre>')
-    .replace(/<pre(?: class="[a-z]+")?>(?!<code)([\s\S]*?)<\/pre>/g, '<pre tabindex="0"><code>$1</code></pre>')
+    .replace(
+      /<pre(?: class="([a-z0-9_-]+)")?>(?:<code(?: class="language-([a-z0-9_-]+)")?>)?([\s\S]*?)(?:<\/code>)?<\/pre>/g
+      (_all, preLang: string | undefined, codeLang: string | undefined, code: string) =>
+        wrapDocCode code, preLang ?? codeLang ?? ""
+    )
     .replace(/<table[\s\S]*?<\/table>/g, '<div class="guide-table" tabindex="0">$&</div>')
     .replace(/<div class="method-description">\s*<\/div>/g, '<div class="method-description"></div>')
   nav = pageLists(between(html, /<nav id="sidebar-navigation"[^>]*>/, "</nav>"), body) + classList source, names
