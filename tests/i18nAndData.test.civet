@@ -1,5 +1,6 @@
 { describe, expect, it } from vitest
 { allExternalUrls, LINKS } from ../src/data/links.civet
+{ guideHref } from ../src/data/guides.civet
 { DOC_URLS, PROJECT_SPECS } from ../src/data/projectPages.civet
 { EN } from ../src/i18n/en.civet
 { JA } from ../src/i18n/ja.civet
@@ -42,6 +43,6 @@ describe "links and i18n", =>
       expect(enPages[slug].docs.categories.length).toBe jaPages[slug].docs.categories.length
       for cat of enPages[slug].docs.categories
         for item of cat.items
-          expect(DOC_URLS[item.docKey]?.startsWith "https://").toBe true
+          expect(guideHref(item.docKey) ?? DOC_URLS[item.docKey]).toBeTruthy()
       for howTo of enPages[slug].docs.howTos
-        expect(DOC_URLS[howTo.docKey]?.startsWith "https://").toBe true
+        expect(guideHref(howTo.docKey) ?? DOC_URLS[howTo.docKey]).toBeTruthy()

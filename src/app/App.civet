@@ -1,11 +1,12 @@
 type { PageId } from ../domain/routes.civet
 type { Locale } from ../i18n/index.civet
 { HomeApp } from ./HomeApp.civet
-{ ProjectApp } from ./ProjectApp.civet
+{ ProjectApp, type GuideView } from ./ProjectApp.civet
 
 export interface AppProps
   locale?: Locale
   page?: PageId
+  guide?: GuideView
 
 export App = (props: AppProps) =>
   locale := => props.locale ?? "en"
@@ -14,6 +15,6 @@ export App = (props: AppProps) =>
   if page() is "home"
     <HomeApp locale=locale()>
   else
-    <ProjectApp locale=locale() page={page() as Exclude<PageId, "home">}>
+    <ProjectApp locale=locale() page={page() as Exclude<PageId, "home">} guide=props.guide>
 
 export default App

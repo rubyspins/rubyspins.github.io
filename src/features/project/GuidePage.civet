@@ -1,0 +1,53 @@
+ExternalLink from lucide-solid/icons/external-link
+{ GUIDES, GUIDE_REPOS, guidePath } from ../../data/guides.civet
+type { ProjectSlug } from ../../domain/routes.civet
+type { PagesCopy } from ../../i18n/pages.civet
+{ ProjectSubnav } from ./ProjectSubnav.civet
+s from ./GuidePage.module.sass
+
+export interface GuidePageProps
+  project: ProjectSlug
+  slug: string
+  html: string
+  pagesCopy: PagesCopy
+
+export GuidePage = (props: GuidePageProps) =>
+  categories := => props.pagesCopy[props.project].docs.categories
+  guideFor := (docKey: string) => GUIDES[props.project].find &.docKey is docKey
+  sourceUrl := =>
+    { repo, tag } := GUIDE_REPOS[props.project]
+    file := GUIDES[props.project].find(&.slug is props.slug)!.file
+    `${repo}/blob/${tag}/${file}`
+
+  <div #main-content>
+    <ProjectSubnav
+      slug=props.project
+      activePage={props.project is "road" ? "road-docs" : "spinoff-docs"}
+      locale="en"
+      pagesCopy=props.pagesCopy
+    >
+    <div .container .{s.layout}>
+      <nav .{s.side} aria-label=props.pagesCopy.actions.guidesLabel>
+        {categories().map (category) =>
+          items := category.items.filter (item) => guideFor(item.docKey)?
+          items.length > 0
+            ? <div>
+                <p .{s.sideTitle}>{category.title}
+                <ul .{s.sideList} role="list">
+                  {items.map (item) =>
+                    slug := guideFor(item.docKey)!.slug
+                    <li>
+                      <a
+                        .{s.sideLink}
+                        href=guidePath(props.project, slug)
+                        aria-current={slug is props.slug ? "page" : undefined}
+                      >{item.title}
+                  }
+            : null
+        }
+      <div .{s.main}>
+        <article .guide data-guide-body innerHTML=props.html>
+        <p .{s.source}>
+          <a href=sourceUrl() rel="noopener noreferrer">
+            <span>{props.pagesCopy.actions.guideSource}
+            <ExternalLink size=14 aria-hidden="true">

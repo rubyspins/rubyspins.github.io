@@ -1,0 +1,24 @@
+# Gems whose API reference is generated with RDoc from their release tag, at /api/GEM/.
+{ REPO_ORG } from ./links.civet
+{ VERSIONS } from ./versions.civet
+
+export interface ApiGem
+  gem: string
+  repo: string
+  tag: string
+  envVar: string
+
+repo := (name: string): string => `https://github.com/${REPO_ORG}/${name}`
+
+export API_GEMS: readonly ApiGem[] := [
+  { gem: "spin-road", repo: repo("spin-road"), tag: VERSIONS.road.tag, envVar: "ROAD_DOCS" }
+  { gem: "spin-off", repo: repo("spinoff"), tag: VERSIONS.spinoff.tag, envVar: "SPINOFF_DOCS" }
+  { gem: "spin-jobs", repo: repo("spin-jobs"), tag: "v0.1.0", envVar: "SPIN_JOBS_DOCS" }
+  { gem: "spin-cache", repo: repo("spin-cache"), tag: "v0.1.0", envVar: "SPIN_CACHE_DOCS" }
+  { gem: "spin-storage", repo: repo("spin-storage"), tag: "v0.1.0", envVar: "SPIN_STORAGE_DOCS" }
+  { gem: "spin-solid", repo: repo("spin-solid"), tag: "v0.1.0", envVar: "SPIN_SOLID_DOCS" }
+  { gem: "spin-bridge", repo: repo("spin-bridge"), tag: "v0.1.0", envVar: "SPIN_BRIDGE_DOCS" }
+]
+
+export apiPath = (gem: string): string | null =>
+  API_GEMS.some(&.gem is gem) ? `/api/${gem}/` : null

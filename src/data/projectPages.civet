@@ -22,7 +22,6 @@ export interface ProjectVisualSpec
   repoUrl: string
   issuesUrl: string
   changelogUrl: string
-  contractUrl: string
   quickstartInstall: CodeSnippetSpec
   quickstartCode: CodeSnippetSpec
   tutorialSnippets: readonly CodeSnippetSpec[]
@@ -42,7 +41,6 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
     repoUrl: LINKS.road.repo
     issuesUrl: LINKS.road.issues
     changelogUrl: LINKS.road.changelog
-    contractUrl: LINKS.road.contract
     quickstartInstall:
       caption: "Terminal"
       language: "shell"
@@ -161,7 +159,6 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
     repoUrl: LINKS.spinoff.repo
     issuesUrl: LINKS.spinoff.issues
     changelogUrl: LINKS.spinoff.changelog
-    contractUrl: LINKS.spinoff.contract
     quickstartInstall:
       caption: "Terminal"
       language: "shell"
@@ -265,25 +262,8 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
       }
     ]
 
+# Docs that stay on GitHub. Guides are in guides.civet.
 export DOC_URLS: Record<string, string> :=
-  "road-getting-started": LINKS.road.gettingStarted
-  "road-guide": LINKS.road.guide
-  "road-cli": LINKS.road.cli
-  "road-api": LINKS.road.api
-  "road-sessions": LINKS.road.sessions
-  "road-deploy-many": LINKS.road.deployMany
-  "road-operations": LINKS.road.operations
-  "road-outbox": LINKS.road.outbox
-  "road-benchmarks": LINKS.road.benchmarks
-  "road-contract": LINKS.road.contract
   "road-developing": LINKS.road.developing
   "road-examples": LINKS.road.examples
-  "spinoff-getting-started": LINKS.spinoff.gettingStarted
-  "spinoff-migrations": LINKS.spinoff.migrations
-  "spinoff-models": LINKS.spinoff.models
-  "spinoff-recovery": LINKS.spinoff.recovery
-  "spinoff-connections": LINKS.spinoff.connections
-  "spinoff-concurrency": LINKS.spinoff.concurrency
-  "spinoff-sequel": LINKS.spinoff.comingFromSequel
-  "spinoff-contract": LINKS.spinoff.contract
   "spinoff-developing": LINKS.spinoff.developing

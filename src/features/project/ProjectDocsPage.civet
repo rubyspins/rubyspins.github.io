@@ -1,5 +1,7 @@
 ArrowLeft from lucide-solid/icons/arrow-left
 ExternalLink from lucide-solid/icons/external-link
+{ apiPath } from ../../data/apiGems.civet
+{ guideHref } from ../../data/guides.civet
 { DOC_URLS, PROJECT_SPECS } from ../../data/projectPages.civet
 { routePath, type PageId, type ProjectSlug } from ../../domain/routes.civet
 type { Locale } from ../../i18n/index.civet
@@ -11,6 +13,19 @@ export interface ProjectDocsPageProps
   slug: ProjectSlug
   locale: Locale
   pagesCopy: PagesCopy
+
+DocCard := (props: { docKey: string, title: string, summary: string }) =>
+  onSite := => guideHref props.docKey
+
+  <a
+    .{s.docCard}
+    href={onSite() ?? DOC_URLS[props.docKey]!}
+    rel={onSite()? ? undefined : "noopener noreferrer"}
+  >
+    <div .{s.docCardHead}>
+      <span>{props.title}
+      {onSite()? ? null : <ExternalLink size=15 aria-hidden="true" />}
+    <p .{s.docCardSummary}>{props.summary}
 
 export ProjectDocsPage = (props: ProjectDocsPageProps) =>
   spec := => PROJECT_SPECS[props.slug]
@@ -39,15 +54,7 @@ export ProjectDocsPage = (props: ProjectDocsPageProps) =>
           <h2 .{s.docGroupTitle}>{category.title}
           <div .{s.docGroupGrid}>
             {category.items.map (item) =>
-              <a
-                .{s.docCard}
-                href=DOC_URLS[item.docKey]!
-                rel="noopener noreferrer"
-              >
-                <div .{s.docCardHead}>
-                  <span>{item.title}
-                  <ExternalLink size=15 aria-hidden="true">
-                <p .{s.docCardSummary}>{item.summary}
+              <DocCard docKey=item.docKey title=item.title summary=item.summary>
             }
       }
 
@@ -56,24 +63,15 @@ export ProjectDocsPage = (props: ProjectDocsPageProps) =>
         <h2 .section-title>{props.pagesCopy.actions.howToTitle}
         <div .{s.howToGrid}>
           {project().docs.howTos.map (item) =>
-            <a
-              .{s.docCard}
-              href=DOC_URLS[item.docKey]!
-              rel="noopener noreferrer"
-            >
-              <div .{s.docCardHead}>
-                <span>{item.title}
-                <ExternalLink size=15 aria-hidden="true">
-              <p .{s.docCardSummary}>{item.summary}
+            <DocCard docKey=item.docKey title=item.title summary=item.summary>
           }
 
     <section .{s.band}>
       <div .container>
         <h2 .section-title>{props.pagesCopy.actions.referenceLinksTitle}
         <div .{s.refLinks}>
-          <a .btn href=spec().contractUrl rel="noopener noreferrer">
-            <span>{props.pagesCopy.actions.contractLabel}
-            <ExternalLink size=15 aria-hidden="true">
+          <a .btn href=apiPath(spec().gemName)!>
+            <span>{props.pagesCopy.actions.apiLabel}
           <a .btn href=spec().changelogUrl rel="noopener noreferrer">
             <span>{props.pagesCopy.actions.changelogLabel}
             <ExternalLink size=15 aria-hidden="true">

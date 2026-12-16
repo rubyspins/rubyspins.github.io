@@ -1,0 +1,58 @@
+# Guides shown on the site. Their Markdown lives beside the code it describes; the build
+# reads it from each gem's release tag (src/data/versions.civet), so pages match the release.
+type { ProjectSlug } from ../domain/routes.civet
+{ ROAD_REPO, SPINOFF_REPO } from ./links.civet
+{ VERSIONS } from ./versions.civet
+
+export interface GuideSource
+  docKey: string
+  slug: string
+  file: string
+
+export GUIDE_REPOS: Record<ProjectSlug, { repo: string, tag: string, envVar: string }> :=
+  road: { repo: ROAD_REPO, tag: VERSIONS.road.tag, envVar: "ROAD_DOCS" }
+  spinoff: { repo: SPINOFF_REPO, tag: VERSIONS.spinoff.tag, envVar: "SPINOFF_DOCS" }
+
+export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
+  road: [
+    { docKey: "road-getting-started", slug: "getting-started", file: "docs/getting-started.md" }
+    { docKey: "road-guide", slug: "guide", file: "docs/guide.md" }
+    { docKey: "road-cli", slug: "cli", file: "docs/road-cli.md" }
+    { docKey: "road-api", slug: "app-api", file: "docs/road-api.md" }
+    { docKey: "road-sessions", slug: "sessions", file: "docs/sessions.md" }
+    { docKey: "road-deploy-many", slug: "deploy", file: "docs/deploy-many-apps.md" }
+    { docKey: "road-operations", slug: "operations", file: "docs/operations.md" }
+    { docKey: "road-outbox", slug: "outbox", file: "examples/outbox/README.md" }
+    { docKey: "road-benchmarks", slug: "benchmarks", file: "docs/benchmarks.md" }
+    { docKey: "road-contract", slug: "contract", file: "docs/contract.md" }
+  ]
+  spinoff: [
+    { docKey: "spinoff-getting-started", slug: "getting-started", file: "docs/getting-started.md" }
+    { docKey: "spinoff-sequel", slug: "coming-from-sequel", file: "docs/coming-from-sequel.md" }
+    { docKey: "spinoff-migrations", slug: "migrations", file: "docs/migrations.md" }
+    { docKey: "spinoff-models", slug: "models", file: "docs/models.md" }
+    { docKey: "spinoff-connections", slug: "connections", file: "docs/connections.md" }
+    { docKey: "spinoff-concurrency", slug: "concurrency", file: "docs/concurrency.md" }
+    { docKey: "spinoff-recovery", slug: "recovery", file: "docs/recovery.md" }
+    { docKey: "spinoff-contract", slug: "contract", file: "docs/contract.md" }
+  ]
+
+PROJECT_SEGMENT: Record<ProjectSlug, string> := { road: "spin-road", spinoff: "spinoff" }
+
+export guidePath = (project: ProjectSlug, slug: string): string =>
+  `/${PROJECT_SEGMENT[project]}/docs/${slug}/`
+
+# The on-site path of a doc card, or null for docs that stay on GitHub.
+export guideHref = (docKey: string): string | null =>
+  for project of ["road", "spinoff"] as const
+    found := GUIDES[project].find &.docKey is docKey
+    return guidePath project, found.slug if found?
+  null
+
+# "/spinoff/docs/migrations/" -> its project and slug. Guides are English only.
+export parseGuidePath = (pathname: string): { project: ProjectSlug, slug: string } | null =>
+  path := pathname.split(/[?#]/)[0]!.replace(/\/index\.html$/, "/").replace(/\/?$/, "/")
+  for project of ["road", "spinoff"] as const
+    found := GUIDES[project].find (guide) => guidePath(project, guide.slug) is path
+    return { project, slug: found.slug } if found?
+  null

@@ -1,0 +1,70 @@
+// Rendered guide Markdown (src/prerender/markdown.civet). Plain class names: the HTML is built, not authored in components.
+
+.guide
+  max-inline-size: 46rem
+  line-height: 1.7
+  overflow-wrap: break-word
+
+  h1, h2, h3, h4
+    line-height: 1.2
+    letter-spacing: -0.015em
+    scroll-margin-top: calc(var(--header-height) + 1.5rem)
+  h1
+    margin: 0 0 1.25rem
+    font-size: clamp(1.9rem, 1.35rem + 2.2vw, 2.6rem)
+  h2
+    margin: 2.5rem 0 0.85rem
+    font-size: 1.5rem
+  h3
+    margin: 1.9rem 0 0.65rem
+    font-size: 1.18rem
+  p, ul, ol, pre, .guide-table, blockquote
+    margin: 0 0 1.1rem
+  ul, ol
+    padding-inline-start: 1.35rem
+  li + li
+    margin-block-start: 0.4rem
+  li > ul, li > ol
+    margin-block: 0.4rem 0
+  img
+    max-inline-size: 100%
+    block-size: auto
+
+  code
+    padding: 0.12em 0.35em
+    border-radius: 0.3rem
+    background: var(--surface-elevated)
+    font-family: var(--font-mono)
+    font-size: 0.875em
+  pre
+    padding: 1rem 1.15rem
+    border: 1px solid var(--code-border)
+    border-radius: var(--radius-md)
+    background: var(--surface-code)
+    color: var(--code-text)
+    overflow-x: auto
+    font-size: 0.875rem
+    line-height: 1.62
+    code
+      padding: 0
+      background: none
+      font-size: inherit
+      overflow-wrap: normal
+
+  .guide-table
+    overflow-x: auto
+  table
+    inline-size: 100%
+    border-collapse: collapse
+    font-size: 0.92rem
+  th, td
+    padding: 0.55rem 0.7rem
+    border-block-end: 1px solid var(--border)
+    text-align: start
+    vertical-align: top
+    min-inline-size: 7rem
+    overflow-wrap: normal
+
+  @each $kind in comment, keyword, string, constant, symbol, number, method, param, operator
+    .tok-#{$kind}
+      color: var(--syn-#{$kind})

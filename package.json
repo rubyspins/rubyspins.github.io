@@ -7,7 +7,7 @@
   "description": "Bilingual static website for Ruby Spins (Spin Road and Spinoff), built with Solid 2.0, Civet, Kobalte, Sass, and Three.js.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/prerender.civet",
+    "build": "vite build && node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/prerender.civet && node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/build_api.civet",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "clint": "clint check --concurrency 2 src tests scripts",
@@ -35,6 +35,7 @@
     "@types/three": "0.175.0",
     "civet-clint": "0.9.1",
     "happy-dom": "21.0.4",
+    "marked": "^18.4.2",
     "sass-embedded": "1.108.2",
     "typescript": "6.0.3",
     "vite": "8.4.0",

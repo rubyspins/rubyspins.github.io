@@ -5,6 +5,8 @@
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
 { ALL_GEMS, rubygemsUrl } from ../src/data/gems.civet
+{ API_GEMS, apiPath } from ../src/data/apiGems.civet
+{ GUIDES, guidePath } from ../src/data/guides.civet
 { ALL_STATIC_ROUTES } from ../src/domain/routes.civet
 
 ROOT := dirname dirname fileURLToPath import.meta.url
@@ -47,7 +49,35 @@ requiredFiles := [
 for rel of requiredFiles
   assert existsSync(join DIST, rel), `Missing required output file: ${rel}`
 
-validRoutePaths := new Set ALL_STATIC_ROUTES.map &.path
+guidePaths := (["road", "spinoff"] as const).flatMap (project) => GUIDES[project].map (guide) => guidePath project, guide.slug
+apiPaths := API_GEMS.map (entry) => apiPath(entry.gem)!
+validRoutePaths := new Set [...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPaths]
+
+idsIn := (html: string): Set<string> => new Set Array.from html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!
+
+for path of apiPaths
+  assert existsSync(join DIST, path, "index.html"), `Missing API reference: ${path}`
+
+# Guide links must reach a page and, with a hash, a heading on it.
+verifyGuide := (path: string) =>
+  file := join DIST, path, "index.html"
+  unless existsSync file
+    errors.push `Missing guide: ${path}`
+    return
+  html := readFileSync file, "utf8"
+  assert (html.match(/<h1[\s>]/g) ?? []).length is 1, `${path}: expected one <h1>`
+  assert html.includes(`<link rel="canonical" href="https://rubyspins.org${path}" />`), `${path}: missing canonical link`
+  for m of html.matchAll /href="([/#][^"]*)"/g
+    [target, hash] := m[1]!.split "#"
+    continue if target!.startsWith("/assets/") or target is "/favicon.svg"
+    to := target or path
+    assert validRoutePaths.has(to), `${path}: broken link ${m[1]}`
+    continue unless hash and validRoutePaths.has to
+    ids := idsIn readFileSync(join(DIST, to, "index.html"), "utf8")
+    assert ids.has(decodeURIComponent hash), `${path}: broken anchor ${m[1]}`
+
+for path of guidePaths
+  verifyGuide path
 
 verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
   rel := entry.outFile
@@ -119,6 +149,8 @@ for file of walk DIST
   if /\.(?:html|js|css|xml|txt)$/.test file
     content := readFileSync file, "utf8"
     for pat of forbiddenPatterns
+      # spin-bridge's own API reference names the format it compiles to.
+      continue if pat.source is "WebAssembly" and file.includes "/api/spin-bridge/"
       assert not pat.test(content), `${file}: matched forbidden internal pattern ${pat}`
   if /\.js$/.test file
     js := readFileSync file, "utf8"
@@ -130,4 +162,4 @@ if errors.length > 0
     console.error `  - ${err}`
   process.exit 1
 
-console.log `Verified ${DIST}: ${ALL_STATIC_ROUTES.length} EN/JA routes, internal links, anchors, assets, hreflang, og:image, hygiene, and Safari 15 safety passed.`
+console.log `Verified ${DIST}: ${ALL_STATIC_ROUTES.length} EN/JA routes, ${guidePaths.length} guides, ${apiPaths.length} API references, internal links, anchors, assets, hreflang, og:image, hygiene, and Safari 15 safety passed.`

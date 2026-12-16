@@ -20,6 +20,10 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
       - run: pnpm install --frozen-lockfile
       - run: bin/test
       - uses: actions/upload-artifact@v4

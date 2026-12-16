@@ -1,0 +1,28 @@
+{ describe, expect, it } from vitest
+{ guideHref, guidePath, parseGuidePath } from ../src/data/guides.civet
+{ headingId, renderGuide, resolveGuideLink } from ../src/prerender/markdown.civet
+
+describe "guides", =>
+  it "maps doc cards and paths to guides, and leaves other docs on GitHub", =>
+    expect(guideHref "spinoff-migrations").toBe "/spinoff/docs/migrations/"
+    expect(guideHref "spinoff-developing").toBeNull()
+    expect(parseGuidePath "/spinoff/docs/migrations/index.html").toEqual { project: "spinoff", slug: "migrations" }
+    expect(parseGuidePath "/spin-road/docs/cli#x").toEqual { project: "road", slug: "cli" }
+    expect(parseGuidePath "/spinoff/docs/").toBeNull()
+
+  it "keeps links between guides on the site and sends the rest to the tagged source", =>
+    expect(resolveGuideLink "spinoff", "docs/models.md", "migrations.md#down").toBe `${guidePath "spinoff", "migrations"}#down`
+    expect(resolveGuideLink "spinoff", "docs/models.md", "README.md").toBe "/spinoff/docs/"
+    expect(resolveGuideLink "spinoff", "docs/models.md", "#enum").toBe "#enum"
+    expect(resolveGuideLink "spinoff", "docs/contract.md", "../probe/probe.rb").toMatch /\/spinoff\/blob\/v[\d.]+\/probe\/probe\.rb$/
+
+  it "renders headings with GitHub's anchors, highlighted Ruby and escaped text", =>
+    { title, description, html } := renderGuide "spinoff", "docs/x.md", "# A `Model` & more\n\nFirst line.\n\n## Same\n\n## Same\n\n```ruby\ndef a = \"<b>\"\n```\n\n```sh\na < b\n```\n"
+    expect(title).toBe "A Model & more"
+    expect(description).toBe "First line."
+    expect(html).toContain '<h2 id="same">'
+    expect(html).toContain '<h2 id="same-1">'
+    expect(html).toContain '<span class="tok-keyword">def</span>'
+    expect(html).toContain "a &lt; b"
+    expect(html).not.toContain "<b>"
+    expect(headingId "Transactions (stable on all three runtimes)").toBe "transactions-stable-on-all-three-runtimes"
