@@ -26,6 +26,17 @@ function decodeHtmlEntities(str) {
     .replaceAll("&amp;", "&")
 }
 
+// Removes the highlighter's tags. Repeats until nothing changes, so no tag can be left
+// over once an inner one is removed.
+function stripTags(str) {
+  let prev
+  do {
+    prev = str
+    str = str.replace(/<[^>]*>/g, "")
+  } while (str !== prev)
+  return str
+}
+
 function extractSnippet(html, snippetId) {
   const re = new RegExp(
     `<figure[^>]*data-snippet="${snippetId}"[^>]*>([\\s\\S]*?)</figure>`,
@@ -36,7 +47,7 @@ function extractSnippet(html, snippetId) {
   const body = figMatch[1]
   const codeMatch = /<pre[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/i.exec(body)
   assert(codeMatch, `Missing <code> inside snippet "${snippetId}"`)
-  const code = decodeHtmlEntities(codeMatch[1].replace(/<[^>]+>/g, "")).trim()
+  const code = decodeHtmlEntities(stripTags(codeMatch[1])).trim()
   const badgeMatch = /<span[^>]*badge[^>]*>([^<]+)<\/span>/i.exec(body)
   const badge = badgeMatch ? decodeHtmlEntities(badgeMatch[1]).trim() : null
   return { code, badge }
