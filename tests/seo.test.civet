@@ -33,8 +33,32 @@ describe "SEO and prerender helpers", =>
     expect(out).toContain "<div id=\"root\"><main>Hi</main></div>"
     expect(out).toContain 'application/ld+json'
 
-  it "builds a bilingual sitemap with xhtml hreflang links", =>
-    xml := buildSitemap "https://rubyspins.org"
+  it "builds a bilingual sitemap with xhtml hreflang links for multiple routes", =>
+    xml := buildSitemap "https://rubyspins.org", [
+      { enPath: "/", jaPath: "/ja/" }
+      { enPath: "/spin-road/", jaPath: "/ja/spin-road/" }
+    ]
     expect(xml).toContain "<loc>https://rubyspins.org/</loc>"
     expect(xml).toContain "<loc>https://rubyspins.org/ja/</loc>"
-    expect(xml).toContain 'hreflang="x-default"'
+    expect(xml).toContain "<loc>https://rubyspins.org/spin-road/</loc>"
+    expect(xml).toContain "<loc>https://rubyspins.org/ja/spin-road/</loc>"
+    expect(xml).toContain 'hreflang="x-default" href="https://rubyspins.org/spin-road/"'
+
+  it "emits per-page hreflang alternates and project OG images on subpages", =>
+    shell := '<!doctype html><html lang="en"><head><title>Old</title></head><body><div id="root"></div></body></html>'
+    out := withPageMeta
+      shell
+      {
+        locale: "en"
+        path: "/spin-road/start/"
+        enPath: "/spin-road/start/"
+        jaPath: "/ja/spin-road/start/"
+        title: "Start with Spin Road"
+        description: "Tutorial"
+        image: "/assets/spin-road-og.png"
+      }
+      "https://rubyspins.org"
+    expect(out).toContain '<link rel="canonical" href="https://rubyspins.org/spin-road/start/" />'
+    expect(out).toContain 'hreflang="en" href="https://rubyspins.org/spin-road/start/"'
+    expect(out).toContain 'hreflang="ja" href="https://rubyspins.org/ja/spin-road/start/"'
+    expect(out).toContain 'property="og:image" content="https://rubyspins.org/assets/spin-road-og.png"'

@@ -35,6 +35,8 @@ requiredFiles := [
   "assets/spinoff-logo.webp"
   "assets/spinoff-banner.png"
   "assets/spinoff-banner.webp"
+  "assets/spinoff-og.png"
+  "assets/spinoff-og.webp"
 ]
 
 for rel of requiredFiles
