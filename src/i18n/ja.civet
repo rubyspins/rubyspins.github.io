@@ -19,6 +19,7 @@ export JA: SiteCopy :=
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
+    gems: "Gem 一覧"
     road: "Spin Road"
     spinoff: "Spinoff"
     performance: "性能"
@@ -42,6 +43,7 @@ export JA: SiteCopy :=
   projects:
     title: "ライブラリ"
     lead: "小さく独立した Ruby ライブラリ。CRuby で動かすことも、Spinel でコンパイルすることもできます。"
+    allGems: "すべての gem を見る"
     links:
       overview: "概要"
       start: "入門"
@@ -55,7 +57,7 @@ export JA: SiteCopy :=
       description: "小型 Web フレームワーク：ルーティング、型付きパラメータ、セッション、事前コンパイル ERB。Rack でも、単一のネイティブバイナリでも動きます。"
     spinoff:
       name: "Spinoff"
-      description: "SQLite 向けの Sequel 風データセット、モデル、マイグレーション。PostgreSQL は任意。Spin Road と組み合わせても単体でも使えます。"
+      description: "Sequel 風のデータセット、モデル、マイグレーション。Spin Road と組み合わせても単体でも使えます。"
   performance:
     title: "数字が語る強さ。"
     lead: "1 つの予約アプリ。8 通りの実装。Ruby と Rust。"

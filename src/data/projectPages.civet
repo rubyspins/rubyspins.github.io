@@ -276,7 +276,6 @@ export DOC_URLS: Record<string, string> :=
   "road-outbox": LINKS.road.outbox
   "road-benchmarks": LINKS.road.benchmarks
   "road-contract": LINKS.road.contract
-  "road-blueprint": LINKS.road.blueprint
   "road-developing": LINKS.road.developing
   "road-examples": LINKS.road.examples
   "spinoff-getting-started": LINKS.spinoff.gettingStarted

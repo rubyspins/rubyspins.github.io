@@ -1,0 +1,56 @@
+ExternalLink from lucide-solid/icons/external-link
+{ GEM_GROUPS, GEM_KITS, GEMS_COPY, rubygemsUrl } from ../../data/gems.civet
+{ LINKS } from ../../data/links.civet
+type { Locale } from ../../i18n/index.civet
+s from ./GemsPage.module.sass
+
+export interface GemsPageProps
+  locale: Locale
+
+export GemsPage = (props: GemsPageProps) =>
+  copy := => GEMS_COPY[props.locale]
+
+  <div #main-content .{s.root}>
+    <div .container>
+      <h1 .{s.title}>{copy().title}
+      <p .section-lead>{copy().lead}
+
+      {GEM_GROUPS.map (group) =>
+        <section id=group.id .{s.group}>
+          <h2 .{s.groupTitle}>{group.title[props.locale]}
+          <ul .{s.grid} role="list">
+            {group.gems.map (entry) =>
+              <li id=entry.gem .{s.card}>
+                <h3 .{s.name}>{entry.name}
+                <p .{s.text}>{entry.text[props.locale]}
+                <code .{s.install}>{`gem "${entry.gem}"`}
+                {entry.needs ? <p .{s.needs}>{entry.needs[props.locale]}</p> : null}
+                <div .{s.links}>
+                  <a .{s.link} href=entry.repo rel="noopener noreferrer" aria-label=`${entry.name}: ${copy().source}`>
+                    <span>{copy().source}
+                    <ExternalLink size=14 aria-hidden="true">
+                  <a .{s.link} href=rubygemsUrl(entry.gem) rel="noopener noreferrer" aria-label=`${entry.name}: ${copy().rubygems}`>
+                    <span>{copy().rubygems}
+                    <ExternalLink size=14 aria-hidden="true">
+            }
+      }
+
+      <section #sets .{s.group}>
+        <h2 .{s.groupTitle}>{copy().kitsTitle}
+        <ul .{s.grid} role="list">
+          {GEM_KITS.map (kit) =>
+            <li .{s.card}>
+              <h3 .{s.name}>{kit.title[props.locale]}
+              <ul .{s.parts} role="list">
+                {kit.gems.map (gem) =>
+                  <li>
+                    <a .{s.part} href=`#${gem}`>{gem}
+                }
+          }
+
+      <section #template .{s.group}>
+        <h2 .{s.groupTitle}>{copy().newGemTitle}
+        <p .{s.text}>{copy().newGemBody}
+        <a .{s.link} href=LINKS.ecosystem.gemTemplate rel="noopener noreferrer">
+          <span>{copy().newGemLink}
+          <ExternalLink size=14 aria-hidden="true">

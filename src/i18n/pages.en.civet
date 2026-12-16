@@ -128,7 +128,6 @@ export PAGES_EN :=
           items: [
             { docKey: "road-contract", title: "The 1.x Runtime Contract", summary: "Exact parity matrix: what is guaranteed on CRuby and native Spinel, checked by which probe." }
             { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, Roda, and Rust." }
-            { docKey: "road-blueprint", title: "Blueprint & Architecture", summary: "Design principles, segment-tree router decisions, and Spinel compiler constraints." }
           ]
         }
       ]
@@ -141,7 +140,7 @@ export PAGES_EN :=
   spinoff:
     name: "Spinoff"
     meta:
-      overviewTitle: "Spinoff — Sequel-inspired SQLite datasets for CRuby and Spinel"
+      overviewTitle: "Spinoff — Sequel-like datasets for CRuby and Spinel"
       overviewDesc: "Immutable chainable SQLite datasets, prepared ? bindings, compiled-in migrations, and typed models in plain Ruby for CRuby and native Spinel binaries."
       startTitle: "Start with Spinoff — Quick Start & Small Tutorial"
       startDesc: "Learn Spinoff step by step: install spin-off, run compiled-in migrations, build chainable datasets, use transactions, define models, and compile natively."
@@ -149,7 +148,7 @@ export PAGES_EN :=
       docsDesc: "Guides and reference for Spinoff: getting started, migrations, recovery, multi-process SQLite concurrency, coming from Sequel, and runtime contract."
     overview:
       eyebrow: "SQLite Toolkit · CRuby & Spinel"
-      lead: "Sequel-inspired SQLite datasets, bound prepared queries, and compiled-in migrations written in plain Ruby for CRuby and native Spinel binaries."
+      lead: "Sequel-like datasets, models and migrations in plain Ruby, for CRuby and native Spinel binaries."
       aboutTitle: "About Spinoff"
       aboutBody: "Spinoff is not a fork of Sequel and shares no code with it. It keeps the ergonomic, chainable dataset API Ruby developers love while avoiding metaprogramming so the exact same database code runs on CRuby and compiles ahead of time with Spinel—with standalone use or alongside Spin Road."
       originTitle: "Built to continue Sequel's history"

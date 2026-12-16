@@ -24,6 +24,7 @@ export Header = (props: HeaderProps) =>
 
   navItems := =>
     [
+      { href: routePath("gems", locale()), label: props.copy.nav.gems, active: page() is "gems" }
       { href: routePath("road", locale()), label: props.copy.nav.road, active: activeProject() is "road" }
       { href: routePath("spinoff", locale()), label: props.copy.nav.spinoff, active: activeProject() is "spinoff" }
       { href: sectionHref("#performance"), label: props.copy.nav.performance, active: false }

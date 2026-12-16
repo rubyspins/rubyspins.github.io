@@ -3,6 +3,7 @@ type { Locale } from ../i18n/index.civet
 
 export type PageId =
   | "home"
+  | "gems"
   | "road"
   | "road-start"
   | "road-docs"
@@ -27,6 +28,7 @@ export interface StaticRouteEntry
 
 PAGE_SEGMENTS: Record<PageId, string> :=
   home: ""
+  gems: "gems"
   road: "spin-road"
   "road-start": "spin-road/start"
   "road-docs": "spin-road/docs"
@@ -36,6 +38,7 @@ PAGE_SEGMENTS: Record<PageId, string> :=
 
 export ALL_PAGES: readonly PageId[] := [
   "home"
+  "gems"
   "road"
   "road-start"
   "road-docs"
@@ -79,6 +82,7 @@ normalizePath := (pathname: string): string =>
   trimmed
 
 SEGMENT_TO_PAGE: Record<string, PageId> :=
+  gems: "gems"
   "spin-road": "road"
   "spin-road/start": "road-start"
   "spin-road/docs": "road-docs"

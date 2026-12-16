@@ -27,6 +27,7 @@ try
   { copyFor } := await server.ssrLoadModule "/src/i18n/index.civet"
   { pagesCopyFor } := await server.ssrLoadModule "/src/i18n/pages.civet"
   { LINKS, SITE_ORIGIN } := await server.ssrLoadModule "/src/data/links.civet"
+  { ALL_GEMS, GEMS_COPY } := await server.ssrLoadModule "/src/data/gems.civet"
   { VERSIONS } := await server.ssrLoadModule "/src/data/versions.civet"
 
   metaForRoute := (locale: Locale, page: PageId): { title: string, description: string, jsonLd: object } =>
@@ -35,6 +36,18 @@ try
     url := `${SITE_ORIGIN}${routePath(page, locale)}`
 
     switch page
+      when "gems"
+        {
+          title: GEMS_COPY[locale].metaTitle
+          description: GEMS_COPY[locale].metaDesc
+          jsonLd:
+            "@context": "https://schema.org"
+            "@type": "ItemList"
+            name: GEMS_COPY[locale].title
+            url: url
+            itemListElement: ALL_GEMS.map (entry, idx) =>
+              { "@type": "ListItem", position: idx + 1, name: entry.gem, url: entry.repo }
+        }
       when "road"
         {
           title: pagesCopy.road.meta.overviewTitle

@@ -1,0 +1,163 @@
+# Every released Ruby Spins gem, in one place: the /gems/ page and its tests read from here.
+# Add a gem once it is on RubyGems.
+{ REPO_ORG } from ./links.civet
+
+export interface LocalText
+  en: string
+  ja: string
+
+export interface GemEntry
+  gem: string
+  name: string
+  repo: string
+  text: LocalText
+  needs: LocalText | null
+
+export interface GemGroup
+  id: string
+  title: LocalText
+  gems: readonly GemEntry[]
+
+export interface GemKit
+  title: LocalText
+  gems: readonly string[]
+
+repo := (name: string): string => `https://github.com/${REPO_ORG}/${name}`
+
+export rubygemsUrl = (gem: string): string => `https://rubygems.org/gems/${gem}`
+
+NEEDS_SPINOFF: LocalText := { en: "Needs spin-off", ja: "spin-off が必要" }
+
+export GEM_GROUPS: readonly GemGroup[] := [
+  {
+    id: "web"
+    title: { en: "Web", ja: "Web" }
+    gems: [
+      {
+        gem: "spin-road"
+        name: "Spin Road"
+        repo: repo "spin-road"
+        text:
+          en: "Web framework: routes, typed params, sessions and precompiled ERB."
+          ja: "Web フレームワーク：ルーティング、型付きパラメータ、セッション、事前コンパイル ERB。"
+        needs: null
+      }
+      {
+        gem: "spin-solid"
+        name: "spin-solid"
+        repo: repo "spin-solid"
+        text:
+          en: "Generates a Solid 2 + Civet frontend, for a Road app or on its own."
+          ja: "Solid 2 + Civet のフロントエンドを生成。Road アプリにも単体でも使えます。"
+        needs: null
+      }
+      {
+        gem: "spin-bridge"
+        name: "spin-bridge"
+        repo: repo "spin-bridge"
+        text:
+          en: "Compiles your Ruby logic to run in the browser, with TypeScript types."
+          ja: "Ruby のロジックをブラウザ用にコンパイル。TypeScript の型定義も生成します。"
+        needs: null
+      }
+    ]
+  }
+  {
+    id: "data"
+    title: { en: "Data", ja: "データ" }
+    gems: [
+      {
+        gem: "spin-off"
+        name: "Spinoff"
+        repo: repo "spinoff"
+        text:
+          en: "Sequel-like datasets, models and migrations."
+          ja: "Sequel 風のデータセット、モデル、マイグレーション。"
+        needs: null
+      }
+      {
+        gem: "spin-cache"
+        name: "SpinCache"
+        repo: repo "spin-cache"
+        text:
+          en: "A cache in its own SQLite file, safe to delete at any time."
+          ja: "専用の SQLite ファイルに保存するキャッシュ。いつ削除しても安全です。"
+        needs: NEEDS_SPINOFF
+      }
+      {
+        gem: "spin-storage"
+        name: "SpinStorage"
+        repo: repo "spin-storage"
+        text:
+          en: "Streamed file uploads and downloads, on local disk or an S3-compatible store."
+          ja: "ローカルディスクまたは S3 互換ストレージへの、ストリーミングによるファイル保存と取得。"
+        needs: null
+      }
+    ]
+  }
+  {
+    id: "run"
+    title: { en: "Run and measure", ja: "運用と計測" }
+    gems: [
+      {
+        gem: "spin-jobs"
+        name: "SpinJobs"
+        repo: repo "spin-jobs"
+        text:
+          en: "Background jobs that commit in the same transaction as your data."
+          ja: "データと同じトランザクションでコミットされるバックグラウンドジョブ。"
+        needs: NEEDS_SPINOFF
+      }
+      {
+        gem: "spin-profiler"
+        name: "spin-profiler"
+        repo: repo "spin-profiler"
+        text:
+          en: "Shows each request's queries and timings, and fails a test on N+1 queries."
+          ja: "リクエストごとのクエリと時間を表示し、N+1 クエリがあればテストを失敗させます。"
+        needs: null
+      }
+    ]
+  }
+]
+
+export GEM_KITS: readonly GemKit[] := [
+  {
+    title: { en: "JSON API or web app", ja: "JSON API・Web アプリ" }
+    gems: ["spin-road", "spin-off"]
+  }
+  {
+    title: { en: "Full-stack app", ja: "フルスタックアプリ" }
+    gems: ["spin-road", "spin-off", "spin-solid"]
+  }
+  {
+    title: { en: "App with uploads and background work", ja: "アップロードとバックグラウンド処理のあるアプリ" }
+    gems: ["spin-road", "spin-off", "spin-storage", "spin-jobs"]
+  }
+]
+
+export ALL_GEMS: readonly GemEntry[] := GEM_GROUPS.flatMap &.gems
+
+export GEMS_COPY :=
+  en:
+    metaTitle: "Ruby Spins gems — Ruby building blocks"
+    metaDesc: "Every Ruby Spins gem: web, database, cache, file storage, background jobs, profiling and frontend. Use one or combine them."
+    title: "Ruby building blocks"
+    lead: "Small gems that fit together. Use one, or combine the ones you need. They work with CRuby and Spinel."
+    kitsTitle: "Start with a set"
+    source: "GitHub"
+    rubygems: "RubyGems"
+    newGemTitle: "Make your own block"
+    newGemBody: "spin-gem-template starts a gem that works on CRuby and Spinel from day one."
+    newGemLink: "Open the template"
+  ja:
+    metaTitle: "Ruby Spins の gem 一覧 — Ruby の部品"
+    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、計測、フロントエンド。単体でも組み合わせても使えます。"
+    title: "組み合わせて使う Ruby の部品"
+    lead: "ぴったり組み合わさる小さな gem。1 つだけでも、必要なものを組み合わせても使えます。CRuby と Spinel に対応しています。"
+    kitsTitle: "組み合わせの例"
+    source: "GitHub"
+    rubygems: "RubyGems"
+    newGemTitle: "自分の部品を作る"
+    newGemBody: "spin-gem-template を使えば、最初から CRuby と Spinel の両方で動く gem を作れます。"
+    newGemLink: "テンプレートを開く"

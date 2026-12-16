@@ -3,6 +3,7 @@ type { PageId } from ../domain/routes.civet
 { pagesCopyFor } from ../i18n/pages.civet
 { ProjectOverviewPage } from ../features/project/ProjectOverviewPage.civet
 { ProjectStartPage } from ../features/project/ProjectStartPage.civet
+{ GemsPage } from ../features/gems/GemsPage.civet
 { ProjectDocsPage } from ../features/project/ProjectDocsPage.civet
 { AppShell } from ./AppShell.civet
 
@@ -16,6 +17,8 @@ export ProjectApp = (props: ProjectAppProps) =>
 
   renderPageBody := =>
     switch props.page
+      when "gems"
+        <GemsPage locale=props.locale>
       when "road"
         <ProjectOverviewPage slug="road" locale=props.locale copy=copy() pagesCopy=pagesCopy()>
       when "road-start"

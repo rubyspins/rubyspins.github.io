@@ -14,6 +14,7 @@ describe "routes", =>
   it "builds canonical EN and JA paths and static output files for every page", =>
     expect(routePath "home", "en").toBe "/"
     expect(routePath "home", "ja").toBe "/ja/"
+    expect(routePath "gems", "ja").toBe "/ja/gems/"
     expect(routePath "road", "en").toBe "/spin-road/"
     expect(routePath "road-start", "ja").toBe "/ja/spin-road/start/"
     expect(routePath "road-docs", "en").toBe "/spin-road/docs/"
@@ -30,6 +31,7 @@ describe "routes", =>
     expect(parseRoute "/").toEqual { locale: "en", page: "home" }
     expect(parseRoute "/ja").toEqual { locale: "ja", page: "home" }
     expect(parseRoute "/ja/").toEqual { locale: "ja", page: "home" }
+    expect(parseRoute "/ja/gems/").toEqual { locale: "ja", page: "gems" }
     expect(parseRoute "/spin-road").toEqual { locale: "en", page: "road" }
     expect(parseRoute "/spin-road/start/").toEqual { locale: "en", page: "road-start" }
     expect(parseRoute "/ja/spin-road/docs/index.html").toEqual { locale: "ja", page: "road-docs" }
@@ -42,7 +44,7 @@ describe "routes", =>
     expect(switchLocaleHref "road-start", "ja", "#step-3").toBe "/ja/spin-road/start/#step-3"
     expect(switchLocaleHref "spinoff-docs", "en", "").toBe "/spinoff/docs/"
 
-  it "assigns project-specific OG images and enumerates all 14 static routes", =>
+  it "assigns project-specific OG images and enumerates all 16 static routes", =>
     expect(projectOfPage "home").toBeNull()
     expect(projectOfPage "road-docs").toBe "road"
     expect(projectOfPage "spinoff-start").toBe "spinoff"
@@ -52,4 +54,4 @@ describe "routes", =>
     expect(ogImageForPage "spinoff").toBe "/assets/spinoff-og.png"
     expect(ogImageForPage "spinoff-docs").toBe "/assets/spinoff-og.png"
     expect(ALL_STATIC_ROUTES.length).toBe ALL_PAGES.length * 2
-    expect(ALL_STATIC_ROUTES.length).toBe 14
+    expect(ALL_STATIC_ROUTES.length).toBe 16
