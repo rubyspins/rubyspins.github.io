@@ -19,6 +19,7 @@ export JA: SiteCopy :=
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
+    gems: "Gem 一覧"
     road: "Spin Road"
     spinoff: "Spinoff"
     performance: "性能"
@@ -42,6 +43,7 @@ export JA: SiteCopy :=
   projects:
     title: "ライブラリ"
     lead: "小さく独立した Ruby ライブラリ。CRuby で動かすことも、Spinel でコンパイルすることもできます。"
+    allGems: "すべての gem を見る"
     links:
       overview: "概要"
       start: "入門"

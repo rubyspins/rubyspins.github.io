@@ -18,6 +18,7 @@ export EN :=
     mobileMenuClose: "Close menu"
     mobileMenuTitle: "Navigation"
     projects: "Projects"
+    gems: "Gems"
     road: "Spin Road"
     spinoff: "Spinoff"
     performance: "Performance"
@@ -41,6 +42,7 @@ export EN :=
   projects:
     title: "Projects"
     lead: "Small, independent Ruby libraries. Run them on CRuby or compile them with Spinel."
+    allGems: "See all gems"
     links:
       overview: "Overview"
       start: "Start"

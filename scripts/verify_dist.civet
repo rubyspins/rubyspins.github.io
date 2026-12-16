@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-# Verifies built Pages output in dist/: all 14 bilingual static HTML routes, internal links,
+# Verifies built Pages output in dist/: all bilingual static HTML routes, internal links,
 # anchors, assets, per-page hreflang & og:image, zero private/local path leaks, and Safari 15 safety.
 { existsSync, readdirSync, readFileSync } from node:fs
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
+{ ALL_GEMS, rubygemsUrl } from ../src/data/gems.civet
 { ALL_STATIC_ROUTES } from ../src/domain/routes.civet
 
 ROOT := dirname dirname fileURLToPath import.meta.url
@@ -66,6 +67,10 @@ verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
     expectedHeading := entry.locale is "ja" ? "さあ、Ruby をスピンアップ！" : "Let's spin up Ruby!"
     assert html.includes(expectedHeading), `${rel}: missing prerendered headline "${expectedHeading}"`
     assert html.includes("/assets/ruby-still.png"), `${rel}: missing static Blender ruby fallback`
+
+  if entry.page is "gems"
+    for gem of ALL_GEMS
+      assert html.includes(`href="${rubygemsUrl gem.gem}"`), `${rel}: missing ${gem.gem}`
 
   # Verify every same-document hash anchor (#id) points to a real id in the same document
   ids := new Set<string>()

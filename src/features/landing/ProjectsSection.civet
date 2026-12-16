@@ -92,3 +92,6 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
             <a .{s.extLink} href=LINKS.spinoff.repo rel="noopener noreferrer">
               <span>{p().links.source}
               <ExternalLink size=14 aria-hidden="true">
+
+      <p .{s.allGems}>
+        <a .btn .btn--ghost href=routePath("gems", locale())>{p().allGems}

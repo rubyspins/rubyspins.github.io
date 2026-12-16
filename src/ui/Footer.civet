@@ -32,6 +32,8 @@ export Footer = (props: FooterProps) =>
       <nav aria-label=props.copy.nav.footerAria>
         <ul .{s.nav} role="list">
           <li>
+            <a .{s.link} href=routePath("gems", locale())>{props.copy.nav.gems}
+          <li>
             <a .{s.link} href=routePath("road", locale())>{props.copy.nav.road}
           <li>
             <a .{s.link} href=routePath("spinoff", locale())>{props.copy.nav.spinoff}
