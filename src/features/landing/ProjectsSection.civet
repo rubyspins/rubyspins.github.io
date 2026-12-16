@@ -7,6 +7,19 @@ s from ./ProjectsSection.module.sass
 export interface ProjectsSectionProps
   copy: SiteCopy
 
+ProjectEmblem := (props: { png: string; webp: string }) =>
+  <picture aria-hidden="true">
+    <source srcset=props.webp type="image/webp">
+    <img
+      .{s.emblem}
+      src=props.png
+      alt=""
+      width="36"
+      height="36"
+      decoding="async"
+      loading="lazy"
+    >
+
 export ProjectsSection = (props: ProjectsSectionProps) =>
   p := => props.copy.projects
 
@@ -18,7 +31,9 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
       <div .{s.grid}>
         <article .{s.card}>
           <div .{s.head}>
-            <h3 .{s.name}>{p().road.name}
+            <div .{s.titleGroup}>
+              <ProjectEmblem png="/assets/spin-road-logo.png" webp="/assets/spin-road-logo.webp">
+              <h3 .{s.name}>{p().road.name}
             <span .{s.tag}>{VERSIONS.road.tag}
           <p .{s.desc}>{p().road.description}
           <div .{s.links}>
@@ -37,7 +52,9 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
 
         <article .{s.card}>
           <div .{s.head}>
-            <h3 .{s.name}>{p().spinoff.name}
+            <div .{s.titleGroup}>
+              <ProjectEmblem png="/assets/spinoff-logo.png" webp="/assets/spinoff-logo.webp">
+              <h3 .{s.name}>{p().spinoff.name}
             <span .{s.tag}>{VERSIONS.spinoff.tag}
           <p .{s.desc}>{p().spinoff.description}
           <div .{s.links}>
