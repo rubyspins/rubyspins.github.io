@@ -53,7 +53,7 @@ DSL_METHODS := new Set [
 
 function pushToken(out: RubyToken[], kind: RubyTokenKind, text: string): void
   return if text.length is 0
-  prev := out[out.length - 1]
+  prev = out[out.length - 1]
   if prev? and prev.kind is kind
     prev.text += text
   else
@@ -61,15 +61,15 @@ function pushToken(out: RubyToken[], kind: RubyTokenKind, text: string): void
 
 function tokenizeSegment(src: string, out: RubyToken[]): void
   i = 0
-  n := src.length
+  n = src.length
 
   while i < n
-    ch := src[i]!
+    ch = src[i]!
 
     # Line comment
     if ch is "#"
-      nl := src.indexOf "\n", i
-      end := nl is -1 ? n : nl
+      nl = src.indexOf "\n", i
+      end = nl is -1 ? n : nl
       pushToken out, "comment", src.slice i, end
       i = end
       continue
@@ -88,7 +88,7 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
           pushToken out, "keyword", "#{"
           i += 2
           depth = 1
-          exprStart := i
+          exprStart = i
           while i < n and depth > 0
             depth += 1 if src[i] is "{"
             depth -= 1 if src[i] is "}"
@@ -108,10 +108,10 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
 
     # Block parameters: |name| or |a, b|
     if ch is "|"
-      close := src.indexOf "|", i + 1
+      close = src.indexOf "|", i + 1
       if close > i + 1 and /^[a-zA-Z0-9_,\s]+$/.test src.slice(i + 1, close)
         pushToken out, "operator", "|"
-        inner := src.slice i + 1, close
+        inner = src.slice i + 1, close
         for part of inner.split /(\s+|,)/
           if /^[a-z_][a-zA-Z0-9_]*$/.test part
             pushToken out, "param", part
@@ -123,7 +123,7 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
 
     # Symbol literal :foo
     if ch is ":" and i + 1 < n and /[a-zA-Z_]/.test src[i + 1]!
-      m := /^:[a-zA-Z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
+      m = /^:[a-zA-Z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
       if m?
         pushToken out, "symbol", m[0]!
         i += m[0]!.length
@@ -133,7 +133,7 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
     if ch is "." and i + 1 < n and /[a-z_]/.test src[i + 1]!
       pushToken out, "operator", "."
       i += 1
-      m := /^[a-z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
+      m = /^[a-z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
       if m?
         pushToken out, "method", m[0]!
         i += m[0]!.length
@@ -141,7 +141,7 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
 
     # Number literal
     if /[0-9]/.test ch
-      m := /^[0-9]+(?:\.[0-9]+)?/.exec src.slice i
+      m = /^[0-9]+(?:\.[0-9]+)?/.exec src.slice i
       if m?
         pushToken out, "number", m[0]!
         i += m[0]!.length
@@ -149,10 +149,10 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
 
     # Identifier, keyword, constant, hash key label, or DSL method
     if /[a-zA-Z_]/.test ch
-      m := /^[a-zA-Z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
+      m = /^[a-zA-Z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
       if m?
-        word := m[0]!
-        nextChar := src[i + word.length]
+        word = m[0]!
+        nextChar = src[i + word.length]
         if nextChar is ":" and src[i + word.length + 1] is not ":"
           pushToken out, "symbol", `${word}:`
           i += word.length + 1
@@ -180,6 +180,6 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
     i += 1
 
 export function highlightRuby(source: string): RubyToken[]
-  tokens: RubyToken[] := []
+  tokens = [] as RubyToken[]
   tokenizeSegment source, tokens
   tokens

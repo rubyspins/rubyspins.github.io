@@ -22,7 +22,7 @@ export interface GemKit
   title: LocalText
   gems: readonly string[]
 
-repo := (name: string): string => `https://github.com/${REPO_ORG}/${name}`
+repo = (name: string): string => `https://github.com/${REPO_ORG}/${name}`
 
 export rubygemsUrl = (gem: string): string => `https://rubygems.org/gems/${gem}`
 

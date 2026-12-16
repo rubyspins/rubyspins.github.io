@@ -8,7 +8,7 @@ export interface ApiGem
   tag: string
   envVar: string
 
-repo := (name: string): string => `https://github.com/${REPO_ORG}/${name}`
+repo = (name: string): string => `https://github.com/${REPO_ORG}/${name}`
 
 export API_GEMS: readonly ApiGem[] := [
   { gem: "spin-road", repo: repo("spin-road"), tag: VERSIONS.road.tag, envVar: "ROAD_DOCS" }
@@ -26,5 +26,5 @@ export apiPath = (gem: string): string | null =>
 
 # "/api/spin-off/Spinoff/Dataset.html" -> its gem. The reference is English only.
 export parseApiPath = (pathname: string): ApiGem | null =>
-  name := pathname.match(/^\/api\/([^/]+)\//)?[1]
+  name = pathname.match(/^\/api\/([^/]+)\//)?[1]
   API_GEMS.find(&.gem is name) ?? null

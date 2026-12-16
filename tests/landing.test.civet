@@ -7,7 +7,7 @@ afterEach =>
 
 describe "Bilingual minimalist landing page", =>
   it "renders exact English hero, mission principles, repo examples link, and omits bloated sections", =>
-    { getByRole, getByText, queryByTestId, container } := render => <App locale="en">
+    { getByRole, getByText, queryByTestId, container } = render => <App locale="en">
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "Let's spin up Ruby!"
     expect(getByText "Write the Ruby you know and love. Ship native binaries.").toBeInTheDocument()
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
@@ -15,7 +15,7 @@ describe "Bilingual minimalist landing page", =>
     expect(getByText "One booking app. Eight implementations. Ruby and Rust.").toBeInTheDocument()
     expect(getByText "Same server. Same database. Same workload.").toBeInTheDocument()
     expect(getByRole "link", { name: "Explore the benchmarks" }).toHaveAttribute "href", "https://github.com/rubyspins/workshop-desk"
-    perfRows := container.querySelectorAll "#performance li"
+    perfRows = container.querySelectorAll "#performance li"
     expect(perfRows.length).toBe 8
     expect(perfRows[0]).toHaveTextContent "Spin Road"
     expect(perfRows[0]).toHaveTextContent "Native"
@@ -26,31 +26,31 @@ describe "Bilingual minimalist landing page", =>
     expect(perfRows[7]).toHaveTextContent "Rails"
     expect(perfRows[7]).toHaveTextContent "404 requests per second"
     expect(container.querySelectorAll "#performance [data-language]").toHaveLength 8
-    details := container.querySelector '[data-testid="methodology-details"]'
+    details = container.querySelector '[data-testid="methodology-details"]'
     expect(details).not.toBeNull()
-    expect(details?.hasAttribute "open").toBe false
+    expect(details?.hasAttribute "open").toBe no
     expect(details).toHaveTextContent "How we measured"
     expect(container.textContent).not.toMatch /Higher is better|popular Rust framework/i
     expect(getByRole "heading", { name: "Ruby first.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Fast by default.", level: 3 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Small by design.", level: 3 }).toBeInTheDocument()
-    roadLogo := container.querySelector '#projects img[src="/assets/spin-road-logo.png"]'
+    roadLogo = container.querySelector '#projects img[src="/assets/spin-road-logo.png"]'
     expect(roadLogo).not.toBeNull()
     expect(roadLogo?.getAttribute "alt").toBe ""
-    roadSource := container.querySelector '#projects source[srcset="/assets/spin-road-logo.webp"]'
+    roadSource = container.querySelector '#projects source[srcset="/assets/spin-road-logo.webp"]'
     expect(roadSource?.getAttribute "type").toBe "image/webp"
-    spinoffLogo := container.querySelector '#projects img[src="/assets/spinoff-logo.png"]'
+    spinoffLogo = container.querySelector '#projects img[src="/assets/spinoff-logo.png"]'
     expect(spinoffLogo).not.toBeNull()
     expect(spinoffLogo?.getAttribute "alt").toBe ""
-    spinoffSource := container.querySelector '#projects source[srcset="/assets/spinoff-logo.webp"]'
+    spinoffSource = container.querySelector '#projects source[srcset="/assets/spinoff-logo.webp"]'
     expect(spinoffSource?.getAttribute "type").toBe "image/webp"
-    roadBanner := container.querySelector '#projects img[src="/assets/spin-road-banner.png"]'
+    roadBanner = container.querySelector '#projects img[src="/assets/spin-road-banner.png"]'
     expect(roadBanner?.getAttribute "alt").toBe ""
-    roadBannerSource := container.querySelector '#projects source[srcset="/assets/spin-road-banner.webp"]'
+    roadBannerSource = container.querySelector '#projects source[srcset="/assets/spin-road-banner.webp"]'
     expect(roadBannerSource?.getAttribute "type").toBe "image/webp"
-    spinoffBanner := container.querySelector '#projects img[src="/assets/spinoff-banner.png"]'
+    spinoffBanner = container.querySelector '#projects img[src="/assets/spinoff-banner.png"]'
     expect(spinoffBanner?.getAttribute "alt").toBe ""
-    spinoffBannerSource := container.querySelector '#projects source[srcset="/assets/spinoff-banner.webp"]'
+    spinoffBannerSource = container.querySelector '#projects source[srcset="/assets/spinoff-banner.webp"]'
     expect(spinoffBannerSource?.getAttribute "type").toBe "image/webp"
     expect(container.querySelector '#projects img[src="/assets/spin-road-banner-light.png"]').not.toBeNull()
     expect(container.querySelector '#projects source[srcset="/assets/spin-road-banner-light.webp"]').not.toBeNull()
@@ -68,7 +68,7 @@ describe "Bilingual minimalist landing page", =>
     expect(container.textContent).not.toMatch /WebAssembly|graphics|shogi-dojo/i
 
   it "renders natural Japanese hero, mission principles, and repo examples link on locale ja", =>
-    { getByRole, getByText, queryByTestId, container } := render => <App locale="ja">
+    { getByRole, getByText, queryByTestId, container } = render => <App locale="ja">
     expect(getByRole "heading", { level: 1 }).toHaveTextContent "さあ、Ruby をスピンアップ！"
     expect(getByText "いつもの Ruby をそのまま書く。ネイティブバイナリで届ける。").toBeInTheDocument()
     expect(getByRole "heading", { name: "少ないほど、いい。", level: 2 }).toBeInTheDocument()

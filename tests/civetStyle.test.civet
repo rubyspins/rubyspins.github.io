@@ -1,0 +1,39 @@
+# The declaration policy clint does not cover: bare = for bindings, := for ALL_CAPS constants,
+# yes/no booleans and no semicolons.
+{ execFileSync } from node:child_process
+{ readFileSync } from node:fs
+{ parseSyntax, type SyntaxNode } from civet-clint
+{ expect, it } from vitest
+CIVET_CONFIG from ../civetconfig.json
+
+styleProblems = (source: string, filename: string): string[] =>
+  parsed = parseSyntax source, { filename, dial: CIVET_CONFIG.parseOptions }
+  return [`${filename}: ${parsed.error ?? "Civet must parse"}`] unless parsed.ok
+  tree = parsed.syntax!
+  problems = [] as string[]
+  report = (problem: string): void =>
+    problems.push `${filename}: ${problem}`
+  tree.visit "Declaration", (node: SyntaxNode) =>
+    text = tree.text(node).trim()
+    report `use a bare = or an ALL_CAPS := (${text.split("\n")[0]})` if /^(?:export\s+)?(?:const|let|var)\b/.test text
+    binding = text.match /^(?:export\s+)?([^\s:=]+|[\[{][^=]*[\]}])\s*(?::[^=]+)?\s*:=/
+    report `only ALL_CAPS bindings use := (${binding[1]})` if binding? and not /^[A-Z][A-Z0-9_]*$/.test binding[1]!
+  tree.visit "BooleanLiteral", (node: SyntaxNode) =>
+    report "use yes and no" if ["true", "false"].includes tree.text(node).trim()
+  ignored = [...tree.commentRanges(), ...tree.stringRanges()]
+  for token of tree.tokens()
+    continue if token.synthetic or token.raw is not ";"
+    continue if ignored.some (range) => range.start <= token.range.start and range.end >= token.range.end
+    report "use newlines instead of semicolons"
+  problems
+
+it "finds each kind of problem", =>
+  expect(styleProblems 'const name = "Miki"\n', "a").toHaveLength 1
+  expect(styleProblems 'name := "Miki"\n', "a").toHaveLength 1
+  expect(styleProblems "{ name } := person\n", "a").toHaveLength 1
+  expect(styleProblems "enabled = true\n", "a").toHaveLength 1
+  expect(styleProblems 'NAME := "Miki"\nnames = [] as string[]\nenabled = yes\n', "a").toEqual []
+
+it "holds in every Civet file", { timeout: 60_000 }, =>
+  files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--", "*.civet"], { encoding: "utf8" }).trim().split "\n"
+  expect(files.flatMap (file) => styleProblems readFileSync(file, "utf8"), file).toEqual []

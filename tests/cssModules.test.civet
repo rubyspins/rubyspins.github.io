@@ -16,4 +16,4 @@ describe "cssModules", =>
     expect(classKey "root--wide").toBe "rootWide"
 
   it "joins truthy class parts with cx", =>
-    expect(cx "a", false, null, undefined, "b").toBe "a b"
+    expect(cx "a", no, null, undefined, "b").toBe "a b"

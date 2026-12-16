@@ -7,15 +7,15 @@
 } from ../src/features/rubyStage/stageLifecycle.civet
 
 describe "stageLifecycle", =>
-  let target: HTMLDivElement
-  let ioCallback: ((entries: Array<{ isIntersecting: boolean }>) => void) | null = null
+  target = document.createElement "div"
+  ioCallback = null as ((entries: Array<{ isIntersecting: boolean }>) => void) | null
 
   beforeEach =>
     vi.useFakeTimers()
     target = document.createElement "div"
     document.body.appendChild target
     Object.defineProperty document, "visibilityState",
-      configurable: true
+      configurable: yes
       value: "visible"
 
     ioCallback = null
@@ -34,66 +34,66 @@ describe "stageLifecycle", =>
     vi.useRealTimers()
 
   it "suspends after window blur grace period and wakes on focus", =>
-    onActiveChange := vi.fn()
-    ctrl := createStageLifecycle { target, onActiveChange }
-    expect(ctrl.isActive()).toBe true
+    onActiveChange = vi.fn()
+    ctrl = createStageLifecycle { target, onActiveChange }
+    expect(ctrl.isActive()).toBe yes
 
     window.dispatchEvent new Event "blur"
     vi.advanceTimersByTime DEFAULT_BLUR_GRACE_MS - 100
-    expect(ctrl.isActive()).toBe true
+    expect(ctrl.isActive()).toBe yes
 
     vi.advanceTimersByTime 100
-    expect(ctrl.isActive()).toBe false
-    expect(onActiveChange).toHaveBeenLastCalledWith false
+    expect(ctrl.isActive()).toBe no
+    expect(onActiveChange).toHaveBeenLastCalledWith no
 
     window.dispatchEvent new Event "focus"
-    expect(ctrl.isActive()).toBe true
-    expect(onActiveChange).toHaveBeenLastCalledWith true
+    expect(ctrl.isActive()).toBe yes
+    expect(onActiveChange).toHaveBeenLastCalledWith yes
     ctrl.dispose()
 
   it "suspends immediately when the tab becomes hidden and wakes when visible", =>
-    onActiveChange := vi.fn()
-    ctrl := createStageLifecycle { target, onActiveChange }
+    onActiveChange = vi.fn()
+    ctrl = createStageLifecycle { target, onActiveChange }
 
     Object.defineProperty document, "visibilityState",
-      configurable: true
+      configurable: yes
       value: "hidden"
     document.dispatchEvent new Event "visibilitychange"
-    expect(ctrl.isActive()).toBe false
-    expect(onActiveChange).toHaveBeenCalledWith false
+    expect(ctrl.isActive()).toBe no
+    expect(onActiveChange).toHaveBeenCalledWith no
 
     Object.defineProperty document, "visibilityState",
-      configurable: true
+      configurable: yes
       value: "visible"
     document.dispatchEvent new Event "visibilitychange"
-    expect(ctrl.isActive()).toBe true
-    expect(onActiveChange).toHaveBeenLastCalledWith true
+    expect(ctrl.isActive()).toBe yes
+    expect(onActiveChange).toHaveBeenLastCalledWith yes
     ctrl.dispose()
 
   it "suspends after idle timeout and wakes on user activity", =>
-    onActiveChange := vi.fn()
-    ctrl := createStageLifecycle { target, onActiveChange }
+    onActiveChange = vi.fn()
+    ctrl = createStageLifecycle { target, onActiveChange }
 
     vi.advanceTimersByTime DEFAULT_IDLE_TIMEOUT_MS - 1000
-    expect(ctrl.isActive()).toBe true
+    expect(ctrl.isActive()).toBe yes
 
     vi.advanceTimersByTime 1000
-    expect(ctrl.isActive()).toBe false
-    expect(onActiveChange).toHaveBeenLastCalledWith false
+    expect(ctrl.isActive()).toBe no
+    expect(onActiveChange).toHaveBeenLastCalledWith no
 
     window.dispatchEvent new Event "pointerdown"
-    expect(ctrl.isActive()).toBe true
-    expect(onActiveChange).toHaveBeenLastCalledWith true
+    expect(ctrl.isActive()).toBe yes
+    expect(onActiveChange).toHaveBeenLastCalledWith yes
     ctrl.dispose()
 
   it "suspends when scrolled out of view and wakes when scrolled back", =>
-    onActiveChange := vi.fn()
-    ctrl := createStageLifecycle { target, onActiveChange }
+    onActiveChange = vi.fn()
+    ctrl = createStageLifecycle { target, onActiveChange }
 
-    ioCallback? [{ isIntersecting: false }]
+    ioCallback? [{ isIntersecting: no }]
     vi.advanceTimersByTime DEFAULT_OFFSCREEN_GRACE_MS
-    expect(ctrl.isActive()).toBe false
+    expect(ctrl.isActive()).toBe no
 
-    ioCallback? [{ isIntersecting: true }]
-    expect(ctrl.isActive()).toBe true
+    ioCallback? [{ isIntersecting: yes }]
+    expect(ctrl.isActive()).toBe yes
     ctrl.dispose()

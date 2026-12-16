@@ -17,11 +17,11 @@ export interface ProjectOverviewPageProps
   pagesCopy: PagesCopy
 
 export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
-  spec := => PROJECT_SPECS[props.slug]
-  project := => props.pagesCopy[props.slug]
-  overviewId := => (props.slug is "road" ? "road" : "spinoff") as PageId
-  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
-  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+  spec = => PROJECT_SPECS[props.slug]
+  project = => props.pagesCopy[props.slug]
+  overviewId = => (props.slug is "road" ? "road" : "spinoff") as PageId
+  startId = => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId = => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
 
   <div #main-content>
     <ProjectSubnav

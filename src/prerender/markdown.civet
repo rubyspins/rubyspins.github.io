@@ -12,7 +12,7 @@ export interface RenderedGuide
   description: string
   html: string
 
-plainText := (html: string): string =>
+plainText = (html: string): string =>
   html
     .replace(/<[^>]+>/g, "")
     .replaceAll "&lt;", "<"
@@ -27,54 +27,54 @@ export headingId = (text: string): string =>
 
 export resolveGuideLink = (project: ProjectSlug, file: string, href: string): string =>
   return href if /^(?:[a-z]+:|#)/i.test href
-  [target, hash] := href.split "#"
-  path := posix.normalize posix.join posix.dirname(file), target!
-  anchor := hash? ? `#${hash}` : ""
-  found := GUIDES[project].find &.file is path
+  [target, hash] = href.split "#"
+  path = posix.normalize posix.join posix.dirname(file), target!
+  anchor = hash? ? `#${hash}` : ""
+  found = GUIDES[project].find &.file is path
   if found?
     `${guidePath project, found.slug}${anchor}`
   else if path is "docs/README.md"
     `${guidePath(project, "x").replace(/x\/$/, "")}`
   else
-    { repo, tag } := GUIDE_REPOS[project]
+    { repo, tag } = GUIDE_REPOS[project]
     `${repo}/${path.endsWith("/") ? "tree" : "blob"}/${tag}/${path}${anchor}`
 
-highlight := (code: string, lang: string): string =>
+highlight = (code: string, lang: string): string =>
   return escapeHtml code unless lang is "ruby"
   highlightRuby(code).map (tok) =>
       tok.kind is "plain" ? escapeHtml(tok.text) : `<span class="tok-${tok.kind}">${escapeHtml tok.text}</span>`
     .join ""
 
 export renderGuide = (project: ProjectSlug, file: string, markdown: string): RenderedGuide =>
-  seen := new Map<string, number>()
-  renderer := new Renderer()
+  seen = new Map<string, number>()
+  renderer = new Renderer()
 
   renderer.heading = (token: Tokens.Heading): string =>
-    inner := renderer.parser.parseInline token.tokens
-    base := headingId plainText inner
-    count := seen.get(base) ?? 0
+    inner = renderer.parser.parseInline token.tokens
+    base = headingId plainText inner
+    count = seen.get(base) ?? 0
     seen.set base, count + 1
-    id := count > 0 ? `${base}-${count}` : base
+    id = count > 0 ? `${base}-${count}` : base
     `<h${token.depth} id="${id}">${inner}</h${token.depth}>\n`
 
   renderer.code = (token: Tokens.Code): string =>
-    language := (token.lang ?? "").split(" ")[0]!
+    language = (token.lang ?? "").split(" ")[0]!
     `<pre tabindex="0"><code>${highlight token.text, language}</code></pre>\n`
 
   renderer.link = (token: Tokens.Link): string =>
-    url := resolveGuideLink project, file, token.href
-    rel := url.startsWith("http") ? ' rel="noopener noreferrer"' : ""
+    url = resolveGuideLink project, file, token.href
+    rel = url.startsWith("http") ? ' rel="noopener noreferrer"' : ""
     `<a href="${escapeHtml url}"${rel}>${renderer.parser.parseInline token.tokens}</a>`
 
   renderer.table = (token: Tokens.Table): string =>
-    row := (cells: Tokens.TableCell[], tag: string): string =>
-      inner := cells.map((cell) => `<${tag}>${renderer.parser.parseInline cell.tokens}</${tag}>`).join ""
+    row = (cells: Tokens.TableCell[], tag: string): string =>
+      inner = cells.map((cell) => `<${tag}>${renderer.parser.parseInline cell.tokens}</${tag}>`).join ""
       `<tr>${inner}</tr>`
-    body := token.rows.map((cells) => row cells, "td").join ""
+    body = token.rows.map((cells) => row cells, "td").join ""
     `<div class="guide-table" tabindex="0"><table><thead>${row token.header, "th"}</thead><tbody>${body}</tbody></table></div>\n`
 
-  html := new Marked({ gfm: true }).parse(markdown, { renderer }) as string
-  title := plainText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?[1] ?? "").trim()
-  intro := plainText(html.match(/<p>([\s\S]*?)<\/p>/)?[1] ?? title).replace(/\s+/g, " ").trim()
-  description := intro.length > 160 ? `${intro.slice(0, 157).replace(/\s+\S*$/, "")}…` : intro
+  html = new Marked({ gfm: yes }).parse(markdown, { renderer }) as string
+  title = plainText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?[1] ?? "").trim()
+  intro = plainText(html.match(/<p>([\s\S]*?)<\/p>/)?[1] ?? title).replace(/\s+/g, " ").trim()
+  description = intro.length > 160 ? `${intro.slice(0, 157).replace(/\s+\S*$/, "")}…` : intro
   { title, description, html }

@@ -40,6 +40,16 @@
 { parseGlbMesh } from ./parseGlbMesh.civet
 { createCachedAssetLoader } from ./rubyGeometryLoader.civet
 
+# Null when the browser has no WebGL.
+createRenderer = : WebGLRenderer | null =>
+  try
+    new WebGLRenderer
+      antialias: yes
+      alpha: yes
+      powerPreference: "high-performance"
+  catch
+    null
+
 export interface RubySceneController
   boost: => number
   setPlaying: (playing: boolean) => void
@@ -66,12 +76,12 @@ FRAME_INTERVAL_MS := 15.5
 
 # High-contrast jewelers' studio light-box environment for brilliant facet reflections via PMREM.
 function buildStudioEnvironment(renderer: WebGLRenderer): Texture
-  pmrem := new PMREMGenerator renderer
+  pmrem = new PMREMGenerator renderer
   pmrem.compileEquirectangularShader()
-  envScene := new Scene()
+  envScene = new Scene()
   envScene.background = new Color 0x09040e
 
-  panels: Array<{ pos: [number, number, number], size: [number, number, number], color: number }> := [
+  panels = [
     # Intense overhead laser-source softbox strip matching the incoming vertical beam
     { pos: [0.0, 6.2, 1.2], size: [2.2, 0.2, 4.4], color: 0xffffff }
     { pos: [-5.2, 4.4, 3.2], size: [1.5, 5.4, 0.2], color: 0xfff4f8 }
@@ -80,17 +90,17 @@ function buildStudioEnvironment(renderer: WebGLRenderer): Texture
     { pos: [-4.4, -2.0, -3.4], size: [4.2, 2.8, 0.2], color: 0xd91042 }
     { pos: [4.6, -1.8, -2.4], size: [3.6, 2.6, 0.2], color: 0xc84bff }
     { pos: [0.0, -4.6, 2.2], size: [4.2, 0.2, 3.8], color: 0xff3366 }
-  ]
+  ] as Array<{ pos: [number, number, number], size: [number, number, number], color: number }>
 
   for panel of panels
-    geom := new BoxGeometry panel.size[0], panel.size[1], panel.size[2]
-    mat := new MeshBasicMaterial { color: panel.color }
-    mesh := new Mesh geom, mat
+    geom = new BoxGeometry panel.size[0], panel.size[1], panel.size[2]
+    mat = new MeshBasicMaterial { color: panel.color }
+    mesh = new Mesh geom, mat
     mesh.position.set panel.pos[0], panel.pos[1], panel.pos[2]
     mesh.lookAt 0, 0, 0
     envScene.add mesh
 
-  target := pmrem.fromScene envScene, 0.018
+  target = pmrem.fromScene envScene, 0.018
   for child of envScene.children
     if child instanceof Mesh
       child.geometry.dispose()
@@ -99,18 +109,18 @@ function buildStudioEnvironment(renderer: WebGLRenderer): Texture
   target.texture
 
 function buildFallbackRubyGeometry(): BufferGeometry
-  geom := new OctahedronGeometry 0.96, 1
+  geom = new OctahedronGeometry 0.96, 1
   geom.scale 1.0, 0.72, 1.0
   geom.computeVertexNormals()
   geom
 
-loadRubyGeometry := createCachedAssetLoader<BufferGeometry>
+loadRubyGeometry = createCachedAssetLoader<BufferGeometry>
   load: async =>
-    res := await fetch "/assets/ruby.glb", { credentials: "same-origin" }
+    res = await fetch "/assets/ruby.glb", { credentials: "same-origin" }
     return null unless res.ok
-    parsed := parseGlbMesh await res.arrayBuffer()
+    parsed = parseGlbMesh await res.arrayBuffer()
     return null unless parsed?
-    geom := new BufferGeometry()
+    geom = new BufferGeometry()
     geom.setAttribute "position", new BufferAttribute parsed.positions, 3
     if parsed.normals?
       geom.setAttribute "normal", new BufferAttribute parsed.normals, 3
@@ -122,34 +132,29 @@ loadRubyGeometry := createCachedAssetLoader<BufferGeometry>
   fallback: buildFallbackRubyGeometry
 
 export async function mountRubyScene(options: RubySceneOptions): Promise<RubySceneController | null>
-  { container, isCancelled, onReady, onFallback, onBoost, onFrame } := options
+  { container, isCancelled, onReady, onFallback, onBoost, onFrame } = options
   return null if isCancelled?()
 
-  let renderer: WebGLRenderer
-  try
-    renderer = new WebGLRenderer
-      antialias: true
-      alpha: true
-      powerPreference: "high-performance"
-  catch
+  renderer = createRenderer()
+  unless renderer?
     onFallback() unless isCancelled?()
     return null
 
   # Start fetching/decoding ruby.glb in parallel with PMREM studio environment compilation.
-  rubyGeomPromise := loadRubyGeometry()
+  rubyGeomPromise = loadRubyGeometry()
 
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.24
   renderer.outputColorSpace = SRGBColorSpace
 
-  updatePixelRatio := =>
-    isMobile := typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
-    cap := isMobile ? 1.5 : 2
+  updatePixelRatio = =>
+    isMobile = typeof window is not "undefined" and window.matchMedia("(max-width: 767px)").matches
+    cap = isMobile ? 1.5 : 2
     renderer.setPixelRatio Math.min(window.devicePixelRatio or 1, cap)
 
   updatePixelRatio()
 
-  canvas := renderer.domElement
+  canvas = renderer.domElement
   canvas.style.position = "absolute"
   canvas.style.inset = "0"
   canvas.style.width = "100%"
@@ -157,56 +162,56 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   canvas.style.display = "block"
   canvas.dataset.webgl = "true"
 
-  scene := new Scene()
-  envTex := buildStudioEnvironment renderer
+  scene = new Scene()
+  envTex = buildStudioEnvironment renderer
   scene.environment = envTex
 
   # Exact camera framing matching scripts/blender/build_ruby.py
-  camera := new PerspectiveCamera 34, 1, 0.1, 30
+  camera = new PerspectiveCamera 34, 1, 0.1, 30
   camera.position.set 0, 0.85, 4.95
   camera.lookAt 0, -0.06, 0
 
   # Overhead laser impact light + studio crimson/magenta rim lights
-  laserCrownLight := new PointLight 0xfff5f9, 24, 12, 1.4
+  laserCrownLight = new PointLight 0xfff5f9, 24, 12, 1.4
   laserCrownLight.position.set 0.0, 3.2, 1.2
   scene.add laserCrownLight
 
-  keyLight := new DirectionalLight 0xfff6f9, 3.2
+  keyLight = new DirectionalLight 0xfff6f9, 3.2
   keyLight.position.set -3.8, 3.8, 3.4
   scene.add keyLight
 
-  backFireLight := new PointLight 0xff1444, 22, 12, 1.5
+  backFireLight = new PointLight 0xff1444, 22, 12, 1.5
   backFireLight.position.set 0.6, 1.2, -3.6
   scene.add backFireLight
 
-  rimLight := new DirectionalLight 0xd99cff, 2.2
+  rimLight = new DirectionalLight 0xd99cff, 2.2
   rimLight.position.set 3.8, 2.2, 2.2
   scene.add rimLight
 
-  pavilionFill := new PointLight 0xff3b66, 16, 10, 1.5
+  pavilionFill = new PointLight 0xff3b66, 16, 10, 1.5
   pavilionFill.position.set -0.6, -2.2, 2.4
   scene.add pavilionFill
 
-  frontSparkle := new DirectionalLight 0xffe4ec, 2.1
+  frontSparkle = new DirectionalLight 0xffe4ec, 2.1
   frontSparkle.position.set 1.2, -0.3, 4.2
   scene.add frontSparkle
 
   # Logo-matched tilt hierarchy: crown leans upper-left, pointed culet lower-right
-  tiltGroup := new Group()
+  tiltGroup = new Group()
   tiltGroup.rotation.order = "XYZ"
   tiltGroup.rotation.set RUBY_TILT_X, 0, RUBY_TILT_Z
   scene.add tiltGroup
 
-  spinGroup := new Group()
+  spinGroup = new Group()
   tiltGroup.add spinGroup
 
   # Generous invisible hit sphere for effortless click/tap spin boost
-  hitGeom := new SphereGeometry 1.26, 16, 16
-  hitMat := new MeshBasicMaterial { visible: false }
-  hitSphere := new Mesh hitGeom, hitMat
+  hitGeom = new SphereGeometry 1.26, 16, 16
+  hitMat = new MeshBasicMaterial { visible: no }
+  hitSphere = new Mesh hitGeom, hitMat
   scene.add hitSphere
 
-  rubyGeom := await rubyGeomPromise
+  rubyGeom = await rubyGeomPromise
   if isCancelled?()
     rubyGeom.dispose()
     hitGeom.dispose()
@@ -219,7 +224,7 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   container.appendChild canvas
 
   # Physically-based corundum ruby (IOR 1.77, crisp flat facets)
-  rubyMat := new MeshPhysicalMaterial
+  rubyMat = new MeshPhysicalMaterial
     color: 0xff1640
     emissive: 0x6e061d
     emissiveIntensity: 0.68
@@ -233,64 +238,64 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     clearcoat: 1.0
     clearcoatRoughness: 0.012
     envMapIntensity: 4.4
-    flatShading: true
+    flatShading: yes
 
-  rubyMesh := new Mesh rubyGeom, rubyMat
+  rubyMesh = new Mesh rubyGeom, rubyMat
   spinGroup.add rubyMesh
 
   # Inner deep-garnet refraction core preserves multi-facet internal fire at every angle
-  innerCoreMat := new MeshStandardMaterial
+  innerCoreMat = new MeshStandardMaterial
     color: 0x800620
     emissive: 0xb00c2d
     emissiveIntensity: 0.86
     roughness: 0.12
     metalness: 0.36
     side: BackSide
-    flatShading: true
-  innerCore := new Mesh rubyGeom, innerCoreMat
+    flatShading: yes
+  innerCore = new Mesh rubyGeom, innerCoreMat
   innerCore.scale.setScalar 0.945
   spinGroup.add innerCore
 
   # Hairline dark-garnet facet ridge for crisp silhouette on both dark and light themes
-  edgesGeom := new EdgesGeometry rubyGeom, 16
-  edgesMat := new LineBasicMaterial
+  edgesGeom = new EdgesGeometry rubyGeom, 16
+  edgesMat = new LineBasicMaterial
     color: 0x4a0414
-    transparent: true
+    transparent: yes
     opacity: 0.16
-  edgesLines := new LineSegments edgesGeom, edgesMat
+  edgesLines = new LineSegments edgesGeom, edgesMat
   edgesLines.scale.setScalar 1.003
   spinGroup.add edgesLines
 
-  resize := =>
-    rect := container.getBoundingClientRect()
-    w := Math.max 1, Math.round rect.width
-    h := Math.max 1, Math.round rect.height
+  resize = =>
+    rect = container.getBoundingClientRect()
+    w = Math.max 1, Math.round rect.width
+    h = Math.max 1, Math.round rect.height
     updatePixelRatio()
-    renderer.setSize w, h, false
+    renderer.setSize w, h, no
     camera.aspect = w / h
     camera.updateProjectionMatrix()
 
   resize()
-  ro := new ResizeObserver resize
+  ro = new ResizeObserver resize
   ro.observe container
 
-  let spinState: SpinState = {
+  spinState = {
     ...createSpinState()
     angle: options.initialAngle ?? 0
-  }
+  } as SpinState
   playing = options.initialPlaying
-  inView = true
+  inView = yes
   tabVisible = document.visibilityState is not "hidden"
-  disposed = false
-  let rafId: number | null = null
-  let lastTimestamp: number | null = null
+  disposed = no
+  rafId = null as number | null
+  lastTimestamp = null as number | null
 
-  renderFrame := =>
+  renderFrame = =>
     return if disposed
     spinGroup.rotation.y = RUBY_INITIAL_SPIN_Y + spinState.angle
-    ratio := speedMultiplier spinState
-    speedNorm := Math.min 1, Math.max 0, (ratio - 1) / (MAX_SPEED_MULTIPLIER - 1)
-    energy := Math.min 1.5, spinState.burstEnergy * 0.95 + speedNorm * 0.65
+    ratio = speedMultiplier spinState
+    speedNorm = Math.min 1, Math.max 0, (ratio - 1) / (MAX_SPEED_MULTIPLIER - 1)
+    energy = Math.min 1.5, spinState.burstEnergy * 0.95 + speedNorm * 0.65
 
     # Modulate internal ruby glow and overhead laser reflection dynamically with spin & boost
     laserCrownLight.intensity = 24 + energy * 18 + 3 * Math.sin spinState.angle * 8
@@ -300,26 +305,26 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     onFrame? spinState.angle, energy
     renderer.render scene, camera
 
-  stopLoop := =>
+  stopLoop = =>
     if rafId?
       cancelAnimationFrame rafId
       rafId = null
     lastTimestamp = null
 
-  shouldAnimate := => playing and inView and tabVisible and not disposed
+  shouldAnimate = => playing and inView and tabVisible and not disposed
 
-  tick := (ts: number) =>
+  tick = (ts: number) =>
     return unless shouldAnimate()
     rafId = requestAnimationFrame tick
     if lastTimestamp?
-      deltaMs := ts - lastTimestamp
+      deltaMs = ts - lastTimestamp
       return if deltaMs < FRAME_INTERVAL_MS
-      dt := deltaMs / 1000
+      dt = deltaMs / 1000
       spinState = stepSpin spinState, dt
     lastTimestamp = ts
     renderFrame()
 
-  syncLoop := =>
+  syncLoop = =>
     if shouldAnimate()
       unless rafId?
         lastTimestamp = null
@@ -327,37 +332,37 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     else
       stopLoop()
 
-  raycaster := new Raycaster()
-  pointer := new Vector2()
+  raycaster = new Raycaster()
+  pointer = new Vector2()
 
-  hitTestPointer := (ev: PointerEvent): boolean =>
-    rect := canvas.getBoundingClientRect()
-    return false if rect.width is 0 or rect.height is 0
+  hitTestPointer = (ev: PointerEvent): boolean =>
+    rect = canvas.getBoundingClientRect()
+    return no if rect.width is 0 or rect.height is 0
     pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1
     pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1
     raycaster.setFromCamera pointer, camera
-    raycaster.intersectObject(hitSphere, false).length > 0
+    raycaster.intersectObject(hitSphere, no).length > 0
 
-  boost := =>
+  boost = =>
     spinState = applyClickBoost spinState
-    mult := speedMultiplier spinState
+    mult = speedMultiplier spinState
     onBoost mult, spinState.clickCount
     renderFrame() unless shouldAnimate()
     mult
 
-  onPointerMove := (ev: PointerEvent) =>
+  onPointerMove = (ev: PointerEvent) =>
     return if ev.pointerType is "touch"
     canvas.style.cursor = hitTestPointer(ev) ? "pointer" : "default"
 
-  onPointerDown := (ev: PointerEvent) =>
+  onPointerDown = (ev: PointerEvent) =>
     return if ev.button is not 0
     return unless hitTestPointer ev
     if not playing
-      playing = true
+      playing = yes
       syncLoop()
     boost()
 
-  preventSelection := (ev: Event) =>
+  preventSelection = (ev: Event) =>
     ev.preventDefault()
 
   canvas.addEventListener "pointermove", onPointerMove
@@ -365,19 +370,19 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   canvas.addEventListener "selectstart", preventSelection
   canvas.addEventListener "dragstart", preventSelection
 
-  io := new IntersectionObserver
+  io = new IntersectionObserver
     (entries) =>
       inView = entries.some &.isIntersecting
       syncLoop()
     { threshold: 0.05 }
   io.observe container
 
-  onVisibilityChange := =>
+  onVisibilityChange = =>
     tabVisible = document.visibilityState is not "hidden"
     syncLoop()
   document.addEventListener "visibilitychange", onVisibilityChange
 
-  onContextLost := (ev: Event) =>
+  onContextLost = (ev: Event) =>
     ev.preventDefault()
     stopLoop()
     onFallback() unless disposed
@@ -387,10 +392,10 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
   onReady()
   syncLoop()
 
-  captureSnapshot := =>
+  captureSnapshot = =>
     return null if disposed or canvas.width is 0 or canvas.height is 0
     renderFrame()
-    snap := document.createElement "canvas"
+    snap = document.createElement "canvas"
     snap.width = canvas.width
     snap.height = canvas.height
     snap.style.position = "absolute"
@@ -400,13 +405,13 @@ export async function mountRubyScene(options: RubySceneOptions): Promise<RubySce
     snap.style.display = "block"
     snap.style.pointerEvents = "none"
     snap.dataset.snapshot = "true"
-    ctx := snap.getContext "2d"
+    ctx = snap.getContext "2d"
     return null unless ctx?
     ctx.drawImage canvas, 0, 0
     snap
 
-  dispose := =>
-    disposed = true
+  dispose = =>
+    disposed = yes
     stopLoop()
     ro.disconnect()
     io.disconnect()

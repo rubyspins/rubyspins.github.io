@@ -8,7 +8,7 @@ interface PendingMount
   options: RubySceneOptions
   resolve: (ctrl: RubySceneController | null) => void
 
-let pendingMounts: PendingMount[] = []
+pendingMounts = [] as PendingMount[]
 
 vi.mock "../src/features/rubyStage/rubyScene.civet", =>
   mountRubyScene: (options: RubySceneOptions) =>
@@ -18,7 +18,7 @@ vi.mock "../src/features/rubyStage/rubyScene.civet", =>
 { RubyStage } from ../src/features/rubyStage/RubyStage.civet
 
 function makeFakeController(): RubySceneController & { dispose: ReturnType<typeof vi.fn> }
-  dispose := vi.fn()
+  dispose = vi.fn()
   {
     boost: => 1
     setPlaying: =>
@@ -41,28 +41,28 @@ describe "RubyStage mount cancellation and restart", =>
     vi.clearAllMocks()
 
   it "restarts cleanly when active flips true -> false -> true while an earlier load is still in flight", async =>
-    [active, setActive] := createSignal true
-    onReady := vi.fn()
-    { getByTestId } := render => <RubyStage copy=EN active=active() onReady=onReady>
+    [active, setActive] = createSignal yes
+    onReady = vi.fn()
+    { getByTestId } = render => <RubyStage copy=EN active=active() onReady=onReady>
 
     await vi.waitFor =>
       expect(pendingMounts).toHaveLength 1
-    first := pendingMounts[0]!
-    expect(first.options.isCancelled?()).toBe false
+    first = pendingMounts[0]!
+    expect(first.options.isCancelled?()).toBe no
 
     # Simulate tab blur/hidden mid-load followed by immediate focus before first mount resolves
-    setActive false
+    setActive no
     await flushMicrotasks()
-    expect(first.options.isCancelled?()).toBe true
+    expect(first.options.isCancelled?()).toBe yes
 
-    setActive true
+    setActive yes
     await vi.waitFor =>
       expect(pendingMounts).toHaveLength 2
-    second := pendingMounts[1]!
-    expect(second.options.isCancelled?()).toBe false
+    second = pendingMounts[1]!
+    expect(second.options.isCancelled?()).toBe no
 
     # Stale first mount resolving late must not fire onReady or block the active mount
-    staleCtrl := makeFakeController()
+    staleCtrl = makeFakeController()
     first.options.onReady()
     first.resolve staleCtrl
     await flushMicrotasks()
@@ -71,7 +71,7 @@ describe "RubyStage mount cancellation and restart", =>
     expect(getByTestId "ruby-stage").toHaveAttribute "data-motion-state", "loading"
 
     # Active second mount resolves and transitions stage to playing
-    liveCtrl := makeFakeController()
+    liveCtrl = makeFakeController()
     second.options.onReady()
     second.resolve liveCtrl
     await flushMicrotasks()
@@ -80,17 +80,17 @@ describe "RubyStage mount cancellation and restart", =>
     expect(getByTestId "ruby-stage").toHaveAttribute "data-motion-state", "playing"
 
   it "does not mount WebGL while initially inactive and starts immediately once active", async =>
-    [active, setActive] := createSignal false
-    { getByTestId } := render => <RubyStage copy=EN active=active()>
+    [active, setActive] = createSignal no
+    { getByTestId } = render => <RubyStage copy=EN active=active()>
 
     await flushMicrotasks()
     expect(pendingMounts).toHaveLength 0
     expect(getByTestId "ruby-stage").toHaveAttribute "data-motion-state", "suspended"
 
-    setActive true
+    setActive yes
     await vi.waitFor =>
       expect(pendingMounts).toHaveLength 1
-    liveCtrl := makeFakeController()
+    liveCtrl = makeFakeController()
     pendingMounts[0]!.options.onReady()
     pendingMounts[0]!.resolve liveCtrl
     await flushMicrotasks()

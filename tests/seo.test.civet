@@ -6,12 +6,12 @@ describe "SEO and prerender helpers", =>
     expect(escapeHtml 'A & "B" <C>').toBe "A &amp; &quot;B&quot; &lt;C&gt;"
 
   it "strips Solid hydration keys and inline scripts from static markup", =>
-    raw := '<div data-hk="0-1" _hk="1"><p>Hello</p><script>alert(1)</script></div>'
+    raw = '<div data-hk="0-1" _hk="1"><p>Hello</p><script>alert(1)</script></div>'
     expect(cleanMarkup raw).toBe "<div><p>Hello</p></div>"
 
   it "injects locale lang, canonical, hreflang alternates, OG tags, and JSON-LD", =>
-    shell := '<!doctype html><html lang="en"><head><title>Old</title></head><body><div id="root"></div></body></html>'
-    out := withJsonLd
+    shell = '<!doctype html><html lang="en"><head><title>Old</title></head><body><div id="root"></div></body></html>'
+    out = withJsonLd
       withPageMeta
         withRoot shell, "<main>Hi</main>"
         {
@@ -34,7 +34,7 @@ describe "SEO and prerender helpers", =>
     expect(out).toContain 'application/ld+json'
 
   it "builds a bilingual sitemap with xhtml hreflang links for multiple routes", =>
-    xml := buildSitemap "https://rubyspins.org", [
+    xml = buildSitemap "https://rubyspins.org", [
       { enPath: "/", jaPath: "/ja/" }
       { enPath: "/spin-road/", jaPath: "/ja/spin-road/" }
     ]
@@ -45,8 +45,8 @@ describe "SEO and prerender helpers", =>
     expect(xml).toContain 'hreflang="x-default" href="https://rubyspins.org/spin-road/"'
 
   it "emits per-page hreflang alternates and project OG images on subpages", =>
-    shell := '<!doctype html><html lang="en"><head><title>Old</title></head><body><div id="root"></div></body></html>'
-    out := withPageMeta
+    shell = '<!doctype html><html lang="en"><head><title>Old</title></head><body><div id="root"></div></body></html>'
+    out = withPageMeta
       shell
       {
         locale: "en"

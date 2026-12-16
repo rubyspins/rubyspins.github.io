@@ -5,9 +5,9 @@
 
 describe "parseGlbMesh", =>
   it "parses the cut ruby GLB geometry positions, normals, and indices", =>
-    buf := readFileSync resolve "public/assets/ruby.glb"
-    ab := buf.buffer.slice buf.byteOffset, buf.byteOffset + buf.byteLength
-    mesh := parseGlbMesh ab
+    buf = readFileSync resolve "public/assets/ruby.glb"
+    ab = buf.buffer.slice buf.byteOffset, buf.byteOffset + buf.byteLength
+    mesh = parseGlbMesh ab
 
     expect(mesh).not.toBeNull()
     expect(mesh!.positions).toBeInstanceOf Float32Array
@@ -21,6 +21,6 @@ describe "parseGlbMesh", =>
     expect(parseGlbMesh new ArrayBuffer 0).toBeNull()
     expect(parseGlbMesh new ArrayBuffer 64).toBeNull()
 
-    buf := readFileSync resolve "public/assets/ruby.glb"
-    truncated := buf.buffer.slice buf.byteOffset, buf.byteOffset + 120
+    buf = readFileSync resolve "public/assets/ruby.glb"
+    truncated = buf.buffer.slice buf.byteOffset, buf.byteOffset + 120
     expect(parseGlbMesh truncated).toBeNull()

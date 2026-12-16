@@ -9,10 +9,10 @@
 
 describe "links and i18n", =>
   it "keeps all external links as valid https URLs under rubyspins org without shogi-dojo", =>
-    urls := allExternalUrls()
+    urls = allExternalUrls()
     expect(urls.length).toBeGreaterThan 15
     for url of urls
-      expect(url.startsWith "https://").toBe true
+      expect(url.startsWith "https://").toBe yes
       expect(url).not.toContain "shogi-dojo"
     expect(LINKS.road.repo).toBe "https://github.com/rubyspins/spin-road"
     expect(LINKS.road.examples).toBe "https://github.com/rubyspins/spin-road/tree/main/examples"
@@ -34,10 +34,10 @@ describe "links and i18n", =>
     expect(EN.mission.pillars.length).toBe 3
 
   it "keeps Spin Road and Spinoff tutorial steps and doc references aligned across EN and JA", =>
-    enPages := pagesCopyFor "en"
-    jaPages := pagesCopyFor "ja"
+    enPages = pagesCopyFor "en"
+    jaPages = pagesCopyFor "ja"
     for slug of ["road", "spinoff"] as const
-      spec := PROJECT_SPECS[slug]
+      spec = PROJECT_SPECS[slug]
       expect(enPages[slug].start.steps.length).toBe spec.tutorialSnippets.length
       expect(jaPages[slug].start.steps.length).toBe spec.tutorialSnippets.length
       expect(enPages[slug].docs.categories.length).toBe jaPages[slug].docs.categories.length

@@ -26,13 +26,14 @@ export interface ProjectAppProps
   api?: ApiView
 
 export ProjectApp = (props: ProjectAppProps) =>
-  copy := => copyFor props.locale
-  pagesCopy := => pagesCopyFor props.locale
+  copy = => copyFor props.locale
+  pagesCopy = => pagesCopyFor props.locale
 
-  renderPageBody := =>
-    if api := props.api
+  renderPageBody = =>
+    { api, guide } = props
+    if api?
       return <ApiPage gem=api.gem nav=api.nav body=api.body>
-    if guide := props.guide
+    if guide?
       return <GuidePage project=guide.project slug=guide.slug html=guide.html pagesCopy=pagesCopy()>
     switch props.page
       when "gems"

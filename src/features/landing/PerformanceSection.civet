@@ -10,15 +10,15 @@ export interface PerformanceSectionProps
   copy: SiteCopy
 
 export PerformanceSection = (props: PerformanceSectionProps) =>
-  p := => props.copy.performance
-  fastest := Math.max ...BENCHMARK.rows.map .requests
-  number := (value: number) => value.toLocaleString "en-US"
-  width := (row: BenchmarkRow) => `${(row.requests / fastest * 100).toFixed 1}%`
-  runtimeLabel := (row: BenchmarkRow) => row.runtime? ? p().runtimes[row.runtime] : null
-  languageLabel := (row: BenchmarkRow) => p().languages[row.language]
-  rowTitle := (row: BenchmarkRow) =>
-    rt := runtimeLabel row
-    label := rt? ? `${row.name} · ${rt}` : row.name
+  p = => props.copy.performance
+  fastest = Math.max ...BENCHMARK.rows.map .requests
+  number = (value: number) => value.toLocaleString "en-US"
+  width = (row: BenchmarkRow) => `${(row.requests / fastest * 100).toFixed 1}%`
+  runtimeLabel = (row: BenchmarkRow) => row.runtime? ? p().runtimes[row.runtime] : null
+  languageLabel = (row: BenchmarkRow) => p().languages[row.language]
+  rowTitle = (row: BenchmarkRow) =>
+    rt = runtimeLabel row
+    label = rt? ? `${row.name} · ${rt}` : row.name
     `${label} (${languageLabel row}): ${number row.requests} ${p().unit}`
 
   <section #performance .section .{s.root}>
@@ -37,7 +37,7 @@ export PerformanceSection = (props: PerformanceSectionProps) =>
           >↑
         <ul .{s.bars} role="list">
           {BENCHMARK.rows.map (row) =>
-            rt := runtimeLabel row
+            rt = runtimeLabel row
             <li .{s.row} data-kind=row.kind title=rowTitle(row)>
               <span .{s.label}>
                 <LanguageLogo

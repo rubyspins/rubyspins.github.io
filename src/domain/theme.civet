@@ -8,7 +8,7 @@ export THEME_STORAGE_KEY := "rubyspins:theme"
 export function readSavedTheme(): Theme | null
   return null if typeof window is "undefined"
   try
-    saved := window.localStorage.getItem THEME_STORAGE_KEY
+    saved = window.localStorage.getItem THEME_STORAGE_KEY
     return "light" if saved is "light"
     return "dark" if saved is "dark"
   catch
@@ -21,9 +21,9 @@ export function readSystemTheme(): Theme
 
 export function readInitialTheme(): Theme
   return "dark" if typeof window is "undefined"
-  saved := readSavedTheme()
+  saved = readSavedTheme()
   return saved if saved?
-  attr := document.documentElement.getAttribute "data-theme"
+  attr = document.documentElement.getAttribute "data-theme"
   return "light" if attr is "light"
   return "dark" if attr is "dark"
   readSystemTheme()
@@ -31,27 +31,27 @@ export function readInitialTheme(): Theme
 function syncDocumentTheme(next: Theme): void
   return if typeof document is "undefined"
   document.documentElement.setAttribute "data-theme", next
-  meta := document.querySelector 'meta[name="theme-color"]'
+  meta = document.querySelector 'meta[name="theme-color"]'
   meta?.setAttribute "content", next is "light" ? "#fbf9f7" : "#0a090d"
 
-[theme, setThemeSignal] := createSignal<Theme> readInitialTheme()
+themeSignal = createSignal<Theme> readInitialTheme()
 
 # Follow live OS/browser theme changes when the user has not saved a manual override.
 if typeof window is not "undefined" and typeof window.matchMedia is "function"
-  mql := window.matchMedia "(prefers-color-scheme: light)"
-  onSystemChange := (ev: MediaQueryListEvent) =>
+  mql = window.matchMedia "(prefers-color-scheme: light)"
+  onSystemChange = (ev: MediaQueryListEvent) =>
     return if readSavedTheme()?
-    next: Theme := ev.matches ? "light" : "dark"
-    setThemeSignal next
+    next = (ev.matches ? "light" : "dark") as Theme
+    themeSignal[1] next
     syncDocumentTheme next
   if typeof mql.addEventListener is "function"
     mql.addEventListener "change", onSystemChange
 
 export function currentTheme(): Theme
-  theme()
+  themeSignal[0]()
 
-export function applyTheme(next: Theme, persist: boolean = true): void
-  setThemeSignal next
+export function applyTheme(next: Theme, persist: boolean = yes): void
+  themeSignal[1] next
   syncDocumentTheme next
   return unless persist and typeof window is not "undefined"
   try
@@ -60,6 +60,6 @@ export function applyTheme(next: Theme, persist: boolean = true): void
     # Ignore storage errors in private browsing.
 
 export function toggleTheme(): Theme
-  next: Theme := theme() is "dark" ? "light" : "dark"
-  applyTheme next, true
+  next = (currentTheme() is "dark" ? "light" : "dark") as Theme
+  applyTheme next, yes
   next

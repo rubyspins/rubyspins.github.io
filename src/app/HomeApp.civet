@@ -10,7 +10,7 @@ export interface HomeAppProps
   locale: Locale
 
 export HomeApp = (props: HomeAppProps) =>
-  copy := => copyFor props.locale
+  copy = => copyFor props.locale
 
   <AppShell locale=props.locale page="home">
     <HeroSection copy=copy()>

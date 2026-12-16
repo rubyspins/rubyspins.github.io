@@ -11,21 +11,21 @@ describe "benchmark data and language logos", =>
     expect(BENCHMARK.rows).toHaveLength 8
     expect(BENCHMARK.rows.map &.requests).toEqual [8500, 7264, 3620, 3393, 1350, 1159, 497, 404]
 
-    roadRows := BENCHMARK.rows.filter &.kind is "road"
-    otherRows := BENCHMARK.rows.filter &.kind is "other"
+    roadRows = BENCHMARK.rows.filter &.kind is "road"
+    otherRows = BENCHMARK.rows.filter &.kind is "other"
     expect(roadRows.map &.runtime).toEqual ["native", "cruby"]
-    expect(otherRows.every (r) => not r.runtime?).toBe true
+    expect(otherRows.every (r) => not r.runtime?).toBe yes
     expect(BENCHMARK.rows.filter(&.language is "rust").map &.name).toEqual ["Axum", "Loco"]
     expect(BENCHMARK.rows.filter(&.language is "ruby")).toHaveLength 6
 
   it "renders monochrome SVG logos with accessible text and tooltip titles", =>
-    { container } := render =>
+    { container } = render =>
       <div>
         <LanguageLogo language="ruby" label="Ruby">
         <LanguageLogo language="rust" label="Rust">
 
-    rubyBadge := container.querySelector '[data-language="ruby"]'
-    rustBadge := container.querySelector '[data-language="rust"]'
+    rubyBadge = container.querySelector '[data-language="ruby"]'
+    rustBadge = container.querySelector '[data-language="rust"]'
     expect(rubyBadge).toHaveAttribute "title", "Ruby"
     expect(rubyBadge).toHaveTextContent "Ruby"
     expect(rubyBadge?.querySelector "svg").toHaveAttribute "aria-hidden", "true"

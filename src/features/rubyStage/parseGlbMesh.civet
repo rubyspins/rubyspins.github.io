@@ -44,7 +44,7 @@ function sliceAligned(
   byteSize: number
 ): ArrayBuffer | null
   return null if bv.byteStride? and bv.byteStride is not 0
-  relStart := (bv.byteOffset ?? 0) + accOffset
+  relStart = (bv.byteOffset ?? 0) + accOffset
   return null if relStart < 0 or relStart + byteSize > binLength
   buf.slice binOffset + relStart, binOffset + relStart + byteSize
 
@@ -55,11 +55,11 @@ function readVec3Float(
   json: GlbJson
   accessorIdx: number
 ): Float32Array | null
-  acc := json.accessors?[accessorIdx]
+  acc = json.accessors?[accessorIdx]
   return null unless acc? and acc.bufferView? and acc.componentType is COMPONENT_FLOAT and acc.type is "VEC3"
-  bv := json.bufferViews?[acc.bufferView]
+  bv = json.bufferViews?[acc.bufferView]
   return null unless bv?
-  sliced := sliceAligned buf, binOffset, binLength, bv, acc.byteOffset ?? 0, acc.count * 3 * 4
+  sliced = sliceAligned buf, binOffset, binLength, bv, acc.byteOffset ?? 0, acc.count * 3 * 4
   return null unless sliced?
   new Float32Array sliced
 
@@ -70,41 +70,41 @@ function readIndices(
   json: GlbJson
   accessorIdx: number
 ): Uint16Array | Uint32Array | null
-  acc := json.accessors?[accessorIdx]
+  acc = json.accessors?[accessorIdx]
   return null unless acc? and acc.bufferView? and acc.type is "SCALAR"
-  bv := json.bufferViews?[acc.bufferView]
+  bv = json.bufferViews?[acc.bufferView]
   return null unless bv?
   if acc.componentType is COMPONENT_UNSIGNED_SHORT
-    sliced := sliceAligned buf, binOffset, binLength, bv, acc.byteOffset ?? 0, acc.count * 2
+    sliced = sliceAligned buf, binOffset, binLength, bv, acc.byteOffset ?? 0, acc.count * 2
     return if sliced? then new Uint16Array sliced else null
   if acc.componentType is COMPONENT_UNSIGNED_INT
-    sliced := sliceAligned buf, binOffset, binLength, bv, acc.byteOffset ?? 0, acc.count * 4
+    sliced = sliceAligned buf, binOffset, binLength, bv, acc.byteOffset ?? 0, acc.count * 4
     return if sliced? then new Uint32Array sliced else null
   null
 
 export function parseGlbMesh(buffer: ArrayBuffer): ParsedGlbMesh | null
   return null if buffer.byteLength < 20
-  view := new DataView buffer
-  return null if view.getUint32(0, true) is not GLB_MAGIC
-  return null if view.getUint32(4, true) is not GLB_VERSION
+  view = new DataView buffer
+  return null if view.getUint32(0, yes) is not GLB_MAGIC
+  return null if view.getUint32(4, yes) is not GLB_VERSION
 
-  totalLength := view.getUint32 8, true
+  totalLength = view.getUint32 8, yes
   return null if totalLength > buffer.byteLength
 
-  let json: GlbJson | null = null
+  json = null as GlbJson | null
   binOffset = -1
   binLength = 0
   offset = 12
 
   while offset + 8 <= totalLength
-    chunkLength := view.getUint32 offset, true
-    chunkType := view.getUint32 offset + 4, true
-    dataStart := offset + 8
+    chunkLength = view.getUint32 offset, yes
+    chunkType = view.getUint32 offset + 4, yes
+    dataStart = offset + 8
     break if dataStart + chunkLength > totalLength
 
     if chunkType is CHUNK_JSON
       try
-        text := new TextDecoder("utf-8").decode new Uint8Array buffer, dataStart, chunkLength
+        text = new TextDecoder("utf-8").decode new Uint8Array buffer, dataStart, chunkLength
         json = JSON.parse(text) as GlbJson
       catch
         return null
@@ -115,15 +115,15 @@ export function parseGlbMesh(buffer: ArrayBuffer): ParsedGlbMesh | null
     offset = dataStart + chunkLength
 
   return null unless json? and binOffset >= 0
-  prim := json.meshes?[0]?.primitives?[0]
-  posIdx := prim?.attributes?["POSITION"]
+  prim = json.meshes?[0]?.primitives?[0]
+  posIdx = prim?.attributes?["POSITION"]
   return null unless prim? and posIdx?
 
-  positions := readVec3Float buffer, binOffset, binLength, json, posIdx
+  positions = readVec3Float buffer, binOffset, binLength, json, posIdx
   return null unless positions?
 
-  normIdx := prim.attributes?["NORMAL"]
-  normals := normIdx? ? readVec3Float(buffer, binOffset, binLength, json, normIdx) : null
-  indices := prim.indices? ? readIndices(buffer, binOffset, binLength, json, prim.indices) : null
+  normIdx = prim.attributes?["NORMAL"]
+  normals = normIdx? ? readVec3Float(buffer, binOffset, binLength, json, normIdx) : null
+  indices = prim.indices? ? readIndices(buffer, binOffset, binLength, json, prim.indices) : null
 
   { positions, normals, indices }

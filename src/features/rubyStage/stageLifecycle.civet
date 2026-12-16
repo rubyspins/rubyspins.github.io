@@ -19,54 +19,54 @@ export DEFAULT_OFFSCREEN_GRACE_MS := 2_000
 POINTER_MOVE_THROTTLE_MS := 1_000
 
 export function createStageLifecycle(options: StageLifecycleOptions): StageLifecycleController
-  { target, onActiveChange } := options
-  idleTimeoutMs := options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS
-  blurGraceMs := options.blurGraceMs ?? DEFAULT_BLUR_GRACE_MS
-  offscreenGraceMs := options.offscreenGraceMs ?? DEFAULT_OFFSCREEN_GRACE_MS
+  { target, onActiveChange } = options
+  idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS
+  blurGraceMs = options.blurGraceMs ?? DEFAULT_BLUR_GRACE_MS
+  offscreenGraceMs = options.offscreenGraceMs ?? DEFAULT_OFFSCREEN_GRACE_MS
 
   tabVisible = document.visibilityState is not "hidden"
-  windowFocused = true
-  inViewActive = true
-  idle = false
-  disposed = false
+  windowFocused = yes
+  inViewActive = yes
+  idle = no
+  disposed = no
 
-  let idleTimer: ReturnType<typeof setTimeout> | null = null
-  let blurTimer: ReturnType<typeof setTimeout> | null = null
-  let offscreenTimer: ReturnType<typeof setTimeout> | null = null
+  idleTimer = null as ReturnType<typeof setTimeout> | null
+  blurTimer = null as ReturnType<typeof setTimeout> | null
+  offscreenTimer = null as ReturnType<typeof setTimeout> | null
   lastMoveMark = 0
 
-  clearIdleTimer := =>
+  clearIdleTimer = =>
     if idleTimer?
       clearTimeout idleTimer
       idleTimer = null
 
-  clearBlurTimer := =>
+  clearBlurTimer = =>
     if blurTimer?
       clearTimeout blurTimer
       blurTimer = null
 
-  clearOffscreenTimer := =>
+  clearOffscreenTimer = =>
     if offscreenTimer?
       clearTimeout offscreenTimer
       offscreenTimer = null
 
-  computeActive := => tabVisible and windowFocused and inViewActive and not idle
+  computeActive = => tabVisible and windowFocused and inViewActive and not idle
 
   active = computeActive()
 
-  armIdleTimer := =>
+  armIdleTimer = =>
     clearIdleTimer()
     return if disposed or not active
     idleTimer = setTimeout
       =>
         idleTimer = null
-        idle = true
+        idle = yes
         sync()
       idleTimeoutMs
 
-  sync := =>
+  sync = =>
     return if disposed
-    next := computeActive()
+    next = computeActive()
     if next is not active
       active = next
       if active
@@ -75,20 +75,20 @@ export function createStageLifecycle(options: StageLifecycleOptions): StageLifec
         clearIdleTimer()
       onActiveChange active
 
-  wake := =>
+  wake = =>
     return if disposed or not tabVisible
     clearBlurTimer()
-    windowFocused = true
-    idle = false
+    windowFocused = yes
+    idle = no
     sync()
     armIdleTimer() if active
 
-  onVisibilityChange := =>
+  onVisibilityChange = =>
     tabVisible = document.visibilityState is not "hidden"
     if tabVisible
       clearBlurTimer()
-      windowFocused = true
-      idle = false
+      windowFocused = yes
+      idle = no
       sync()
       armIdleTimer() if active
     else
@@ -96,36 +96,36 @@ export function createStageLifecycle(options: StageLifecycleOptions): StageLifec
       clearIdleTimer()
       sync()
 
-  onWindowBlur := =>
+  onWindowBlur = =>
     return if disposed
     clearBlurTimer()
     blurTimer = setTimeout
       =>
         blurTimer = null
-        windowFocused = false
+        windowFocused = no
         sync()
       blurGraceMs
 
-  onWindowFocus := =>
+  onWindowFocus = =>
     wake()
 
-  onUserActivity := =>
+  onUserActivity = =>
     wake()
 
-  onPointerMove := =>
-    now := Date.now()
+  onPointerMove = =>
+    now = Date.now()
     return if active and now - lastMoveMark < POINTER_MOVE_THROTTLE_MS
     lastMoveMark = now
     wake()
 
-  let io: IntersectionObserver | null = null
+  io = null as IntersectionObserver | null
   if typeof IntersectionObserver is "function"
     io = new IntersectionObserver
       (entries) =>
-        isVisible := entries.some &.isIntersecting
+        isVisible = entries.some &.isIntersecting
         if isVisible
           clearOffscreenTimer()
-          inViewActive = true
+          inViewActive = yes
           sync()
           armIdleTimer() if active
         else
@@ -133,7 +133,7 @@ export function createStageLifecycle(options: StageLifecycleOptions): StageLifec
           offscreenTimer = setTimeout
             =>
               offscreenTimer = null
-              inViewActive = false
+              inViewActive = no
               sync()
             offscreenGraceMs
       { threshold: 0.02 }
@@ -142,17 +142,17 @@ export function createStageLifecycle(options: StageLifecycleOptions): StageLifec
   document.addEventListener "visibilitychange", onVisibilityChange
   window.addEventListener "blur", onWindowBlur
   window.addEventListener "focus", onWindowFocus
-  window.addEventListener "pointerdown", onUserActivity, { passive: true }
+  window.addEventListener "pointerdown", onUserActivity, { passive: yes }
   window.addEventListener "keydown", onUserActivity
-  window.addEventListener "wheel", onUserActivity, { passive: true }
-  window.addEventListener "touchstart", onUserActivity, { passive: true }
-  window.addEventListener "scroll", onUserActivity, { passive: true }
-  window.addEventListener "pointermove", onPointerMove, { passive: true }
+  window.addEventListener "wheel", onUserActivity, { passive: yes }
+  window.addEventListener "touchstart", onUserActivity, { passive: yes }
+  window.addEventListener "scroll", onUserActivity, { passive: yes }
+  window.addEventListener "pointermove", onPointerMove, { passive: yes }
 
   armIdleTimer() if active
 
-  dispose := =>
-    disposed = true
+  dispose = =>
+    disposed = yes
     clearIdleTimer()
     clearBlurTimer()
     clearOffscreenTimer()

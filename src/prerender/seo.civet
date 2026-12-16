@@ -22,10 +22,10 @@ export escapeHtml = (value: string): string =>
     .replaceAll ">", "&gt;"
     .replaceAll '"', "&quot;"
 
-setTag := (html: string, pattern: RegExp, tag: string): string =>
+setTag = (html: string, pattern: RegExp, tag: string): string =>
   pattern.test(html) ? html.replace(pattern, => tag) : html.replace("</head>", => `  ${tag}\n</head>`)
 
-setMeta := (html: string, attr: "name" | "property", key: string, content: string): string =>
+setMeta = (html: string, attr: "name" | "property", key: string, content: string): string =>
   setTag html, new RegExp(`<meta ${attr}="${key}"[^>]*>`), `<meta ${attr}="${key}" content="${escapeHtml content}" />`
 
 export cleanMarkup = (markup: string): string =>
@@ -37,17 +37,17 @@ export withRoot = (html: string, markup: string): string =>
   html.replace '<div id="root"></div>', => `<div id="root">${markup}</div>`
 
 export withPageMeta = (html: string, page: PageMeta, origin: string = SITE_ORIGIN): string =>
-  url := `${origin}${page.path}`
-  enUrl := `${origin}${page.enPath ?? "/"}`
-  jaUrl := `${origin}${page.jaPath ?? "/ja/"}`
-  imageUrl := /^https?:\/\//.test(page.image) ? page.image : `${origin}${page.image}`
+  url = `${origin}${page.path}`
+  enUrl = `${origin}${page.enPath ?? "/"}`
+  jaUrl = `${origin}${page.jaPath ?? "/ja/"}`
+  imageUrl = /^https?:\/\//.test(page.image) ? page.image : `${origin}${page.image}`
 
   out = html.replace /<html\s+lang="[^"]*"/, => `<html lang="${page.locale}"`
   out = out.replace /<title>[\s\S]*?<\/title>/, => `<title>${escapeHtml page.title}</title>`
   out = setMeta out, "name", "description", page.description
   out = setTag out, /<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${escapeHtml url}" />`
 
-  alternates := [
+  alternates = [
     `<link rel="alternate" hreflang="en" href="${escapeHtml enUrl}" />`
     ...(page.jaPath is null ? [] : [`<link rel="alternate" hreflang="ja" href="${escapeHtml jaUrl}" />`])
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml enUrl}" />`
@@ -67,17 +67,17 @@ export withPageMeta = (html: string, page: PageMeta, origin: string = SITE_ORIGI
   out
 
 export withJsonLd = (html: string, data: object): string =>
-  json := JSON.stringify(data).replaceAll "<", "\\u003c"
+  json = JSON.stringify(data).replaceAll "<", "\\u003c"
   html.replace "</head>", => `    <script type="application/ld+json">${json}</script>\n  </head>`
 
 export buildSitemap = (
   origin: string = SITE_ORIGIN
   pairs: readonly SitemapPair[] = [{ enPath: "/", jaPath: "/ja/" }]
 ): string =>
-  entries := pairs.flatMap (pair) =>
-    enUrl := escapeHtml `${origin}${pair.enPath}`
+  entries = pairs.flatMap (pair) =>
+    enUrl = escapeHtml `${origin}${pair.enPath}`
     return [`  <url><loc>${enUrl}</loc></url>`] if pair.jaPath is null
-    jaUrl := escapeHtml `${origin}${pair.jaPath}`
+    jaUrl = escapeHtml `${origin}${pair.jaPath}`
     [
       "  <url>"
       `    <loc>${enUrl}</loc>`

@@ -9,7 +9,7 @@ export interface GemsPageProps
   locale: Locale
 
 export GemsPage = (props: GemsPageProps) =>
-  copy := => GEMS_COPY[props.locale]
+  copy = => GEMS_COPY[props.locale]
 
   <div #main-content .{s.root}>
     <div .container>

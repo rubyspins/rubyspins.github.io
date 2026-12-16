@@ -9,10 +9,10 @@ export interface FooterProps
   page?: PageId
 
 export Footer = (props: FooterProps) =>
-  page := => props.page ?? "home"
-  locale := => props.copy.locale
-  homeHref := => routePath "home", locale()
-  sectionHref := (hash: string) => page() is "home" ? hash : `${homeHref()}${hash}`
+  page = => props.page ?? "home"
+  locale = => props.copy.locale
+  homeHref = => routePath "home", locale()
+  sectionHref = (hash: string) => page() is "home" ? hash : `${homeHref()}${hash}`
 
   <footer .{s.root}>
     <div .container .{s.inner}>

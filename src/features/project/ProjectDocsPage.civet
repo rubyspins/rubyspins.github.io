@@ -14,8 +14,8 @@ export interface ProjectDocsPageProps
   locale: Locale
   pagesCopy: PagesCopy
 
-DocCard := (props: { docKey: string, title: string, summary: string }) =>
-  onSite := => guideHref props.docKey
+DocCard = (props: { docKey: string, title: string, summary: string }) =>
+  onSite = => guideHref props.docKey
 
   <a
     .{s.docCard}
@@ -28,10 +28,10 @@ DocCard := (props: { docKey: string, title: string, summary: string }) =>
     <p .{s.docCardSummary}>{props.summary}
 
 export ProjectDocsPage = (props: ProjectDocsPageProps) =>
-  spec := => PROJECT_SPECS[props.slug]
-  project := => props.pagesCopy[props.slug]
-  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
-  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+  spec = => PROJECT_SPECS[props.slug]
+  project = => props.pagesCopy[props.slug]
+  startId = => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId = => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
 
   <div #main-content>
     <ProjectSubnav

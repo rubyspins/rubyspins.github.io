@@ -10,9 +10,9 @@
 ROOT := dirname dirname fileURLToPath import.meta.url
 OUT := resolve ROOT, ".cache", "api"
 
-rmSync OUT, { recursive: true, force: true }
+rmSync OUT, { recursive: yes, force: yes }
 for { gem, repo, tag, envVar } of API_GEMS
-  source := sourceAt repo, tag, envVar
+  source = sourceAt repo, tag, envVar
   execFileSync "bundle", [
     "exec", "rdoc", "--quiet", "--force-output", "--root", source, "--op", join(OUT, gem)
     "--title", gem, "--main", "README.md", "README.md", "lib"

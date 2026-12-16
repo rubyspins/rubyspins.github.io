@@ -12,11 +12,11 @@
 ROOT := dirname dirname fileURLToPath import.meta.url
 DIST := resolve ROOT, process.argv[2] ?? "dist"
 
-errors: string[] := []
-assert := (cond: boolean, msg: string) =>
+errors = [] as string[]
+assert = (cond: boolean, msg: string) =>
   errors.push msg unless cond
 
-requiredFiles := [
+requiredFiles = [
   ...ALL_STATIC_ROUTES.map &.outFile
   "404.html"
   "sitemap.xml"
@@ -49,40 +49,40 @@ requiredFiles := [
 for rel of requiredFiles
   assert existsSync(join DIST, rel), `Missing required output file: ${rel}`
 
-guidePaths := (["road", "spinoff"] as const).flatMap (project) => GUIDES[project].map (guide) => guidePath project, guide.slug
+guidePaths = (["road", "spinoff"] as const).flatMap (project) => GUIDES[project].map (guide) => guidePath project, guide.slug
 # Every page of each gem's API reference, with its file in dist/.
-apiPages := new Map API_GEMS.flatMap (entry): [string, string][] =>
-  base := apiPath(entry.gem)!
+apiPages = new Map API_GEMS.flatMap (entry): [string, string][] =>
+  base = apiPath(entry.gem)!
   unless existsSync join(DIST, base, "index.html")
     errors.push `Missing API reference: ${base}`
     return []
-  readdirSync(join(DIST, base), { recursive: true, encoding: "utf8" })
+  readdirSync(join(DIST, base), { recursive: yes, encoding: "utf8" })
     .filter &.endsWith(".html")
     .map (file): [string, string] => [file is "index.html" ? base : `${base}${file}`, join(DIST, base, file)]
-validRoutePaths := new Set [...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPages.keys()]
+validRoutePaths = new Set [...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPages.keys()]
 
-idsIn := (html: string): Set<string> => new Set Array.from html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!
+idsIn = (html: string): Set<string> => new Set Array.from html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!
 
-idCache := new Map<string, Set<string>>()
-idsAt := (path: string): Set<string> =>
-  cached := idCache.get path
+idCache = new Map<string, Set<string>>()
+idsAt = (path: string): Set<string> =>
+  cached = idCache.get path
   return cached if cached?
-  ids := idsIn readFileSync(apiPages.get(path) ?? join(DIST, path, "index.html"), "utf8")
+  ids = idsIn readFileSync(apiPages.get(path) ?? join(DIST, path, "index.html"), "utf8")
   idCache.set path, ids
   ids
 
 # Links on guides and API pages must reach a page and, with a hash, a heading on it.
-verifyGenerated := (path: string, file: string) =>
+verifyGenerated = (path: string, file: string) =>
   unless existsSync file
     errors.push `Missing page: ${path}`
     return
-  html := readFileSync file, "utf8"
+  html = readFileSync file, "utf8"
   assert (html.match(/<h1[\s>]/g) ?? []).length is 1, `${path}: expected one <h1>`
   assert html.includes(`<link rel="canonical" href="https://rubyspins.org${path}" />`), `${path}: missing canonical link`
   for m of html.matchAll /href="([/#][^"]*)"/g
-    [target, hash] := m[1]!.split "#"
+    [target, hash] = m[1]!.split "#"
     continue if target!.startsWith("/assets/") or target is "/favicon.svg"
-    to := target or path
+    to = target or path
     assert validRoutePaths.has(to), `${path}: broken link ${m[1]}`
     continue unless hash and validRoutePaths.has to
     assert idsAt(to).has(decodeURIComponent hash), `${path}: broken anchor ${m[1]}`
@@ -92,11 +92,11 @@ for path of guidePaths
 for [path, file] of apiPages
   verifyGenerated path, file
 
-verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
-  rel := entry.outFile
-  full := join DIST, rel
+verifyHtmlPage = (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
+  rel = entry.outFile
+  full = join DIST, rel
   return unless existsSync full
-  html := readFileSync full, "utf8"
+  html = readFileSync full, "utf8"
   assert html.includes(`<html lang="${entry.locale}"`), `${rel}: missing lang="${entry.locale}"`
   assert /<h1[\s>]/.test(html), `${rel}: missing prerendered <h1>`
   assert html.includes(`hreflang="en" href="https://rubyspins.org${entry.enPath}"`), `${rel}: missing en hreflang for ${entry.enPath}`
@@ -107,7 +107,7 @@ verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
   assert not html.includes("data-hk="), `${rel}: stray hydration key found`
 
   if entry.page is "home"
-    expectedHeading := entry.locale is "ja" ? "さあ、Ruby をスピンアップ！" : "Let's spin up Ruby!"
+    expectedHeading = entry.locale is "ja" ? "さあ、Ruby をスピンアップ！" : "Let's spin up Ruby!"
     assert html.includes(expectedHeading), `${rel}: missing prerendered headline "${expectedHeading}"`
     assert html.includes("/assets/ruby-still.png"), `${rel}: missing static Blender ruby fallback`
 
@@ -116,21 +116,21 @@ verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
       assert html.includes(`href="${rubygemsUrl gem.gem}"`), `${rel}: missing ${gem.gem}`
 
   # Verify every same-document hash anchor (#id) points to a real id in the same document
-  ids := new Set<string>()
+  ids = new Set<string>()
   for m of html.matchAll /\bid="([^"]+)"/g
     ids.add m[1]!
   for m of html.matchAll /href="#([^"]+)"/g
-    target := m[1]!
+    target = m[1]!
     assert ids.has(target), `${rel}: broken internal anchor #${target}`
 
   # Verify every local asset reference exists in dist/
   for m of html.matchAll /(?:src|href|srcset)="(\/(?:assets\/[^"\s,]+|favicon\.svg))"/g
-    assetRel := m[1]!.replace /^\//, ""
+    assetRel = m[1]!.replace /^\//, ""
     assert existsSync(join DIST, assetRel), `${rel}: missing referenced local asset ${m[1]}`
 
   # Verify every internal page link resolves to a known prerendered route
   for m of html.matchAll /href="(\/[^"#?]*)"/g
-    href := m[1]!
+    href = m[1]!
     continue if href.startsWith("/assets/") or href is "/favicon.svg"
     assert validRoutePaths.has(href), `${rel}: internal link ${href} does not match a prerendered route`
 
@@ -138,7 +138,7 @@ for entry of ALL_STATIC_ROUTES
   verifyHtmlPage entry
 
 # Scan built files for private/local path leaks and Safari 15 lookbehind syntax hazards
-forbiddenPatterns := [
+forbiddenPatterns = [
   /\/Users\//
   /japan_dojo_games/
   /dojo-platform/
@@ -148,10 +148,10 @@ forbiddenPatterns := [
   /WebAssembly/i
 ]
 
-walk := (dir: string): string[] =>
-  out: string[] := []
-  for entry of readdirSync(dir, { withFileTypes: true })
-    full := join dir, entry.name
+walk = (dir: string): string[] =>
+  out = [] as string[]
+  for entry of readdirSync(dir, { withFileTypes: yes })
+    full = join dir, entry.name
     if entry.isDirectory()
       out.push ...walk full
     else
@@ -160,13 +160,13 @@ walk := (dir: string): string[] =>
 
 for file of walk DIST
   if /\.(?:html|js|css|xml|txt)$/.test file
-    content := readFileSync file, "utf8"
+    content = readFileSync file, "utf8"
     for pat of forbiddenPatterns
       # spin-bridge's own API reference names the format it compiles to.
       continue if pat.source is "WebAssembly" and file.includes "/api/spin-bridge/"
       assert not pat.test(content), `${file}: matched forbidden internal pattern ${pat}`
   if /\.js$/.test file
-    js := readFileSync file, "utf8"
+    js = readFileSync file, "utf8"
     assert not /\(\?<[=!]/.test(js), `${file}: contains regex lookbehind unsupported in Safari 15.6`
 
 if errors.length > 0

@@ -9,7 +9,7 @@ s from ./ProjectsSection.module.sass
 export interface ProjectsSectionProps
   copy: SiteCopy
 
-ProjectEmblem := (props: { png: string; webp: string }) =>
+ProjectEmblem = (props: { png: string, webp: string }) =>
   <picture aria-hidden="true">
     <source srcset=props.webp type="image/webp">
     <img
@@ -22,7 +22,7 @@ ProjectEmblem := (props: { png: string; webp: string }) =>
       loading="lazy"
     >
 
-ProjectBanner := (props: { darkPng: string; darkWebp: string; lightPng: string; lightWebp: string }) =>
+ProjectBanner = (props: { darkPng: string, darkWebp: string, lightPng: string, lightWebp: string }) =>
   <div .{s.banner}>
     <ThemeBanner
       darkPng=props.darkPng
@@ -32,8 +32,8 @@ ProjectBanner := (props: { darkPng: string; darkWebp: string; lightPng: string; 
     >
 
 export ProjectsSection = (props: ProjectsSectionProps) =>
-  p := => props.copy.projects
-  locale := => props.copy.locale
+  p = => props.copy.projects
+  locale = => props.copy.locale
 
   <section #projects .section .{s.root}>
     <div .container>

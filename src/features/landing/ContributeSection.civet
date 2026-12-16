@@ -7,9 +7,9 @@ export interface ContributeSectionProps
   copy: SiteCopy
 
 export ContributeSection = (props: ContributeSectionProps) =>
-  c := => props.copy.contribute
+  c = => props.copy.contribute
 
-  items := =>
+  items = =>
     [
       { label: c().links.spinel, href: LINKS.ecosystem.spinel }
       { label: c().links.spinIndex, href: LINKS.ecosystem.spinIndex }
