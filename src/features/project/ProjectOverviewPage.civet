@@ -48,10 +48,6 @@ export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
               >
             <h1 .{s.heroTitle}>{project().name}
           <p .{s.heroLead}>{project().overview.lead}
-          <div .{s.heroMeta}>
-            <span .{s.heroPill}>{`gem "${spec().gemName}"`}
-            <span .{s.heroPill}>{`require "${spec().requirePath}"`}
-            <span .{s.heroPill}>{spec().versionTag}
           <div .{s.heroActions}>
             <a .btn .btn--primary href=routePath(startId(), props.locale)>
               <span>{props.pagesCopy.actions.getStarted}

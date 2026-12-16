@@ -47,7 +47,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
       caption: "Terminal"
       language: "shell"
       code: """
-        gem install spin-road --pre
+        gem install spin-road
         road new bookstore
         cd bookstore
         road spin-up
@@ -78,7 +78,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         language: "shell"
         code: """
           # Requires Ruby 3.3+
-          gem install spin-road --pre
+          gem install spin-road
           road new bookstore
           cd bookstore
           road doctor
