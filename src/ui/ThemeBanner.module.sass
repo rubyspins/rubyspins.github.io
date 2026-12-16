@@ -1,0 +1,36 @@
+// Theme-aware 2:1 banner switcher driven purely by CSS tokens (zero flicker, works without JS).
+
+.root
+  position: relative
+  inline-size: 100%
+  block-size: 100%
+
+  &__dark,
+  &__light
+    inline-size: 100%
+    block-size: 100%
+
+  &__dark
+    display: block
+
+  &__light
+    display: none
+
+  &__img
+    display: block
+    inline-size: 100%
+    block-size: 100%
+    object-fit: cover
+
+:global([data-theme="light"])
+  .root__dark
+    display: none
+  .root__light
+    display: block
+
+@media (prefers-color-scheme: light)
+  :global(:root:not([data-theme="dark"]))
+    .root__dark
+      display: none
+    .root__light
+      display: block

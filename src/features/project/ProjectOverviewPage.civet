@@ -6,6 +6,7 @@ ExternalLink from lucide-solid/icons/external-link
 type { Locale, SiteCopy } from ../../i18n/index.civet
 type { PagesCopy } from ../../i18n/pages.civet
 { CodeBlock } from ../../ui/CodeBlock.civet
+{ ThemeBanner } from ../../ui/ThemeBanner.civet
 { ProjectSubnav } from ./ProjectSubnav.civet
 s from ./ProjectPage.module.sass
 
@@ -62,17 +63,14 @@ export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
               <span>{props.pagesCopy.actions.viewOnGithub}
               <ExternalLink size=15 aria-hidden="true">
 
-        <div .{s.heroMedia} aria-hidden="true">
-          <picture>
-            <source srcset=spec().bannerWebp type="image/webp">
-            <img
-              .{s.heroBannerImg}
-              src=spec().bannerPng
-              alt=""
-              width="1200"
-              height="600"
-              decoding="async"
-            >
+        <div .{s.heroMedia}>
+          <ThemeBanner
+            darkPng=spec().bannerPng
+            darkWebp=spec().bannerWebp
+            lightPng=spec().bannerLightPng
+            lightWebp=spec().bannerLightWebp
+            loading="eager"
+          >
 
     <section #about .{s.band}>
       <div .container .{s.bandGridTwo}>

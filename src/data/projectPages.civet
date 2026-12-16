@@ -17,6 +17,8 @@ export interface ProjectVisualSpec
   emblemWebp: string
   bannerPng: string
   bannerWebp: string
+  bannerLightPng: string
+  bannerLightWebp: string
   repoUrl: string
   issuesUrl: string
   changelogUrl: string
@@ -35,6 +37,8 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
     emblemWebp: "/assets/spin-road-logo.webp"
     bannerPng: "/assets/spin-road-banner.png"
     bannerWebp: "/assets/spin-road-banner.webp"
+    bannerLightPng: "/assets/spin-road-banner-light.png"
+    bannerLightWebp: "/assets/spin-road-banner-light.webp"
     repoUrl: LINKS.road.repo
     issuesUrl: LINKS.road.issues
     changelogUrl: LINKS.road.changelog
@@ -152,6 +156,8 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
     emblemWebp: "/assets/spinoff-logo.webp"
     bannerPng: "/assets/spinoff-banner.png"
     bannerWebp: "/assets/spinoff-banner.webp"
+    bannerLightPng: "/assets/spinoff-banner-light.png"
+    bannerLightWebp: "/assets/spinoff-banner-light.webp"
     repoUrl: LINKS.spinoff.repo
     issuesUrl: LINKS.spinoff.issues
     changelogUrl: LINKS.spinoff.changelog

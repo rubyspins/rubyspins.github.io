@@ -1,6 +1,5 @@
 // Shared layout and card styles for dedicated Spin Road and Spinoff pages.
 @use "../../styles/abstracts/breakpoints" as *
-@use "../../styles/abstracts/palette" as p
 
 .subnav
   border-block-end: 1px solid var(--border)
@@ -139,15 +138,9 @@
     border-radius: var(--radius-lg)
     border: 1px solid var(--border)
     overflow: hidden
-    background: p.$obsidian-950
+    background: var(--surface-elevated)
     aspect-ratio: 2 / 1
     box-shadow: var(--shadow-card)
-
-  &__bannerImg
-    display: block
-    inline-size: 100%
-    block-size: 100%
-    object-fit: cover
 
 .band
   border-block-start: 1px solid var(--border)

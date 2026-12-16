@@ -397,12 +397,13 @@ try {
   await zoomCtx.close()
   console.log("PASS 200% zoom reflow and Kobalte mobile drawer keyboard open/Escape-close")
 
-  // 8. Dedicated Spin Road and Spinoff pages: layout, banners, copy buttons, locale switching, zero WebGL
+  // 8. Dedicated Spin Road and Spinoff pages: layout, dark/light banners, full-card click, copy buttons, locale switching, zero WebGL
   const projectRoutes = [
-    { name: "road-overview-1440-dark", path: "/spin-road/", width: 1440, height: 900, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png" },
-    { name: "road-overview-375-dark", path: "/spin-road/", width: 375, height: 667, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png" },
+    { name: "road-overview-1440-dark", path: "/spin-road/", width: 1440, height: 900, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png", hiddenBanner: "/assets/spin-road-banner-light.png" },
+    { name: "road-overview-1440-light", path: "/spin-road/", width: 1440, height: 900, theme: "light", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner-light.png", hiddenBanner: "/assets/spin-road-banner.png" },
+    { name: "road-overview-375-dark", path: "/spin-road/", width: 375, height: 667, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png", hiddenBanner: "/assets/spin-road-banner-light.png" },
     { name: "road-start-1440-dark", path: "/spin-road/start/", width: 1440, height: 900, theme: "dark", heading: "Start with Spin Road", minSteps: 6, copySnippet: "road-routes", switchTarget: "/ja/spin-road/start/" },
-    { name: "spinoff-overview-1440-dark", path: "/spinoff/", width: 1440, height: 900, theme: "dark", heading: "Spinoff", expectedBanner: "/assets/spinoff-banner.png" },
+    { name: "spinoff-overview-1440-light", path: "/spinoff/", width: 1440, height: 900, theme: "light", heading: "Spinoff", expectedBanner: "/assets/spinoff-banner-light.png", hiddenBanner: "/assets/spinoff-banner.png" },
     { name: "spinoff-docs-ja-1440-light", path: "/ja/spinoff/docs/", width: 1440, height: 900, theme: "light", heading: "Spinoff ドキュメント", switchTarget: "/spinoff/docs/" },
   ]
 
@@ -431,26 +432,30 @@ try {
     }, item.theme)
 
     await pPage.goto(`${BASE}${item.path}`, { waitUntil: "networkidle" })
-    const pMetrics = await pPage.evaluate((expectedBanner) => {
+    const pMetrics = await pPage.evaluate(({ expectedBanner, hiddenBanner }) => {
       const html = document.documentElement
       const h1 = document.querySelector("h1")?.textContent?.trim() ?? ""
       const banner = expectedBanner ? document.querySelector(`img[src="${expectedBanner}"]`) : null
+      const hidden = hiddenBanner ? document.querySelector(`img[src="${hiddenBanner}"]`) : null
+      const hiddenPicture = hidden?.closest("picture")
       return {
         overflow: html.scrollWidth - window.innerWidth,
         theme: html.getAttribute("data-theme"),
         h1,
         webglCount: document.querySelectorAll('canvas[data-webgl="true"]').length,
-        bannerLoaded: expectedBanner ? Boolean(banner && banner.complete && banner.naturalWidth > 0) : true,
+        bannerLoaded: expectedBanner ? Boolean(banner && banner.complete && banner.naturalWidth > 0 && getComputedStyle(banner.closest("picture")).display !== "none") : true,
+        otherBannerHidden: hiddenPicture ? getComputedStyle(hiddenPicture).display === "none" : true,
         stepCount: document.querySelectorAll("section[id]").length,
       }
-    }, item.expectedBanner ?? null)
+    }, { expectedBanner: item.expectedBanner ?? null, hiddenBanner: item.hiddenBanner ?? null })
 
     assert(pErrors.length === 0, `${item.name}: unexpected errors: ${pErrors.join("; ")}`)
     assert(pMetrics.overflow <= 0, `${item.name}: horizontal overflow of ${pMetrics.overflow}px`)
     assert(pMetrics.theme === item.theme, `${item.name}: expected theme ${item.theme}, got ${pMetrics.theme}`)
     assert(pMetrics.h1 === item.heading, `${item.name}: expected h1 "${item.heading}", got "${pMetrics.h1}"`)
     assert(pMetrics.webglCount === 0, `${item.name}: expected 0 WebGL canvases on project page, got ${pMetrics.webglCount}`)
-    assert(pMetrics.bannerLoaded, `${item.name}: expected banner ${item.expectedBanner} to load`)
+    assert(pMetrics.bannerLoaded, `${item.name}: expected banner ${item.expectedBanner} to be visible and loaded`)
+    assert(pMetrics.otherBannerHidden, `${item.name}: expected opposite-theme banner ${item.hiddenBanner} to be hidden`)
     if (item.minSteps) {
       assert(pMetrics.stepCount >= item.minSteps, `${item.name}: expected >= ${item.minSteps} step sections, got ${pMetrics.stepCount}`)
     }
@@ -468,6 +473,23 @@ try {
     console.log(`PASS ${item.name} (${item.width}x${item.height}, overflow=${pMetrics.overflow}px)`)
     await pCtx.close()
   }
+
+  // 9. Clicking the homepage Spin Road card banner area navigates straight to /spin-road/
+  const cardCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  const cardPage = await cardCtx.newPage()
+  await cardPage.addInitScript(() => window.localStorage.setItem("rubyspins:theme", "light"))
+  await cardPage.goto(`${BASE}/`, { waitUntil: "networkidle" })
+  const firstCardBanner = cardPage.locator("#projects article").first().locator("img[src='/assets/spin-road-banner-light.png']")
+  await firstCardBanner.scrollIntoViewIfNeeded()
+  const bannerBox = await firstCardBanner.boundingBox()
+  assert(bannerBox && bannerBox.width > 200 && bannerBox.height > 100, "Spin Road light card banner missing or collapsed")
+  await Promise.all([
+    cardPage.waitForURL("**/spin-road/"),
+    cardPage.mouse.click(bannerBox.x + bannerBox.width / 2, bannerBox.y + bannerBox.height / 2),
+  ])
+  assert(cardPage.url().endsWith("/spin-road/"), `Expected clicking Spin Road card banner to navigate to /spin-road/, got ${cardPage.url()}`)
+  console.log("PASS homepage project card full-surface click navigates to /spin-road/")
+  await cardCtx.close()
 
   console.log("ALL BROWSER VERIFICATION CHECKS PASSED.")
 } finally {
