@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 # Prerenders all English and Japanese routes (home + Spin Road & Spinoff pages) into dist/,
 # ensuring complete static HTML, navigation, per-page hreflang, og:image, sitemap, and no-JS support.
-{ mkdirSync, readdirSync, readFileSync, writeFileSync } from node:fs
+{ copyFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from node:fs
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
 { createServer } from vite
@@ -190,13 +190,20 @@ try
   apiPaths = [] as string[]
   for entry of API_GEMS
     source = resolve ROOT, ".cache", "api", entry.gem
-    files = new Set<string> readdirSync(source, { recursive: yes, encoding: "utf8" }).filter(&.endsWith ".html")
+    allEntries = readdirSync(source, { recursive: yes, encoding: "utf8" }).filter (rel) => statSync(join source, rel).isFile()
+    htmlFiles = allEntries.filter &.endsWith ".html"
+    imageFiles = allEntries.filter (rel) => /\.(?:png|jpe?g|webp|gif|svg|avif)$/i.test rel
+    files = new Set<string> [...htmlFiles, ...imageFiles]
     { index } = JSON.parse readFileSync(join(source, "js", "search_data.js"), "utf8").replace(/^var search_data = /, "").replace(/;\s*$/, "")
     names = index
       .filter (item: { type: string }) => item.type is "class" or item.type is "module"
       .map (item: { full_name: string, path: string }) => { name: item.full_name, file: item.path }
       .sort (a: { name: string }, b: { name: string }) => a.name < b.name ? -1 : 1
-    for file of files
+    for img of imageFiles
+      destImg = join DIST, "api", entry.gem, img
+      mkdirSync dirname(destImg), { recursive: yes }
+      copyFileSync join(source, img), destImg
+    for file of htmlFiles
       page = renderApiPage { entry, file, files, html: readFileSync(join(source, file), "utf8") }, names
       path = apiFilePath entry.gem, file
       markup = await renderPage "en", "gems", undefined, { gem: entry.gem, nav: page.nav, body: page.body }

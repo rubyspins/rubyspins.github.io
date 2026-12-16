@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 # Runs RDoc on each gem's release tag into .cache/api/GEM. The prerender step puts the result in the site's layout.
 { execFileSync } from node:child_process
-{ rmSync } from node:fs
-{ dirname, join, resolve } from node:path
+{ copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from node:fs
+{ dirname, join, posix, resolve, sep } from node:path
 { fileURLToPath } from node:url
 { API_GEMS } from ../src/data/apiGems.civet
 { sourceAt } from ./docs_source.civet
@@ -10,11 +10,31 @@
 ROOT := dirname dirname fileURLToPath import.meta.url
 OUT := resolve ROOT, ".cache", "api"
 
+copyReferencedImages = (source: string, outDir: string): void =>
+  sourceRoot = resolve source
+  htmlFiles = readdirSync(outDir, { recursive: yes, encoding: "utf8" }).filter &.endsWith ".html"
+  for file of htmlFiles
+    html = readFileSync join(outDir, file), "utf8"
+    for match of html.matchAll /<img\b[^>]*\bsrc="([^"]+)"/gi
+      rawSrc = match[1]!
+      continue if /^(?:[a-z]+:|#|\/)/i.test rawSrc
+      clean = rawSrc.split(/[?#]/)[0]!
+      rel = posix.normalize(posix.join posix.dirname(file), clean)
+      continue if rel.startsWith ".." or rel.startsWith "/"
+      srcFile = resolve sourceRoot, rel
+      continue unless srcFile.startsWith `${sourceRoot}${sep}`
+      continue unless existsSync(srcFile) and statSync(srcFile).isFile()
+      destFile = join outDir, rel
+      mkdirSync dirname(destFile), { recursive: yes }
+      copyFileSync srcFile, destFile
+
 rmSync OUT, { recursive: yes, force: yes }
 for { gem, repo, tag, envVar } of API_GEMS
   source = sourceAt repo, tag, envVar
+  gemOut = join OUT, gem
   execFileSync "bundle", [
-    "exec", "rdoc", "--quiet", "--force-output", "--root", source, "--op", join(OUT, gem)
+    "exec", "rdoc", "--quiet", "--force-output", "--root", source, "--op", gemOut
     "--title", gem, "--main", "README.md", "README.md", "lib"
   ], { cwd: source, stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, BUNDLE_GEMFILE: join(ROOT, "Gemfile") } }
+  copyReferencedImages source, gemOut
   console.log `API reference: ${gem} ${tag}`
