@@ -1,0 +1,114 @@
+ArrowRight from lucide-solid/icons/arrow-right
+BookOpen from lucide-solid/icons/book-open
+ExternalLink from lucide-solid/icons/external-link
+{ PROJECT_SPECS } from ../../data/projectPages.civet
+{ routePath, type PageId, type ProjectSlug } from ../../domain/routes.civet
+type { Locale, SiteCopy } from ../../i18n/index.civet
+type { PagesCopy } from ../../i18n/pages.civet
+{ CodeBlock } from ../../ui/CodeBlock.civet
+{ ProjectSubnav } from ./ProjectSubnav.civet
+s from ./ProjectPage.module.sass
+
+export interface ProjectOverviewPageProps
+  slug: ProjectSlug
+  locale: Locale
+  copy: SiteCopy
+  pagesCopy: PagesCopy
+
+export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
+  spec := => PROJECT_SPECS[props.slug]
+  project := => props.pagesCopy[props.slug]
+  overviewId := => (props.slug is "road" ? "road" : "spinoff") as PageId
+  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+
+  <div #main-content>
+    <ProjectSubnav
+      slug=props.slug
+      activePage=overviewId()
+      locale=props.locale
+      pagesCopy=props.pagesCopy
+    >
+
+    <section .{s.hero}>
+      <div .container .{s.heroGrid}>
+        <div>
+          <p .eyebrow>{project().overview.eyebrow}
+          <div .{s.heroTitleRow}>
+            <picture aria-hidden="true">
+              <source srcset=spec().emblemWebp type="image/webp">
+              <img
+                .{s.heroLogo}
+                src=spec().emblemPng
+                alt=""
+                width="52"
+                height="52"
+                decoding="async"
+              >
+            <h1 .{s.heroTitle}>{project().name}
+          <p .{s.heroLead}>{project().overview.lead}
+          <div .{s.heroMeta}>
+            <span .{s.heroPill}>{`gem "${spec().gemName}"`}
+            <span .{s.heroPill}>{`require "${spec().requirePath}"`}
+            <span .{s.heroPill}>{spec().versionTag}
+          <div .{s.heroActions}>
+            <a .btn .btn--primary href=routePath(startId(), props.locale)>
+              <span>{props.pagesCopy.actions.getStarted}
+              <ArrowRight size=16 aria-hidden="true">
+            <a .btn href=routePath(docsId(), props.locale)>
+              <BookOpen size=16 aria-hidden="true">
+              <span>{props.pagesCopy.actions.readDocs}
+            <a .btn .btn--ghost href=spec().repoUrl rel="noopener noreferrer">
+              <span>{props.pagesCopy.actions.viewOnGithub}
+              <ExternalLink size=15 aria-hidden="true">
+
+        <div .{s.heroMedia} aria-hidden="true">
+          <picture>
+            <source srcset=spec().bannerWebp type="image/webp">
+            <img
+              .{s.heroBannerImg}
+              src=spec().bannerPng
+              alt=""
+              width="1200"
+              height="600"
+              decoding="async"
+            >
+
+    <section #about .{s.band}>
+      <div .container .{s.bandGridTwo}>
+        <article .{s.card}>
+          <h2 .{s.cardTitle}>{project().overview.aboutTitle}
+          <p .{s.cardBody}>{project().overview.aboutBody}
+        <article .{s.card}>
+          <h2 .{s.cardTitle}>{project().overview.originTitle}
+          <p .{s.cardBody}>{project().overview.originBody}
+
+    <section #quickstart .{s.band}>
+      <div .container>
+        <h2 .section-title>{project().overview.quickstartTitle}
+        <p .section-lead>{project().overview.quickstartLead}
+        <div .{s.bandCodeStack}>
+          <CodeBlock
+            code=spec().quickstartInstall.code
+            caption=spec().quickstartInstall.caption
+            language=spec().quickstartInstall.language
+            badge=spec().versionTag
+            copy=props.copy
+          >
+          <CodeBlock
+            code=spec().quickstartCode.code
+            caption=spec().quickstartCode.caption
+            language=spec().quickstartCode.language
+            badge=project().name
+            copy=props.copy
+          >
+
+    <section #features .{s.band}>
+      <div .container>
+        <h2 .section-title>{project().overview.featuresTitle}
+        <div .{s.bandGridTwo}>
+          {project().overview.features.map (feat) =>
+            <article .{s.card}>
+              <h3 .{s.cardTitle}>{feat.title}
+              <p .{s.cardBody}>{feat.body}
+          }

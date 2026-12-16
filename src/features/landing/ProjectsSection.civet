@@ -1,6 +1,7 @@
 ExternalLink from lucide-solid/icons/external-link
 { LINKS } from ../../data/links.civet
 { VERSIONS } from ../../data/versions.civet
+{ routePath } from ../../domain/routes.civet
 type { SiteCopy } from ../../i18n/index.civet
 s from ./ProjectsSection.module.sass
 
@@ -36,6 +37,7 @@ ProjectBanner := (props: { png: string; webp: string }) =>
 
 export ProjectsSection = (props: ProjectsSectionProps) =>
   p := => props.copy.projects
+  locale := => props.copy.locale
 
   <section #projects .section .{s.root}>
     <div .container>
@@ -48,21 +50,20 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
           <div .{s.head}>
             <div .{s.titleGroup}>
               <ProjectEmblem png="/assets/spin-road-logo.png" webp="/assets/spin-road-logo.webp">
-              <h3 .{s.name}>{p().road.name}
+              <h3 .{s.name}>
+                <a .{s.nameLink} href=routePath("road", locale())>{p().road.name}
             <span .{s.tag}>{VERSIONS.road.tag}
           <p .{s.desc}>{p().road.description}
           <div .{s.links}>
-            <a .{s.extLink} href=LINKS.road.repo rel="noopener noreferrer">
-              <span>{p().links.source}
-              <ExternalLink size=14 aria-hidden="true">
-            <a .{s.extLink} href=LINKS.road.docs rel="noopener noreferrer">
+            <a .{s.extLink} href=routePath("road-start", locale())>
+              <span>{p().links.start}
+            <a .{s.extLink} href=routePath("road-docs", locale())>
               <span>{p().links.docs}
-              <ExternalLink size=14 aria-hidden="true">
             <a .{s.extLink} href=LINKS.road.examples rel="noopener noreferrer">
               <span>{p().links.examples}
               <ExternalLink size=14 aria-hidden="true">
-            <a .{s.extLink} href=LINKS.road.contract rel="noopener noreferrer">
-              <span>{p().links.contract}
+            <a .{s.extLink} href=LINKS.road.repo rel="noopener noreferrer">
+              <span>{p().links.source}
               <ExternalLink size=14 aria-hidden="true">
 
         <article .{s.card}>
@@ -70,16 +71,18 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
           <div .{s.head}>
             <div .{s.titleGroup}>
               <ProjectEmblem png="/assets/spinoff-logo.png" webp="/assets/spinoff-logo.webp">
-              <h3 .{s.name}>{p().spinoff.name}
+              <h3 .{s.name}>
+                <a .{s.nameLink} href=routePath("spinoff", locale())>{p().spinoff.name}
             <span .{s.tag}>{VERSIONS.spinoff.tag}
           <p .{s.desc}>{p().spinoff.description}
           <div .{s.links}>
-            <a .{s.extLink} href=LINKS.spinoff.repo rel="noopener noreferrer">
-              <span>{p().links.source}
-              <ExternalLink size=14 aria-hidden="true">
-            <a .{s.extLink} href=LINKS.spinoff.docs rel="noopener noreferrer">
+            <a .{s.extLink} href=routePath("spinoff-start", locale())>
+              <span>{p().links.start}
+            <a .{s.extLink} href=routePath("spinoff-docs", locale())>
               <span>{p().links.docs}
-              <ExternalLink size=14 aria-hidden="true">
             <a .{s.extLink} href=LINKS.spinoff.comingFromSequel rel="noopener noreferrer">
               <span>{p().links.migrationGuide}
+              <ExternalLink size=14 aria-hidden="true">
+            <a .{s.extLink} href=LINKS.spinoff.repo rel="noopener noreferrer">
+              <span>{p().links.source}
               <ExternalLink size=14 aria-hidden="true">

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-# Verifies built Pages output in dist/: bilingual static HTML, anchors, assets, hreflang,
-# zero private/local path leaks, and Safari 15 bundle safety.
+# Verifies built Pages output in dist/: all 14 bilingual static HTML routes, internal links,
+# anchors, assets, per-page hreflang & og:image, zero private/local path leaks, and Safari 15 safety.
 { existsSync, readdirSync, readFileSync } from node:fs
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
+{ ALL_STATIC_ROUTES } from ../src/domain/routes.civet
 
 ROOT := dirname dirname fileURLToPath import.meta.url
 DIST := resolve ROOT, process.argv[2] ?? "dist"
@@ -13,8 +14,7 @@ assert := (cond: boolean, msg: string) =>
   errors.push msg unless cond
 
 requiredFiles := [
-  "index.html"
-  "ja/index.html"
+  ...ALL_STATIC_ROUTES.map &.outFile
   "404.html"
   "sitemap.xml"
   "robots.txt"
@@ -42,20 +42,28 @@ requiredFiles := [
 for rel of requiredFiles
   assert existsSync(join DIST, rel), `Missing required output file: ${rel}`
 
-verifyHtmlPage := (rel: string, expectedLang: "en" | "ja", expectedHeading: string) =>
+validRoutePaths := new Set ALL_STATIC_ROUTES.map &.path
+
+verifyHtmlPage := (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
+  rel := entry.outFile
   full := join DIST, rel
   return unless existsSync full
   html := readFileSync full, "utf8"
-  assert html.includes(`<html lang="${expectedLang}"`), `${rel}: missing lang="${expectedLang}"`
-  assert html.includes(expectedHeading), `${rel}: missing prerendered headline "${expectedHeading}"`
-  assert html.includes('hreflang="en"'), `${rel}: missing hreflang="en"`
-  assert html.includes('hreflang="ja"'), `${rel}: missing hreflang="ja"`
-  assert html.includes('hreflang="x-default"'), `${rel}: missing hreflang="x-default"`
-  assert html.includes('rel="canonical"'), `${rel}: missing canonical link`
-  assert html.includes("/assets/ruby-still.png"), `${rel}: missing static Blender ruby fallback`
+  assert html.includes(`<html lang="${entry.locale}"`), `${rel}: missing lang="${entry.locale}"`
+  assert /<h1[\s>]/.test(html), `${rel}: missing prerendered <h1>`
+  assert html.includes(`hreflang="en" href="https://rubyspins.org${entry.enPath}"`), `${rel}: missing en hreflang for ${entry.enPath}`
+  assert html.includes(`hreflang="ja" href="https://rubyspins.org${entry.jaPath}"`), `${rel}: missing ja hreflang for ${entry.jaPath}`
+  assert html.includes(`hreflang="x-default" href="https://rubyspins.org${entry.enPath}"`), `${rel}: missing x-default hreflang`
+  assert html.includes(`<link rel="canonical" href="https://rubyspins.org${entry.path}" />`), `${rel}: missing canonical link`
+  assert html.includes(`property="og:image" content="https://rubyspins.org${entry.ogImage}"`), `${rel}: missing expected og:image ${entry.ogImage}`
   assert not html.includes("data-hk="), `${rel}: stray hydration key found`
 
-  # Verify every internal hash anchor (#id) points to a real id in the same document
+  if entry.page is "home"
+    expectedHeading := entry.locale is "ja" ? "さあ、Ruby をスピンアップ！" : "Let's spin up Ruby!"
+    assert html.includes(expectedHeading), `${rel}: missing prerendered headline "${expectedHeading}"`
+    assert html.includes("/assets/ruby-still.png"), `${rel}: missing static Blender ruby fallback`
+
+  # Verify every same-document hash anchor (#id) points to a real id in the same document
   ids := new Set<string>()
   for m of html.matchAll /\bid="([^"]+)"/g
     ids.add m[1]!
@@ -68,8 +76,14 @@ verifyHtmlPage := (rel: string, expectedLang: "en" | "ja", expectedHeading: stri
     assetRel := m[1]!.replace /^\//, ""
     assert existsSync(join DIST, assetRel), `${rel}: missing referenced local asset ${m[1]}`
 
-verifyHtmlPage "index.html", "en", "Let's spin up Ruby!"
-verifyHtmlPage "ja/index.html", "ja", "さあ、Ruby をスピンアップ！"
+  # Verify every internal page link resolves to a known prerendered route
+  for m of html.matchAll /href="(\/[^"#?]*)"/g
+    href := m[1]!
+    continue if href.startsWith("/assets/") or href is "/favicon.svg"
+    assert validRoutePaths.has(href), `${rel}: internal link ${href} does not match a prerendered route`
+
+for entry of ALL_STATIC_ROUTES
+  verifyHtmlPage entry
 
 # Scan built files for private/local path leaks and Safari 15 lookbehind syntax hazards
 forbiddenPatterns := [
@@ -107,4 +121,4 @@ if errors.length > 0
     console.error `  - ${err}`
   process.exit 1
 
-console.log `Verified ${DIST}: EN (/), JA (/ja/), anchors, assets, hreflang, hygiene, and Safari 15 safety passed.`
+console.log `Verified ${DIST}: ${ALL_STATIC_ROUTES.length} EN/JA routes, internal links, anchors, assets, hreflang, og:image, hygiene, and Safari 15 safety passed.`

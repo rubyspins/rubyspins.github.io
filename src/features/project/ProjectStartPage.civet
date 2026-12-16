@@ -1,0 +1,70 @@
+ArrowLeft from lucide-solid/icons/arrow-left
+ArrowRight from lucide-solid/icons/arrow-right
+{ PROJECT_SPECS } from ../../data/projectPages.civet
+{ routePath, type PageId, type ProjectSlug } from ../../domain/routes.civet
+type { Locale, SiteCopy } from ../../i18n/index.civet
+type { PagesCopy } from ../../i18n/pages.civet
+{ CodeBlock } from ../../ui/CodeBlock.civet
+{ ProjectSubnav } from ./ProjectSubnav.civet
+s from ./ProjectPage.module.sass
+
+export interface ProjectStartPageProps
+  slug: ProjectSlug
+  locale: Locale
+  copy: SiteCopy
+  pagesCopy: PagesCopy
+
+export ProjectStartPage = (props: ProjectStartPageProps) =>
+  spec := => PROJECT_SPECS[props.slug]
+  project := => props.pagesCopy[props.slug]
+  overviewId := => (props.slug is "road" ? "road" : "spinoff") as PageId
+  startId := => (props.slug is "road" ? "road-start" : "spinoff-start") as PageId
+  docsId := => (props.slug is "road" ? "road-docs" : "spinoff-docs") as PageId
+
+  <div #main-content>
+    <ProjectSubnav
+      slug=props.slug
+      activePage=startId()
+      locale=props.locale
+      pagesCopy=props.pagesCopy
+    >
+
+    <section .{s.pageHead}>
+      <div .container>
+        <p .eyebrow>{project().start.eyebrow}
+        <h1 .{s.pageHeadTitle}>{project().start.title}
+        <p .{s.pageHeadLead}>{project().start.lead}
+
+        <nav .{s.toc} aria-label=props.pagesCopy.actions.tocLabel>
+          <p .{s.tocLabel}>{props.pagesCopy.actions.tocLabel}
+          <ol .{s.tocList}>
+            {project().start.steps.map (step, idx) =>
+              <li>
+                <a .{s.tocLink} href=`#${step.id}`>
+                  {`${idx + 1}. ${step.title}`}
+            }
+
+    <div .container .{s.steps}>
+      {project().start.steps.map (step, idx) =>
+        snippet := spec().tutorialSnippets[idx]!
+        <section id=step.id .{s.step}>
+          <div .{s.stepHead}>
+            <span .{s.stepNum}>{`${props.pagesCopy.actions.stepPrefix} ${idx + 1}`}
+            <h2 .{s.stepTitle}>{step.title}
+          <p .{s.stepBody}>{step.body}
+          <CodeBlock
+            code=snippet.code
+            caption=snippet.caption
+            language=snippet.language
+            copy=props.copy
+          >
+      }
+
+    <div .container>
+      <div .{s.nextBar}>
+        <a .btn .btn--ghost href=routePath(overviewId(), props.locale)>
+          <ArrowLeft size=16 aria-hidden="true">
+          <span>{props.pagesCopy.actions.backToOverview}
+        <a .btn .btn--primary href=routePath(docsId(), props.locale)>
+          <span>{props.pagesCopy.actions.nextToDocs}
+          <ArrowRight size=16 aria-hidden="true">

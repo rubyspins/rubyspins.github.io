@@ -18,6 +18,8 @@ export EN :=
     mobileMenuClose: "Close menu"
     mobileMenuTitle: "Navigation"
     projects: "Projects"
+    road: "Spin Road"
+    spinoff: "Spinoff"
     performance: "Performance"
     mission: "Mission"
     contribute: "Contribute"
@@ -40,6 +42,8 @@ export EN :=
     title: "Projects"
     lead: "Small, independent Ruby libraries — run on CRuby or compile natively with Spinel. Spin Road works standalone without Spinoff."
     links:
+      overview: "Overview"
+      start: "Start"
       source: "GitHub"
       docs: "Docs"
       examples: "Examples"

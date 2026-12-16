@@ -5,34 +5,42 @@ Moon from lucide-solid/icons/moon
 Sun from lucide-solid/icons/sun
 X from lucide-solid/icons/x
 { currentTheme, toggleTheme } from ../domain/theme.civet
+{ projectOfPage, routePath, type PageId } from ../domain/routes.civet
 type { SiteCopy } from ../i18n/index.civet
 s from ./Header.module.sass
 
 export interface HeaderProps
   copy: SiteCopy
   switchHref: string
+  page?: PageId
 
 export Header = (props: HeaderProps) =>
   [menuOpen, setMenuOpen] := createSignal false
+  page := => props.page ?? "home"
+  locale := => props.copy.locale
+  homeHref := => routePath "home", locale()
+  sectionHref := (hash: string) => page() is "home" ? hash : `${homeHref()}${hash}`
+  activeProject := => projectOfPage page()
+
   navItems := =>
     [
-      { href: "#projects", label: props.copy.nav.projects }
-      { href: "#performance", label: props.copy.nav.performance }
-      { href: "#mission", label: props.copy.nav.mission }
-      { href: "#contribute", label: props.copy.nav.contribute }
+      { href: routePath("road", locale()), label: props.copy.nav.road, active: activeProject() is "road" }
+      { href: routePath("spinoff", locale()), label: props.copy.nav.spinoff, active: activeProject() is "spinoff" }
+      { href: sectionHref("#performance"), label: props.copy.nav.performance, active: false }
+      { href: sectionHref("#mission"), label: props.copy.nav.mission, active: false }
+      { href: sectionHref("#contribute"), label: props.copy.nav.contribute, active: false }
     ]
 
   themeLabel := =>
     currentTheme() is "dark" ? props.copy.nav.themeToLight : props.copy.nav.themeToDark
 
-  homeHref := => props.copy.locale is "ja" ? "/ja/" : "/"
   otherLang := => props.copy.locale is "en" ? "ja" : "en"
 
   <header #top .{s.root}>
     <a .skip-link .visually-hidden href="#main-content">
       {props.copy.nav.skipToMain}
     <div .container .{s.inner}>
-      <a .{s.brand} href=homeHref() aria-current="page">
+      <a .{s.brand} href=homeHref() aria-current={page() is "home" ? "page" : undefined}>
         <img
           .{s.logo}
           src="/assets/ruby-spins-logo-top.svg"
@@ -47,7 +55,7 @@ export Header = (props: HeaderProps) =>
         <ul .{s.list} role="list">
           {navItems().map (item) =>
             <li>
-              <a .{s.link} {item.href}>{item.label}
+              <a .{s.link} {item.href} aria-current={item.active ? "page" : undefined}>{item.label}
           }
 
       <div .{s.actions}>

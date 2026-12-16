@@ -19,6 +19,8 @@ export JA: SiteCopy :=
     mobileMenuClose: "メニューを閉じる"
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
+    road: "Spin Road"
+    spinoff: "Spinoff"
     performance: "性能"
     mission: "方針"
     contribute: "参加する"
@@ -41,6 +43,8 @@ export JA: SiteCopy :=
     title: "ライブラリ"
     lead: "CRuby で動き、Spinel でネイティブにコンパイルできる小さく独立した Ruby ライブラリ。Spin Road は Spinoff なしでも単独動作します。"
     links:
+      overview: "概要"
+      start: "入門"
       source: "GitHub"
       docs: "ドキュメント"
       examples: "サンプル"
