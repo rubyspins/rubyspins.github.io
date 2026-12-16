@@ -30,8 +30,7 @@ describe "Dedicated Spin Road and Spinoff pages", =>
     expect(getByText "まずここから").toBeInTheDocument()
     expect(getByRole "heading", { name: "目的別ガイド（How to）", level: 2 }).toBeInTheDocument()
     expect(getByRole "link", { name: "英語ページへ切り替え" }).toHaveAttribute "href", "/spin-road/docs/"
-    docLinks := container.querySelectorAll 'a[href^="https://github.com/rubyspins/spin-road"]'
-    expect(docLinks.length).toBeGreaterThan 10
+    expect(container.querySelectorAll('a[href^="/spin-road/docs/"]').length).toBeGreaterThan 10
 
   it "renders Spinoff overview, start tutorial, and docs hub in English and Japanese", =>
     r1 := render => <App locale="en" page="spinoff">
@@ -48,5 +47,5 @@ describe "Dedicated Spin Road and Spinoff pages", =>
 
     r3 := render => <App locale="en" page="spinoff-docs">
     expect(r3.getByRole "heading", { name: "Spinoff Docs", level: 1 }).toBeInTheDocument()
-    expect(r3.getByRole "link", { name: /Coming from Sequel/i }).toHaveAttribute "href", "https://github.com/rubyspins/spinoff/blob/main/docs/coming-from-sequel.md"
+    expect(r3.getByRole "link", { name: /Coming from Sequel/i }).toHaveAttribute "href", "/spinoff/docs/coming-from-sequel/"
     expect(r3.getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spinoff/docs/"

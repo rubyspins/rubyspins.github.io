@@ -1,4 +1,5 @@
 ExternalLink from lucide-solid/icons/external-link
+{ apiPath } from ../../data/apiGems.civet
 { GEM_GROUPS, GEM_KITS, GEMS_COPY, rubygemsUrl } from ../../data/gems.civet
 { LINKS } from ../../data/links.civet
 type { Locale } from ../../i18n/index.civet
@@ -26,6 +27,9 @@ export GemsPage = (props: GemsPageProps) =>
                 <code .{s.install}>{`gem "${entry.gem}"`}
                 {entry.needs ? <p .{s.needs}>{entry.needs[props.locale]}</p> : null}
                 <div .{s.links}>
+                  {apiPath(entry.gem)
+                    ? <a .{s.link} href=apiPath(entry.gem)! aria-label=`${entry.name}: API`>API</a>
+                    : null}
                   <a .{s.link} href=entry.repo rel="noopener noreferrer" aria-label=`${entry.name}: ${copy().source}`>
                     <span>{copy().source}
                     <ExternalLink size=14 aria-hidden="true">

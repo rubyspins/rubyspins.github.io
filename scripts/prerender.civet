@@ -5,6 +5,7 @@
 { dirname, join, resolve } from node:path
 { fileURLToPath } from node:url
 { createServer } from vite
+{ sourceAt } from ./docs_source.civet
 type { PageId } from ../src/domain/routes.civet
 type { Locale } from ../src/i18n/index.civet
 
@@ -23,11 +24,13 @@ server := await createServer
 try
   { renderPage } := await server.ssrLoadModule "/src/prerender/renderPage.civet"
   { buildSitemap, withJsonLd, withPageMeta, withRoot } := await server.ssrLoadModule "/src/prerender/seo.civet"
-  { ALL_PAGES, ALL_STATIC_ROUTES, routePath } := await server.ssrLoadModule "/src/domain/routes.civet"
+  { ALL_PAGES, ALL_STATIC_ROUTES, ogImageForPage, routePath } := await server.ssrLoadModule "/src/domain/routes.civet"
   { copyFor } := await server.ssrLoadModule "/src/i18n/index.civet"
   { pagesCopyFor } := await server.ssrLoadModule "/src/i18n/pages.civet"
   { LINKS, SITE_ORIGIN } := await server.ssrLoadModule "/src/data/links.civet"
   { ALL_GEMS, GEMS_COPY } := await server.ssrLoadModule "/src/data/gems.civet"
+  { GUIDES, GUIDE_REPOS, guidePath } := await server.ssrLoadModule "/src/data/guides.civet"
+  { renderGuide } := await server.ssrLoadModule "/src/prerender/markdown.civet"
   { VERSIONS } := await server.ssrLoadModule "/src/data/versions.civet"
 
   metaForRoute := (locale: Locale, page: PageId): { title: string, description: string, jsonLd: object } =>
@@ -158,6 +161,29 @@ try
     mkdirSync dirname(dest), { recursive: true }
     writeFileSync dest, html
 
+  guideShell := shell.replace(/\s*<link rel="preload" href="\/assets\/ruby\.glb"[^>]*>\n?/g, "\n")
+  guidePaths: string[] := []
+  for project of ["road", "spinoff"] as const
+    { repo, tag, envVar } := GUIDE_REPOS[project]
+    source := sourceAt repo, tag, envVar
+    for { slug, file } of GUIDES[project]
+      guide := renderGuide project, file, readFileSync(join(source, file), "utf8")
+      throw new Error `${file}: a guide needs one # heading` unless guide.title
+      path := guidePath project, slug
+      page: PageId := project is "road" ? "road-docs" : "spinoff-docs"
+      title := `${guide.title} — ${project is "road" ? "Spin Road" : "Spinoff"}`
+      markup := await renderPage "en", page, { project, slug, html: guide.html }
+      html := withJsonLd
+        withPageMeta
+          withRoot guideShell, markup
+          { locale: "en", path, enPath: path, jaPath: null, title, description: guide.description, image: ogImageForPage page }
+          SITE_ORIGIN
+        { "@context": "https://schema.org", "@type": "TechArticle", headline: guide.title, url: `${SITE_ORIGIN}${path}`, description: guide.description }
+      dest := join DIST, path, "index.html"
+      mkdirSync dirname(dest), { recursive: true }
+      writeFileSync dest, html
+      guidePaths.push path
+
   notFoundHtml := """
     <!doctype html>
     <html lang="en">
@@ -183,10 +209,11 @@ try
   """
   sitemapPairs := ALL_PAGES.map (page: PageId) =>
     { enPath: routePath(page, "en"), jaPath: routePath(page, "ja") }
+  guidePairs := guidePaths.map (enPath) => { enPath, jaPath: null }
   writeFileSync join(DIST, "404.html"), notFoundHtml
-  writeFileSync join(DIST, "sitemap.xml"), buildSitemap(SITE_ORIGIN, sitemapPairs)
+  writeFileSync join(DIST, "sitemap.xml"), buildSitemap(SITE_ORIGIN, [...sitemapPairs, ...guidePairs])
   writeFileSync join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
   writeFileSync join(DIST, ".nojekyll"), ""
-  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes into ${DIST}`
+  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes and ${guidePaths.length} guides into ${DIST}`
 finally
   await server.close()

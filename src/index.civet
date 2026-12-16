@@ -1,13 +1,24 @@
 { render } from @solidjs/web
+{ parseGuidePath } from ./data/guides.civet
 { parseRoute, type PageId } from ./domain/routes.civet
 import ./styles/index.sass
 
 root = document.getElementById "root"
 throw new Error "#root element missing" unless root?
 { locale, page } := parseRoute window.location.pathname
+guide := parseGuidePath window.location.pathname
 
 mount := async =>
-  if page is "home"
+  if guide?
+    # The article is already in the prerendered page, so it is not shipped twice.
+    html := document.querySelector("[data-guide-body]")?.innerHTML ?? ""
+    { ProjectApp } := await import("./app/ProjectApp.civet")
+    root.replaceChildren()
+    render
+      => <ProjectApp locale="en" page={guide.project is "road" ? "road-docs" : "spinoff-docs"} guide={{ ...guide, html }}>
+      root
+    document.getElementById(decodeURIComponent window.location.hash.slice 1)?.scrollIntoView() if window.location.hash
+  else if page is "home"
     { HomeApp } := await import("./app/HomeApp.civet")
     root.replaceChildren()
     render (=> <HomeApp {locale} />), root

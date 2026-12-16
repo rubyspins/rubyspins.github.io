@@ -1,0 +1,59 @@
+// Guide layout: a list of guides beside the article on wide screens.
+@use "../../styles/abstracts/breakpoints" as *
+
+.layout
+  display: grid
+  gap: 2.5rem
+  padding-block: 2rem 3.5rem
+  +desktop
+    grid-template-columns: 13rem minmax(0, 1fr)
+    align-items: start
+
+.side
+  display: none
+  +desktop
+    display: grid
+    gap: 1.25rem
+    position: sticky
+    top: calc(var(--header-height) + 1.5rem)
+    max-block-size: calc(100vh - var(--header-height) - 3rem)
+    overflow-y: auto
+
+  &__title
+    margin: 0 0 0.35rem
+    color: var(--text-subtle)
+    font-size: 0.78rem
+    font-weight: 700
+
+  &__list
+    list-style: none
+    margin: 0
+    padding: 0
+
+  &__link
+    display: block
+    padding: 0.35rem 0.65rem
+    border-radius: var(--radius-sm)
+    color: var(--text-muted)
+    font-size: 0.9rem
+    text-decoration: none
+    &:hover
+      background: var(--surface-elevated)
+      color: var(--text)
+    &[aria-current="page"]
+      background: var(--accent-soft)
+      color: var(--accent-text)
+      font-weight: 600
+
+.main
+  min-inline-size: 0
+
+.source
+  margin-block-start: 2.5rem
+  padding-block-start: 1rem
+  border-block-start: 1px solid var(--border)
+  font-size: 0.9rem
+  a
+    display: inline-flex
+    align-items: center
+    gap: 0.35rem

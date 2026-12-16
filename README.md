@@ -21,6 +21,8 @@ pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 - **Code snippets & report templates:** Edit `src/data/codeExamples.civet`.
 - **English & Japanese copy:** Edit `src/i18n/en.civet` and `src/i18n/ja.civet` together (`SiteCopy` typechecks key parity).
 
+- **Guides and API reference:** Guides are each gem's own `docs/*.md`, listed in `src/data/guides.civet`. The API reference is RDoc output (needs Ruby and `bundle install`). Both are built from the release tags in `src/data/versions.civet` and `src/data/apiGems.civet`. To preview unreleased docs, point `ROAD_DOCS` or `SPINOFF_DOCS` at a checkout and run `bin/build`.
+
 ## Regenerating the 3D Cut Ruby & Stills (Blender)
 
 The Three.js model (`public/assets/ruby.glb`), static still fallback (`public/assets/ruby-still.webp` and `.png`), and social card (`public/assets/og-card.png`) are generated from the exact same 57-facet cut-ruby geometry by `scripts/blender/build_ruby.py`.

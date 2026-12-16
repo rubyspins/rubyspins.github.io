@@ -18,10 +18,12 @@ export PAGES_JA: PagesCopy :=
     stepPrefix: "ステップ"
     howToTitle: "目的別ガイド（How to）"
     referenceLinksTitle: "リファレンス・コミュニティ"
-    contractLabel: "ランタイム契約"
     changelogLabel: "変更履歴"
     issuesLabel: "Issues"
-    canonicalNote: "以下の各ガイドは、GitHub リポジトリ内のパリティプローブと並置された最新の Markdown ドキュメントへ直接リンクします。"
+    canonicalNote: "現在のリリースに対応したガイドです（本文は英語）。API リファレンスも同じバージョンから生成しています。"
+    guidesLabel: "ガイド"
+    guideSource: "GitHub のソース"
+    apiLabel: "API リファレンス"
   road:
     name: "Spin Road"
     meta:

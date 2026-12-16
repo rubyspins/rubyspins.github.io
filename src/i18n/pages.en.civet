@@ -17,10 +17,12 @@ export PAGES_EN :=
     stepPrefix: "Step"
     howToTitle: "How to…"
     referenceLinksTitle: "Reference & Community"
-    contractLabel: "Runtime contract"
     changelogLabel: "Changelog"
     issuesLabel: "Issues"
-    canonicalNote: "Guides below link straight to the versioned Markdown docs beside the parity probes on GitHub."
+    canonicalNote: "Written for the current release. The API reference is generated from the same version."
+    guidesLabel: "Guides"
+    guideSource: "Source on GitHub"
+    apiLabel: "API reference"
   road:
     name: "Spin Road"
     meta:

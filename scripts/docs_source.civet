@@ -1,0 +1,20 @@
+# Fetches a gem's source at its release tag, once, into .cache/docs. To preview unreleased
+# docs, point the gem's variable (ROAD_DOCS, SPINOFF_DOCS) at a checkout.
+{ execFileSync } from node:child_process
+{ existsSync, mkdirSync, renameSync, rmSync } from node:fs
+{ dirname, join, resolve } from node:path
+{ fileURLToPath } from node:url
+
+CACHE := join dirname(dirname fileURLToPath import.meta.url), ".cache", "docs"
+
+export sourceAt = (repo: string, tag: string, envVar: string): string =>
+  local := process.env[envVar]
+  return resolve local if local
+  dir := join CACHE, `${repo.split("/").pop()}-${tag}`
+  return dir if existsSync dir
+  mkdirSync CACHE, { recursive: true }
+  partial := `${dir}.partial`
+  rmSync partial, { recursive: true, force: true }
+  execFileSync "git", ["-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch", tag, `${repo}.git`, partial], { stdio: "inherit" }
+  renameSync partial, dir
+  dir
