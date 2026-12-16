@@ -35,7 +35,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
     gems: [
       {
         gem: "spin-road"
-        name: "Spin Road"
+        name: "spin-road"
         repo: repo "spin-road"
         text:
           en: "Web framework: routes, typed params, sessions and precompiled ERB."
@@ -68,7 +68,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
     gems: [
       {
         gem: "spin-off"
-        name: "Spinoff"
+        name: "spin-off"
         repo: repo "spinoff"
         text:
           en: "Sequel-like datasets, models and migrations."
@@ -77,7 +77,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
       {
         gem: "spin-cache"
-        name: "SpinCache"
+        name: "spin-cache"
         repo: repo "spin-cache"
         text:
           en: "A cache in its own SQLite file, safe to delete at any time."
@@ -86,7 +86,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
       {
         gem: "spin-storage"
-        name: "SpinStorage"
+        name: "spin-storage"
         repo: repo "spin-storage"
         text:
           en: "Streamed file uploads and downloads, on local disk or an S3-compatible store."

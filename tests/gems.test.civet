@@ -13,3 +13,7 @@ describe "gems page", =>
     for entry of ALL_GEMS
       expect(entry.text.en).not.toBe ""
       expect(entry.text.ja).toMatch /[ぁ-んァ-ヶ一-龠]/
+
+  it "uses the gem name consistently for every card title", =>
+    for entry of ALL_GEMS
+      expect(entry.name).toBe entry.gem
