@@ -6,8 +6,8 @@ export VERSIONS :=
   road:
     gemName: "spin-road"
     requirePath: "road"
-    tag: "v0.8.2"
-    version: "0.8.2"
+    tag: "v0.8.1"
+    version: "0.8.1"
     status: "0.x on RubyGems"
     spinelPin: "befde675d6"
     spinelFullSha: "befde675d60c2da3b7c79623d037a88dc299922a"

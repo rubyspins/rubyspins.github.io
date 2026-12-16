@@ -25,7 +25,6 @@ export LINKS :=
     operations: `${ROAD_REPO}/blob/main/docs/operations.md`
     benchmarks: `${ROAD_REPO}/blob/main/docs/benchmarks.md`
     outbox: `${ROAD_REPO}/blob/main/examples/outbox/README.md`
-    blueprint: `${ROAD_REPO}/blob/main/docs/blueprint.md`
     contract: `${ROAD_REPO}/blob/main/docs/contract.md`
     developing: `${ROAD_REPO}/blob/main/DEVELOPING.md`
     changelog: `${ROAD_REPO}/blob/main/CHANGELOG.md`
@@ -76,7 +75,6 @@ export function allExternalUrls(): string[]
     LINKS.road.operations
     LINKS.road.benchmarks
     LINKS.road.outbox
-    LINKS.road.blueprint
     LINKS.road.contract
     LINKS.road.developing
     LINKS.road.changelog

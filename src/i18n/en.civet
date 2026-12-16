@@ -56,7 +56,7 @@ export EN :=
       description: "Minimal web framework: routes, typed params, sessions and precompiled ERB. Runs on Rack, or as one native binary."
     spinoff:
       name: "Spinoff"
-      description: "Sequel-like datasets, models and migrations for SQLite, with optional PostgreSQL. Use it with Spin Road or on its own."
+      description: "Sequel-like datasets, models and migrations. Use it with Spin Road or on its own."
   performance:
     title: "Strength in numbers."
     lead: "One booking app. Eight implementations. Ruby and Rust."

@@ -129,7 +129,6 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-contract", title: "1.x ランタイム契約", summary: "CRuby とネイティブ Spinel で何が保証され、どのプローブが検証しているかの一覧。" }
             { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda・Rust とのスループットおよびメモリ計測比較。" }
-            { docKey: "road-blueprint", title: "ブループリントと設計方針", summary: "設計原則、セグメント木ルーターの選定理由、Spinel コンパイラ制約への対応。" }
           ]
         }
       ]
@@ -142,7 +141,7 @@ export PAGES_JA: PagesCopy :=
   spinoff:
     name: "Spinoff"
     meta:
-      overviewTitle: "Spinoff — CRuby と Spinel で動く Sequel 風 SQLite ツールキット"
+      overviewTitle: "Spinoff — CRuby と Spinel で動く Sequel 風データベースツールキット"
       overviewDesc: "イミュータブルなチェーン式データセット、? バインドのプリペアドクエリ、バイナリ組み込みマイグレーション、型付きモデルを素直な Ruby で提供。"
       startTitle: "Spinoff 入門 — クイックスタート＆ミニチュートリアル"
       startDesc: "Spinoff を順を追って学ぶ：spin-off 導入、組み込みマイグレーション、データセット検索、トランザクション、モデル定義、Spinel ネイティブビルド。"
@@ -150,7 +149,7 @@ export PAGES_JA: PagesCopy :=
       docsDesc: "Spinoff のガイドとリファレンス：入門、マイグレーション、バックアップ復旧、マルチプロセス SQLite 並行制御、Sequel からの移行、ランタイム契約。"
     overview:
       eyebrow: "SQLite ツールキット · CRuby & Spinel"
-      lead: "Sequel に着想を得た SQLite データセット、? バインドのプリペアドクエリ、バイナリ組み込みマイグレーションを素の Ruby で実現。"
+      lead: "Sequel 風のデータセット、モデル、マイグレーションを素の Ruby で。CRuby でも Spinel のネイティブバイナリでも動きます。"
       aboutTitle: "Spinoff について"
       aboutBody: "Spinoff は Sequel のフォークではなくコードを共有しません。Sequel の扱いやすいチェーン式データセット API の形を保ちつつメタプログラミングを排しているため、同じデータベースコードが CRuby でも Spinel のネイティブバイナリでもそのまま動きます。Spin Road とも単体でも利用できます。"
       originTitle: "Sequel の履歴をそのまま引き継ぐ"
