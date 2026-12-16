@@ -101,7 +101,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
     gems: [
       {
         gem: "spin-jobs"
-        name: "SpinJobs"
+        name: "spin-jobs"
         repo: repo "spin-jobs"
         text:
           en: "Background jobs that commit in the same transaction as your data."
