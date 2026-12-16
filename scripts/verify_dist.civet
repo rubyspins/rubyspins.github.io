@@ -147,6 +147,14 @@ verifyHtmlPage = (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
     assetRel = m[1]!.replace /^\//, ""
     assert existsSync(join DIST, assetRel), `${rel}: missing referenced local asset ${m[1]}`
 
+  # Verify every <img> pointing to a local or relative path resolves to an existing file in dist/
+  for m of html.matchAll /<img\b[^>]*\bsrc="([^"]+)"/gi
+    imgSrc = m[1]!
+    continue if /^(?:https?:|data:)/i.test imgSrc
+    cleanSrc = imgSrc.split(/[?#]/)[0]!
+    imgFile = cleanSrc.startsWith("/") ? join(DIST, cleanSrc.slice 1) : join(DIST, dirname(rel), cleanSrc)
+    assert existsSync(imgFile), `${rel}: broken image ${imgSrc}`
+
   # Verify every internal page link resolves to a known prerendered route
   for m of html.matchAll /href="(\/[^"#?]*)"/g
     href = m[1]!

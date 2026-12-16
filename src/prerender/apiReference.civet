@@ -56,11 +56,24 @@ export resolveApiLink = (source: Pick<ApiSource, "entry" | "file" | "files">, hr
     return `${guidePath project, guide.slug}${anchor}` if guide?
   `${entry.repo}/${repoPath.endsWith("/") ? "tree" : "blob"}/${entry.tag}/${repoPath}${anchor}`
 
+export resolveApiImage = (source: Pick<ApiSource, "entry" | "file" | "files">, src: string): string =>
+  return src if /^(?:[a-z]+:|#|\/)/i.test src
+  { entry, file, files } = source
+  clean = src.split(/[?#]/)[0]!
+  path = posix.normalize(posix.join posix.dirname(file), clean)
+  return `/api/${entry.gem}/${path}` if files.has path
+  rawBase = entry.repo.replace /^https:\/\/github\.com\//, "https://raw.githubusercontent.com/"
+  `${rawBase}/${entry.tag}/${path}`
+
 withLinks = (source: ApiSource, html: string): string =>
   html.replace /<a href="([^"]*)"/g, (_all, href: string) =>
     url = resolveApiLink source, href
     rel = url.startsWith("http") ? ' rel="noopener noreferrer"' : ""
     `<a href="${url}"${rel}`
+
+withImages = (source: ApiSource, html: string): string =>
+  html.replace /(<img\b[^>]*\bsrc=")([^"]*)(")/gi, (_all, before: string, src: string, after: string) =>
+    `${before}${resolveApiImage source, src}${after}`
 
 TOKENS: Record<string, string> :=
   keyword: "keyword"
@@ -121,7 +134,7 @@ export renderApiPage = (source: ApiSource, names: readonly { name: string, file:
   { html, entry } = source
   main = between html, /<main[^>]*>/, "</main>"
   throw new Error `${entry.gem} ${source.file}: RDoc page has no <main>` unless main
-  body = withLinks source, withTokens withHeadings withSources main
+  body = withImages source, withLinks source, withTokens withHeadings withSources main
     .replace(/<span id="5Buntitled-5D" class="legacy-anchor"><\/span>/g, "")
     .replace(
       /<pre(?: class="([a-z0-9_-]+)")?>(?:<code(?: class="language-([a-z0-9_-]+)")?>)?([\s\S]*?)(?:<\/code>)?<\/pre>/g
