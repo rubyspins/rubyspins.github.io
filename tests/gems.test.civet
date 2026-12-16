@@ -14,6 +14,10 @@ describe "gems page", =>
       expect(entry.text.en).not.toBe ""
       expect(entry.text.ja).toMatch /[ぁ-んァ-ヶ一-龠]/
 
-  it "uses the gem name consistently for every card title", =>
+  it "uses flagship names for spin-road/spin-off and gem names for companion gems", =>
+    flagships = new Map [
+      ["spin-road", "Spin Road"]
+      ["spin-off", "Spinoff"]
+    ]
     for entry of ALL_GEMS
-      expect(entry.name).toBe entry.gem
+      expect(entry.name).toBe flagships.get(entry.gem) ?? entry.gem

@@ -35,7 +35,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
     gems: [
       {
         gem: "spin-road"
-        name: "spin-road"
+        name: "Spin Road"
         repo: repo "spin-road"
         text:
           en: "Web framework: routes, typed params, sessions and precompiled ERB."
@@ -68,7 +68,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
     gems: [
       {
         gem: "spin-off"
-        name: "spin-off"
+        name: "Spinoff"
         repo: repo "spinoff"
         text:
           en: "Sequel-like datasets, models and migrations."
