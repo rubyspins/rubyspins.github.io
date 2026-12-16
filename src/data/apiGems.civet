@@ -16,6 +16,7 @@ export API_GEMS: readonly ApiGem[] := [
   { gem: "spin-jobs", repo: repo("spin-jobs"), tag: "v0.1.0", envVar: "SPIN_JOBS_DOCS" }
   { gem: "spin-cache", repo: repo("spin-cache"), tag: "v0.1.0", envVar: "SPIN_CACHE_DOCS" }
   { gem: "spin-storage", repo: repo("spin-storage"), tag: "v0.1.0", envVar: "SPIN_STORAGE_DOCS" }
+  { gem: "spin-profiler", repo: repo("spin-profiler"), tag: "v0.1.0", envVar: "SPIN_PROFILER_DOCS" }
   { gem: "spin-solid", repo: repo("spin-solid"), tag: "v0.1.0", envVar: "SPIN_SOLID_DOCS" }
   { gem: "spin-bridge", repo: repo("spin-bridge"), tag: "v0.1.0", envVar: "SPIN_BRIDGE_DOCS" }
 ]
