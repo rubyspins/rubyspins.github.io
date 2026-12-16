@@ -1,0 +1,55 @@
+{ describe, expect, it } from vitest
+{
+  ALL_PAGES
+  ALL_STATIC_ROUTES
+  ogImageForPage
+  outFileFor
+  parseRoute
+  projectOfPage
+  routePath
+  switchLocaleHref
+} from ../src/domain/routes.civet
+
+describe "routes", =>
+  it "builds canonical EN and JA paths and static output files for every page", =>
+    expect(routePath "home", "en").toBe "/"
+    expect(routePath "home", "ja").toBe "/ja/"
+    expect(routePath "road", "en").toBe "/spin-road/"
+    expect(routePath "road-start", "ja").toBe "/ja/spin-road/start/"
+    expect(routePath "road-docs", "en").toBe "/spin-road/docs/"
+    expect(routePath "spinoff", "ja").toBe "/ja/spinoff/"
+    expect(routePath "spinoff-start", "en").toBe "/spinoff/start/"
+    expect(routePath "spinoff-docs", "ja").toBe "/ja/spinoff/docs/"
+
+    expect(outFileFor "home", "en").toBe "index.html"
+    expect(outFileFor "home", "ja").toBe "ja/index.html"
+    expect(outFileFor "road-start", "en").toBe "spin-road/start/index.html"
+    expect(outFileFor "spinoff-docs", "ja").toBe "ja/spinoff/docs/index.html"
+
+  it "parses EN, JA, trailing slashes, and index.html suffixes into routes", =>
+    expect(parseRoute "/").toEqual { locale: "en", page: "home" }
+    expect(parseRoute "/ja").toEqual { locale: "ja", page: "home" }
+    expect(parseRoute "/ja/").toEqual { locale: "ja", page: "home" }
+    expect(parseRoute "/spin-road").toEqual { locale: "en", page: "road" }
+    expect(parseRoute "/spin-road/start/").toEqual { locale: "en", page: "road-start" }
+    expect(parseRoute "/ja/spin-road/docs/index.html").toEqual { locale: "ja", page: "road-docs" }
+    expect(parseRoute "/spinoff/start?ref=home#step-2").toEqual { locale: "en", page: "spinoff-start" }
+    expect(parseRoute "/ja/spinoff/docs").toEqual { locale: "ja", page: "spinoff-docs" }
+    expect(parseRoute "/unknown/path").toEqual { locale: "en", page: "home" }
+
+  it "preserves current subpage and hash when switching locales", =>
+    expect(switchLocaleHref "home", "ja", "#mission").toBe "/ja/#mission"
+    expect(switchLocaleHref "road-start", "ja", "#step-3").toBe "/ja/spin-road/start/#step-3"
+    expect(switchLocaleHref "spinoff-docs", "en", "").toBe "/spinoff/docs/"
+
+  it "assigns project-specific OG images and enumerates all 14 static routes", =>
+    expect(projectOfPage "home").toBeNull()
+    expect(projectOfPage "road-docs").toBe "road"
+    expect(projectOfPage "spinoff-start").toBe "spinoff"
+    expect(ogImageForPage "home").toBe "/assets/og-card.png"
+    expect(ogImageForPage "road").toBe "/assets/spin-road-og.png"
+    expect(ogImageForPage "road-start").toBe "/assets/spin-road-og.png"
+    expect(ogImageForPage "spinoff").toBe "/assets/spinoff-og.png"
+    expect(ogImageForPage "spinoff-docs").toBe "/assets/spinoff-og.png"
+    expect(ALL_STATIC_ROUTES.length).toBe ALL_PAGES.length * 2
+    expect(ALL_STATIC_ROUTES.length).toBe 14

@@ -1,0 +1,109 @@
+# Pure route definitions, pathname parsing, and bilingual URL helpers.
+type { Locale } from ../i18n/index.civet
+
+export type PageId =
+  | "home"
+  | "road"
+  | "road-start"
+  | "road-docs"
+  | "spinoff"
+  | "spinoff-start"
+  | "spinoff-docs"
+
+export type ProjectSlug = "road" | "spinoff"
+
+export interface ResolvedRoute
+  locale: Locale
+  page: PageId
+
+export interface StaticRouteEntry
+  locale: Locale
+  page: PageId
+  path: string
+  enPath: string
+  jaPath: string
+  outFile: string
+  ogImage: string
+
+PAGE_SEGMENTS: Record<PageId, string> :=
+  home: ""
+  road: "spin-road"
+  "road-start": "spin-road/start"
+  "road-docs": "spin-road/docs"
+  spinoff: "spinoff"
+  "spinoff-start": "spinoff/start"
+  "spinoff-docs": "spinoff/docs"
+
+export ALL_PAGES: readonly PageId[] := [
+  "home"
+  "road"
+  "road-start"
+  "road-docs"
+  "spinoff"
+  "spinoff-start"
+  "spinoff-docs"
+]
+
+export routePath = (page: PageId, locale: Locale): string =>
+  seg := PAGE_SEGMENTS[page]
+  if locale is "ja"
+    seg.length > 0 ? `/ja/${seg}/` : "/ja/"
+  else
+    seg.length > 0 ? `/${seg}/` : "/"
+
+export outFileFor = (page: PageId, locale: Locale): string =>
+  rel := routePath(page, locale).replace /^\//, ""
+  `${rel}index.html`
+
+export projectOfPage = (page: PageId): ProjectSlug | null =>
+  if page is "road" or page is "road-start" or page is "road-docs"
+    "road"
+  else if page is "spinoff" or page is "spinoff-start" or page is "spinoff-docs"
+    "spinoff"
+  else
+    null
+
+export ogImageForPage = (page: PageId): string =>
+  project := projectOfPage page
+  if project is "road"
+    "/assets/spin-road-og.png"
+  else if project is "spinoff"
+    "/assets/spinoff-og.png"
+  else
+    "/assets/og-card.png"
+
+normalizePath := (pathname: string): string =>
+  cleaned := pathname.split(/[?#]/)[0] ?? "/"
+  collapsed := cleaned.replace(/\/+/g, "/").replace(/\/index\.html$/, "")
+  trimmed := collapsed.replace(/^\/+|\/+$/g, "")
+  trimmed
+
+SEGMENT_TO_PAGE: Record<string, PageId> :=
+  "spin-road": "road"
+  "spin-road/start": "road-start"
+  "spin-road/docs": "road-docs"
+  spinoff: "spinoff"
+  "spinoff/start": "spinoff-start"
+  "spinoff/docs": "spinoff-docs"
+
+export parseRoute = (pathname: string): ResolvedRoute =>
+  norm := normalizePath pathname
+  isJa := norm is "ja" or norm.startsWith "ja/"
+  locale: Locale := isJa ? "ja" : "en"
+  rest := isJa ? norm.replace(/^ja\/?/, "") : norm
+  page: PageId := SEGMENT_TO_PAGE[rest] ?? "home"
+  { locale, page }
+
+export switchLocaleHref = (page: PageId, targetLocale: Locale, hash: string = ""): string =>
+  base := routePath page, targetLocale
+  cleanHash := hash and hash.startsWith("#") ? hash : ""
+  `${base}${cleanHash}`
+
+export ALL_STATIC_ROUTES: readonly StaticRouteEntry[] := ALL_PAGES.flatMap (page) =>
+  enPath := routePath page, "en"
+  jaPath := routePath page, "ja"
+  ogImage := ogImageForPage page
+  [
+    { locale: "en" as const, page, path: enPath, enPath, jaPath, outFile: outFileFor(page, "en"), ogImage }
+    { locale: "ja" as const, page, path: jaPath, enPath, jaPath, outFile: outFileFor(page, "ja"), ogImage }
+  ]
