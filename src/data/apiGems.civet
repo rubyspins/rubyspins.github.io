@@ -1,6 +1,6 @@
 # Gems whose API reference is generated with RDoc from their release tag, at /api/GEM/.
 { REPO_ORG } from ./links.civet
-{ VERSIONS } from ./versions.civet
+RELEASES from ./releases.json with type: "json"
 
 export interface ApiGem
   gem: string
@@ -11,14 +11,14 @@ export interface ApiGem
 repo = (name: string): string => `https://github.com/${REPO_ORG}/${name}`
 
 export API_GEMS: readonly ApiGem[] := [
-  { gem: "spin-road", repo: repo("spin-road"), tag: VERSIONS.road.tag, envVar: "ROAD_DOCS" }
-  { gem: "spin-off", repo: repo("spinoff"), tag: VERSIONS.spinoff.tag, envVar: "SPINOFF_DOCS" }
-  { gem: "spin-jobs", repo: repo("spin-jobs"), tag: "v0.1.0", envVar: "SPIN_JOBS_DOCS" }
-  { gem: "spin-cache", repo: repo("spin-cache"), tag: "v0.1.0", envVar: "SPIN_CACHE_DOCS" }
-  { gem: "spin-storage", repo: repo("spin-storage"), tag: "v0.1.0", envVar: "SPIN_STORAGE_DOCS" }
-  { gem: "spin-profiler", repo: repo("spin-profiler"), tag: "v0.1.0", envVar: "SPIN_PROFILER_DOCS" }
-  { gem: "spin-solid", repo: repo("spin-solid"), tag: "v0.1.0", envVar: "SPIN_SOLID_DOCS" }
-  { gem: "spin-bridge", repo: repo("spin-bridge"), tag: "v0.1.0", envVar: "SPIN_BRIDGE_DOCS" }
+  { gem: "spin-road", repo: repo("spin-road"), tag: RELEASES["spin-road"].tag, envVar: "ROAD_DOCS" }
+  { gem: "spin-off", repo: repo("spinoff"), tag: RELEASES["spin-off"].tag, envVar: "SPINOFF_DOCS" }
+  { gem: "spin-jobs", repo: repo("spin-jobs"), tag: RELEASES["spin-jobs"].tag, envVar: "SPIN_JOBS_DOCS" }
+  { gem: "spin-cache", repo: repo("spin-cache"), tag: RELEASES["spin-cache"].tag, envVar: "SPIN_CACHE_DOCS" }
+  { gem: "spin-storage", repo: repo("spin-storage"), tag: RELEASES["spin-storage"].tag, envVar: "SPIN_STORAGE_DOCS" }
+  { gem: "spin-profiler", repo: repo("spin-profiler"), tag: RELEASES["spin-profiler"].tag, envVar: "SPIN_PROFILER_DOCS" }
+  { gem: "spin-solid", repo: repo("spin-solid"), tag: RELEASES["spin-solid"].tag, envVar: "SPIN_SOLID_DOCS" }
+  { gem: "spin-bridge", repo: repo("spin-bridge"), tag: RELEASES["spin-bridge"].tag, envVar: "SPIN_BRIDGE_DOCS" }
 ]
 
 export apiPath = (gem: string): string | null =>
