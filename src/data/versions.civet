@@ -1,23 +1,18 @@
-# Tested release tags, runtime matrix, and compatibility evidence snapshot.
-# Refresh this file whenever a new Road or Spinoff tag or Spinel pin is verified.
+# Released versions (from releases.json) and the runtime matrix.
+RELEASES from ./releases.json with type: "json"
 
 export VERSIONS :=
-  snapshotDate: "2026-12-16"
   road:
     gemName: "spin-road"
     requirePath: "road"
-    tag: "v0.8.2"
-    version: "0.8.2"
+    tag: RELEASES["spin-road"].tag
+    version: RELEASES["spin-road"].version
     status: "0.x on RubyGems"
-    spinelPin: "befde675d6"
-    spinelFullSha: "befde675d60c2da3b7c79623d037a88dc299922a"
-    probeCount: 130
   spinoff:
     gemName: "spin-off"
     requirePath: "spinoff"
-    tag: "v0.9.0"
-    version: "0.9.0"
-    latestReleaseTag: "v0.9.0"
+    tag: RELEASES["spin-off"].tag
+    version: RELEASES["spin-off"].version
     status: "0.x on RubyGems"
   cruby: ["3.3", "3.4", "4.0"]
   nativePlatforms: ["macOS arm64", "Linux amd64"]

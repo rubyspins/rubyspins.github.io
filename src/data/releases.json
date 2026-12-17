@@ -1,0 +1,43 @@
+{
+  "spin-bridge": {
+    "repo": "spin-bridge",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
+  "spin-cache": {
+    "repo": "spin-cache",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
+  "spin-jobs": {
+    "repo": "spin-jobs",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
+  "spin-off": {
+    "repo": "spinoff",
+    "version": "0.9.1",
+    "tag": "v0.9.1"
+  },
+  "spin-profiler": {
+    "repo": "spin-profiler",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
+  "spin-road": {
+    "repo": "spin-road",
+    "version": "0.9.1",
+    "tag": "v0.9.1",
+    "spinel": "a4164a094c807d12bd9dbe0180b33fbdd994b3f8"
+  },
+  "spin-solid": {
+    "repo": "spin-solid",
+    "version": "0.1.1",
+    "tag": "v0.1.1"
+  },
+  "spin-storage": {
+    "repo": "spin-storage",
+    "version": "0.2.0",
+    "tag": "v0.2.0"
+  }
+}
