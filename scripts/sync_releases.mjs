@@ -57,6 +57,13 @@ for (const name of [...names].sort()) {
   const repo = repoOf(info)
   const tag = `v${info.version}`
   next[name] = { repo, version: info.version, tag }
+  // Road pins the Spinel commit it compiles with; the snippet check in CI builds that commit.
+  if (name === "spin-road") {
+    const res = await fetch(`https://raw.githubusercontent.com/${ORG}/${repo}/${tag}/lib/road/version.rb`)
+    const spinel = res.ok ? (await res.text()).match(/SPINEL\s*=\s*"([0-9a-f]{40})"/)?.[1] : null
+    if (spinel) next[name].spinel = spinel
+    else warnings.push(`Could not read the Spinel pin from \`${repo}\` ${tag} lib/road/version.rb.`)
+  }
   const was = current[name]
   if (!was) changes.push(`New gem \`${name}\` ${info.version}: add it to \`src/data/gems.civet\` with EN and JA text.`)
   else if (was.version !== info.version) changes.push(`\`${name}\` ${was.version} → ${info.version}`)

@@ -46,10 +46,10 @@ jobs:
   verify-snippets:
     needs: verify
     runs-on: ubuntu-latest
-    env:
-      SPINEL_SHA: befde675d60c2da3b7c79623d037a88dc299922a
     steps:
       - uses: actions/checkout@v4
+      - name: Use the Spinel commit the displayed Road release pins
+        run: echo "SPINEL_SHA=$(node -p 'require("./src/data/releases.json")["spin-road"].spinel')" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4
         with:
           name: built-dist

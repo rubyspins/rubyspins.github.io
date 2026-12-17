@@ -22,6 +22,9 @@ describe "releases", =>
     for [name, entry] of Object.entries RELEASES
       expect(entry.tag, name).toBe `v${entry.version}`
 
+  it "records the Spinel commit Road pins, which CI builds the snippets with", =>
+    expect(RELEASES["spin-road"].spinel).toMatch /^[0-9a-f]{40}$/
+
   it "reads versions from releases.json instead of typing them into copy", =>
     for file of COPY_FILES
       text = HISTORICAL.reduce ((acc, phrase) => acc.replaceAll(phrase, "")), readFileSync(file, "utf8")

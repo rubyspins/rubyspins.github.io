@@ -1,18 +1,13 @@
-# Released versions (from releases.json), runtime matrix, and compatibility evidence snapshot.
-# Refresh the Spinel pin and probe count here whenever a new pin is verified.
+# Released versions (from releases.json) and the runtime matrix.
 RELEASES from ./releases.json with type: "json"
 
 export VERSIONS :=
-  snapshotDate: "2026-12-16"
   road:
     gemName: "spin-road"
     requirePath: "road"
     tag: RELEASES["spin-road"].tag
     version: RELEASES["spin-road"].version
     status: "0.x on RubyGems"
-    spinelPin: "befde675d6"
-    spinelFullSha: "befde675d60c2da3b7c79623d037a88dc299922a"
-    probeCount: 130
   spinoff:
     gemName: "spin-off"
     requirePath: "spinoff"

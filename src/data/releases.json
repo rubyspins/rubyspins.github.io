@@ -27,7 +27,8 @@
   "spin-road": {
     "repo": "spin-road",
     "version": "0.9.1",
-    "tag": "v0.9.1"
+    "tag": "v0.9.1",
+    "spinel": "a4164a094c807d12bd9dbe0180b33fbdd994b3f8"
   },
   "spin-solid": {
     "repo": "spin-solid",
