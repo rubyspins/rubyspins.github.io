@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fail if a gem release is missing from the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/sync_releases.mjs --check
+
   verify:
     runs-on: ubuntu-latest
     steps:

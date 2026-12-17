@@ -15,6 +15,7 @@
     "verify:dist": "node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/verify_dist.civet",
     "verify:snippets": "node ./scripts/verify_snippets.mjs",
     "verify:browser": "node ./scripts/verify_browser.mjs",
+    "sync:releases": "node ./scripts/sync_releases.mjs",
     "check": "pnpm run clint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run verify:dist",
     "assets:ruby": "blender --background --python scripts/blender/build_ruby.py"
   },

@@ -1,0 +1,95 @@
+# Opens a PR when a gem release reaches RubyGems, then merges it once its checks pass.
+# Needs the release-sync GitHub App: variable RELEASE_SYNC_APP_ID, secret RELEASE_SYNC_APP_KEY.
+# Pushes made with GITHUB_TOKEN would not start CI, so the app's token is used instead.
+name: Sync gem releases
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-releases
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BRANCH: chore/sync-releases
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.RELEASE_SYNC_APP_ID }}
+          private-key: ${{ secrets.RELEASE_SYNC_APP_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app.outputs.token }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Open or update the sync PR
+        id: pr
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          git config user.name "${{ steps.app.outputs.app-slug }}[bot]"
+          git config user.email "${{ steps.app.outputs.app-slug }}[bot]@users.noreply.github.com"
+          number=$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')
+          if [ -n "$number" ]; then
+            # Build on the open PR so copy edits pushed to it are kept.
+            git switch "$BRANCH"
+            git merge --no-edit origin/main
+          else
+            git switch -C "$BRANCH"
+          fi
+          node scripts/sync_releases.mjs --report "$RUNNER_TEMP/report.md"
+          changed=no
+          if ! git diff --quiet; then
+            git commit -am "chore: Sync gem releases"
+            changed=yes
+          fi
+          if [ -z "$number" ]; then
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+              echo "Site is up to date."
+              exit 0
+            fi
+            git push --force origin "$BRANCH"
+            gh pr create --base main --head "$BRANCH" --title "chore: Sync gem releases" --body-file "$RUNNER_TEMP/report.md"
+            number=$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')
+          else
+            git push origin "$BRANCH"
+            if [ "$changed" = yes ]; then
+              gh pr comment "$number" --body-file "$RUNNER_TEMP/report.md"
+            fi
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Merge once checks pass
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          # Checks take a few seconds to register after the push.
+          for _ in $(seq 30); do
+            [ "$(gh pr checks "$PR" --json name -q length 2>/dev/null || echo 0)" -gt 0 ] && break
+            sleep 10
+          done
+          # A red PR stays open until someone pushes the missing EN/JA copy; the next run merges it.
+          gh pr checks "$PR" --watch --fail-fast
+          gh pr merge "$PR" --squash --delete-branch --subject "chore: Sync gem releases" --body ""
+      - name: Ship it on the deploy branch too
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          git fetch origin main deploy
+          git switch -C deploy origin/deploy
+          git merge --no-edit origin/main
+          git push origin deploy
