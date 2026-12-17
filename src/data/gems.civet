@@ -113,8 +113,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-profiler"
         repo: repo "spin-profiler"
         text:
-          en: "Shows each request's queries and timings, and fails a test on N+1 queries."
-          ja: "リクエストごとのクエリと時間を表示し、N+1 クエリがあればテストを失敗させます。"
+          en: "Shows each request's queries and timings, fails a test on N+1 queries, and measures native build size and compile time."
+          ja: "リクエストごとのクエリと時間を表示し、N+1 クエリがあればテストを失敗させます。ネイティブビルドのサイズとコンパイル時間も計測できます。"
         needs: null
       }
     ]
