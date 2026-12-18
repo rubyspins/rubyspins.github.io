@@ -54,11 +54,11 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、CSRF、CORS、Argon2id パスワード、フォーム、フラッシュ、i18n、事前コンパイル ERB。"
+          body: "署名クッキー／SQLite セッション、CSRF、CORS、Argon2id パスワード、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
-          body: "chunked 受信、定数メモリのストリーミング応答、Server-Sent Events、オプトインのスレッドプールに対応。"
+          body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、Server-Sent Events、WebSocket、オプトインのスレッドプールに対応。"
         }
       ]
     start:
@@ -162,7 +162,7 @@ export PAGES_JA: PagesCopy :=
       features: [
         {
           title: "イミュータブルなデータセット"
-          body: "where / exclude / select / order / joins / limit / insert / update / delete を宣言的に連結。"
+          body: "where / exclude / select / order / joins / 列の式 / limit / insert / update / delete を宣言的に連結。"
         }
         {
           title: "バイナリ組み込みマイグレーション"
