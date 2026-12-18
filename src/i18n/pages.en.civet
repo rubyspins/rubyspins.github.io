@@ -53,11 +53,11 @@ export PAGES_EN :=
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms, flash, i18n, and precompiled ERB."
+          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms that can PUT, PATCH and DELETE, flash, i18n, and precompiled ERB."
         }
         {
           title: "Streaming, SSE & thread pools"
-          body: "Chunked request decoding, constant-memory streaming responses, Server-Sent Events, and opt-in worker threads."
+          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, Server-Sent Events, WebSockets, and opt-in worker threads."
         }
       ]
     start:
@@ -161,7 +161,7 @@ export PAGES_EN :=
       features: [
         {
           title: "Immutable chainable datasets"
-          body: "Compose where, exclude, select, order, joins, aggregates, limit, insert, update, and delete cleanly."
+          body: "Compose where, exclude, select, order, joins, aggregates, column expressions, limit, insert, update, and delete cleanly."
         }
         {
           title: "Compiled-in migrations"
