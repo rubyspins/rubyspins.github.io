@@ -16,8 +16,8 @@
   },
   "spin-off": {
     "repo": "spinoff",
-    "version": "0.9.1",
-    "tag": "v0.9.1"
+    "version": "0.10.0",
+    "tag": "v0.10.0"
   },
   "spin-profiler": {
     "repo": "spin-profiler",
@@ -26,9 +26,9 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.9.1",
-    "tag": "v0.9.1",
-    "spinel": "a4164a094c807d12bd9dbe0180b33fbdd994b3f8"
+    "version": "0.10.0",
+    "tag": "v0.10.0",
+    "spinel": "4179478788f298873e8206d07c503f664bd90723"
   },
   "spin-solid": {
     "repo": "spin-solid",
