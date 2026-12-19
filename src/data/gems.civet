@@ -119,6 +119,21 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
     ]
   }
+  {
+    id: "test"
+    title: { en: "Test", ja: "テスト" }
+    gems: [
+      {
+        gem: "spin-spec"
+        name: "spin-spec"
+        repo: repo "spin-spec"
+        text:
+          en: "RSpec-style describe and it specs that also run as a native binary."
+          ja: "RSpec 風の describe / it で書くテスト。ネイティブバイナリとしても実行できます。"
+        needs: null
+      }
+    ]
+  }
 ]
 
 export GEM_KITS: readonly GemKit[] := [
@@ -141,7 +156,7 @@ export ALL_GEMS: readonly GemEntry[] := GEM_GROUPS.flatMap &.gems
 export GEMS_COPY :=
   en:
     metaTitle: "Ruby Spins gems — Ruby building blocks"
-    metaDesc: "Every Ruby Spins gem: web, database, cache, file storage, background jobs, profiling and frontend. Use one or combine them."
+    metaDesc: "Every Ruby Spins gem: web, database, cache, file storage, background jobs, profiling, testing and frontend. Use one or combine them."
     title: "Ruby building blocks"
     lead: "Small gems that fit together. Use one, or combine the ones you need. They work with CRuby and Spinel."
     kitsTitle: "Start with a set"
@@ -152,7 +167,7 @@ export GEMS_COPY :=
     newGemLink: "Open the template"
   ja:
     metaTitle: "Ruby Spins の gem 一覧 — Ruby の部品"
-    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、計測、フロントエンド。単体でも組み合わせても使えます。"
+    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、計測、テスト、フロントエンド。単体でも組み合わせても使えます。"
     title: "組み合わせて使う Ruby の部品"
     lead: "ぴったり組み合わさる小さな gem。1 つだけでも、必要なものを組み合わせても使えます。CRuby と Spinel に対応しています。"
     kitsTitle: "組み合わせの例"
