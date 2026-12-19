@@ -53,7 +53,7 @@ export PAGES_EN :=
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms that can PUT, PATCH and DELETE, flash, i18n, and precompiled ERB."
+          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"
@@ -112,7 +112,7 @@ export PAGES_EN :=
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, and Sinatra/Roda comparison." }
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, and Sinatra/Roda comparison." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
