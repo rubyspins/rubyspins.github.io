@@ -50,7 +50,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "型付きルートと明確な API"
-          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、フィルタ、JSON 自動返却。"
+          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、フィルタ、リクエスト単位のメモ化、JSON 自動返却。"
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
@@ -58,7 +58,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
-          body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、Server-Sent Events、WebSocket、オプトインのスレッドプールに対応。"
+          body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、フィンガープリント付きファイルのメモリからの gzip 配信、Server-Sent Events、WebSocket、オプトインのスレッドプールに対応。"
         }
       ]
     start:
