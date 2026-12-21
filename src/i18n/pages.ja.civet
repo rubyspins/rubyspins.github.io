@@ -163,12 +163,12 @@ export PAGES_JA: PagesCopy :=
       originTitle: "Sequel の履歴をそのまま引き継ぐ"
       originBody: "Spin Road 開発中に Sequel 本体の Spinel 移植が現実的でないと分かり、Spinoff が生まれました。マイグレーターは Sequel の schema_info テーブルをそのまま引き継げるため、既存の SQLite データベースから無理なく移行できます。"
       quickstartTitle: "30 秒クイックスタート"
-      quickstartLead: "メタプログラミングなし。SQL ごとにプリペアドステートメントを再利用し、値はすべて ? プレースホルダで安全にバインドします。"
+      quickstartLead: "メタプログラミングなし。SQL ごとにプリペアドステートメントを再利用し（接続ごとに最大 256 件）、値はすべて ? プレースホルダで安全にバインドします。"
       featuresTitle: "主な機能"
       features: [
         {
           title: "イミュータブルなデータセット"
-          body: "where / exclude / select / order / joins / 列の式 / limit / insert / update / delete を宣言的に連結。"
+          body: "where / exclude / select / order / joins / 列の式 / limit / insert / update / delete を宣言的に連結。よく使うクエリは一度だけ組み立て、どの接続でも実行できます。"
         }
         {
           title: "バイナリ組み込みマイグレーション"

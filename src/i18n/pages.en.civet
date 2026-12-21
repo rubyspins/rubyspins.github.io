@@ -163,12 +163,12 @@ export PAGES_EN :=
       originTitle: "Built to continue Sequel's history"
       originBody: "Spinoff grew out of Spin Road when porting Sequel to Spinel proved impractical. Its migrator preserves Sequel's schema_info table so an existing SQLite database migrated with Sequel can carry on right where it left off."
       quickstartTitle: "30-second Quick Start"
-      quickstartLead: "Zero metaprogramming, prepared statements reused per SQL text, and every value bound via ? placeholders."
+      quickstartLead: "Zero metaprogramming, prepared statements reused per SQL text (up to 256 per connection), and every value bound via ? placeholders."
       featuresTitle: "What's built in"
       features: [
         {
           title: "Immutable chainable datasets"
-          body: "Compose where, exclude, select, order, joins, aggregates, column expressions, limit, insert, update, and delete cleanly."
+          body: "Compose where, exclude, select, order, joins, aggregates, column expressions, limit, insert, update, and delete cleanly. Build a frequent query once and run it on any connection."
         }
         {
           title: "Compiled-in migrations"
