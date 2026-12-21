@@ -1,6 +1,6 @@
 # Shared visual assets, code snippets, and doc link targets for Spin Road and Spinoff pages.
 { LINKS } from ./links.civet
-{ VERSIONS } from ./versions.civet
+{ VERSIONS, gemReleased } from ./versions.civet
 type { ProjectSlug } from ../domain/routes.civet
 
 export interface CodeSnippetSpec
@@ -25,6 +25,16 @@ export interface ProjectVisualSpec
   quickstartInstall: CodeSnippetSpec
   quickstartCode: CodeSnippetSpec
   tutorialSnippets: readonly CodeSnippetSpec[]
+
+REACT_TUTORIAL: CodeSnippetSpec :=
+  caption: "Terminal"
+  language: "shell"
+  code: """
+    gem install spin-road spin-react
+    road new react_store --frontend react
+    cd react_store
+    road spin-up
+  """
 
 export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
   road:
@@ -144,6 +154,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           build/bookstore migrate && PORT=8080 build/bookstore serve
         """
       }
+      ...(if gemReleased("spin-react") then [REACT_TUTORIAL] else [])
     ]
   spinoff:
     slug: "spinoff"

@@ -1,5 +1,7 @@
 # English copy catalog for Spin Road and Spinoff dedicated pages.
 
+{ gemReleased } from ../data/versions.civet
+
 export PAGES_EN :=
   subnav:
     overview: "Overview"
@@ -95,7 +97,12 @@ export PAGES_EN :=
           title: "Test and ship a single native binary"
           body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable."
         }
-      ]
+        {
+          id: "react"
+          title: "Generate a React frontend"
+          body: "Install spin-react to scaffold a Road API with a React + Civet frontend. Use spin-react init to connect an existing Vite React project."
+        }
+      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · Documentation"
       title: "Spin Road Docs"

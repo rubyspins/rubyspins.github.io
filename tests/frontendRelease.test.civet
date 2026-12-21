@@ -1,0 +1,36 @@
+{ describe, expect, it, vi } from vitest
+
+interface Release
+  repo: string
+  version: string
+  tag: string
+
+vi.mock "../src/data/releases.json", async (importOriginal) =>
+  actual = await importOriginal<{ default: Record<string, Release> }>()
+  example = actual.default["spin-solid"]!
+  {
+    default: {
+      ...actual.default
+      "spin-frontend": { ...example, repo: "spin-frontend" }
+      "spin-react": { ...example, repo: "spin-react" }
+    }
+  }
+
+{ ALL_GEMS, GEM_KITS } from ../src/data/gems.civet
+{ API_GEMS } from ../src/data/apiGems.civet
+{ PROJECT_SPECS } from ../src/data/projectPages.civet
+{ pagesCopyFor } from ../src/i18n/pages.civet
+
+describe "frontend gems after release sync", =>
+  it "exposes the gem cards, React kit, API pages and paired tutorial", =>
+    for name of ["spin-react", "spin-frontend"]
+      expect(ALL_GEMS.find(&.gem is name)?.text.en).toBeTruthy()
+      expect(ALL_GEMS.find(&.gem is name)?.text.ja).toBeTruthy()
+      expect(API_GEMS.find(&.gem is name)?.tag).toBeTruthy()
+    expect(GEM_KITS.some &.gems.includes("spin-react")).toBe yes
+    snippets = PROJECT_SPECS.road.tutorialSnippets
+    for locale of ["en", "ja"] as const
+      steps = pagesCopyFor(locale).road.start.steps
+      expect(steps.length).toBe snippets.length
+      expect(steps.at(-1)?.id).toBe "react"
+    expect(snippets.at(-1)?.code).toContain "road new react_store --frontend react"
