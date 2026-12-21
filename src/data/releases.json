@@ -31,14 +31,14 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.10.0",
-    "tag": "v0.10.0",
-    "spinel": "4179478788f298873e8206d07c503f664bd90723"
+    "version": "0.11.0",
+    "tag": "v0.11.0",
+    "spinel": "73b9ab8a388d8026da09d7ee8c20d0b8810f894e"
   },
   "spin-solid": {
     "repo": "spin-solid",
-    "version": "0.1.1",
-    "tag": "v0.1.1"
+    "version": "0.1.2",
+    "tag": "v0.1.2"
   },
   "spin-spec": {
     "repo": "spin-spec",
