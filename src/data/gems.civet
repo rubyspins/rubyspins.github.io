@@ -60,6 +60,24 @@ export GEM_GROUPS: readonly GemGroup[] := [
           ja: "Ruby のロジックをブラウザ用にコンパイル。TypeScript の型定義も生成します。"
         needs: null
       }
+      {
+        gem: "spin-unfurl"
+        name: "spin-unfurl"
+        repo: repo "spin-unfurl"
+        text:
+          en: "Link previews from a page's OpenGraph tags, fetched from public addresses only."
+          ja: "ページの OpenGraph タグからリンクプレビューを作成。公開アドレスからのみ取得します。"
+        needs: null
+      }
+      {
+        gem: "spin-webpush"
+        name: "spin-webpush"
+        repo: repo "spin-webpush"
+        text:
+          en: "Web Push notifications, with VAPID signing and encrypted payloads."
+          ja: "Web Push 通知。VAPID 署名と暗号化したペイロードに対応。"
+        needs: null
+      }
     ]
   }
   {
@@ -91,6 +109,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         text:
           en: "Streamed file uploads and downloads, on local disk or an S3-compatible store."
           ja: "ローカルディスクまたは S3 互換ストレージへの、ストリーミングによるファイル保存と取得。"
+        needs: null
+      }
+      {
+        gem: "spin-memo"
+        name: "spin-memo"
+        repo: repo "spin-memo"
+        text:
+          en: "Bounded in-process caches that empty when your data's version moves."
+          ja: "上限付きのプロセス内キャッシュ。データのバージョンが変わると空になります。"
         needs: null
       }
     ]
@@ -156,7 +183,7 @@ export ALL_GEMS: readonly GemEntry[] := GEM_GROUPS.flatMap &.gems
 export GEMS_COPY :=
   en:
     metaTitle: "Ruby Spins gems — Ruby building blocks"
-    metaDesc: "Every Ruby Spins gem: web, database, cache, file storage, background jobs, profiling, testing and frontend. Use one or combine them."
+    metaDesc: "Every Ruby Spins gem: web, database, caches, file storage, background jobs, link previews, push notifications, profiling, testing and frontend. Use one or combine them."
     title: "Ruby building blocks"
     lead: "Small gems that fit together. Use one, or combine the ones you need. They work with CRuby and Spinel."
     kitsTitle: "Start with a set"
@@ -167,7 +194,7 @@ export GEMS_COPY :=
     newGemLink: "Open the template"
   ja:
     metaTitle: "Ruby Spins の gem 一覧 — Ruby の部品"
-    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、計測、テスト、フロントエンド。単体でも組み合わせても使えます。"
+    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、リンクプレビュー、プッシュ通知、計測、テスト、フロントエンド。単体でも組み合わせても使えます。"
     title: "組み合わせて使う Ruby の部品"
     lead: "ぴったり組み合わさる小さな gem。1 つだけでも、必要なものを組み合わせても使えます。CRuby と Spinel に対応しています。"
     kitsTitle: "組み合わせの例"
