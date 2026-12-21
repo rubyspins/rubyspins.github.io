@@ -22,6 +22,9 @@ const getJson = async (url, headers = {}) => {
   if (!res.ok) throw new Error(`${res.status} ${url}`)
   return res.json()
 }
+// RubyGems' CDN serves replies up to an hour old, so a gem just released looks missing or behind.
+// A query of its own per run gets a fresh one; a no-cache header doesn't.
+const rubygems = (path) => getJson(`https://rubygems.org/api/v1/${path}?t=${Date.now()}`)
 const github = (path) =>
   getJson(`https://api.github.com/${path}`, {
     accept: "application/vnd.github+json",
@@ -37,10 +40,10 @@ const repoOf = (info) => {
 const current = JSON.parse(readFileSync(FILE, "utf8"))
 
 // Our gems: the ones already listed, plus any other gem their owners publish from the org.
-const owners = (await getJson(`https://rubygems.org/api/v1/gems/${Object.keys(current)[0]}/owners.json`)) ?? []
+const owners = (await rubygems(`gems/${Object.keys(current)[0]}/owners.json`)) ?? []
 const names = new Set(Object.keys(current))
 for (const owner of owners) {
-  const gems = (await getJson(`https://rubygems.org/api/v1/owners/${owner.handle}/gems.json`)) ?? []
+  const gems = (await rubygems(`owners/${owner.handle}/gems.json`)) ?? []
   for (const info of gems) if (repoOf(info)) names.add(info.name)
 }
 
@@ -48,7 +51,7 @@ const next = {}
 const changes = []
 const warnings = []
 for (const name of [...names].sort()) {
-  const info = await getJson(`https://rubygems.org/api/v1/gems/${name}.json`)
+  const info = await rubygems(`gems/${name}.json`)
   if (!info) {
     warnings.push(`\`${name}\` is listed but not on RubyGems.`)
     next[name] = current[name]

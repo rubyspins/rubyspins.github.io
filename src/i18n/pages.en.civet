@@ -51,15 +51,15 @@ export PAGES_EN :=
         }
         {
           title: "Typed routes & structured APIs"
-          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, JSON returns, and optional formats."
+          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, per-request memos, JSON returns, and optional formats."
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms that can PUT, PATCH and DELETE, flash, i18n, and precompiled ERB."
+          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, same-origin CSRF, CORS, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"
-          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, Server-Sent Events, WebSockets, and opt-in worker threads."
+          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, fingerprinted files served gzipped from memory, Server-Sent Events, WebSockets (with opt-in Action Cable), and opt-in worker threads."
         }
       ]
     start:
@@ -119,7 +119,7 @@ export PAGES_EN :=
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, and Sinatra/Roda comparison." }
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, cached GETs on the event loop with explicit access checks, and Sinatra/Roda comparison." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
