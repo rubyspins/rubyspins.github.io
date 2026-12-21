@@ -1,5 +1,6 @@
 # Japanese copy catalog for Spin Road and Spinoff dedicated pages (/ja/).
 type { PagesCopy } from ./pages.civet
+{ gemReleased } from ../data/versions.civet
 
 export PAGES_JA: PagesCopy :=
   subnav:
@@ -96,7 +97,12 @@ export PAGES_JA: PagesCopy :=
           title: "テストして単一ネイティブバイナリをビルドする"
           body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。"
         }
-      ]
+        {
+          id: "react"
+          title: "React フロントエンドを生成する"
+          body: "spin-react で Road API と React + Civet のフロントエンドを生成できます。既存の Vite React プロジェクトには spin-react init で接続できます。"
+        }
+      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · ドキュメント"
       title: "Spin Road ドキュメント"

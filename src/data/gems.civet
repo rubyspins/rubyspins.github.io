@@ -1,6 +1,7 @@
 # Every released Ruby Spins gem, in one place: the /gems/ page and its tests read from here.
 # Add a gem once it is on RubyGems.
 { REPO_ORG } from ./links.civet
+{ gemReleased } from ./versions.civet
 
 export interface LocalText
   en: string
@@ -49,6 +50,24 @@ export GEM_GROUPS: readonly GemGroup[] := [
         text:
           en: "Generates a Solid 2 + Civet frontend, for a Road app or on its own."
           ja: "Solid 2 + Civet のフロントエンドを生成。Road アプリにも単体でも使えます。"
+        needs: null
+      }
+      {
+        gem: "spin-react"
+        name: "spin-react"
+        repo: repo "spin-react"
+        text:
+          en: "Generates a React + Civet frontend and connects existing React apps to Road."
+          ja: "React + Civet のフロントエンドを生成し、既存の React アプリを Road に接続します。"
+        needs: null
+      }
+      {
+        gem: "spin-frontend"
+        name: "spin-frontend"
+        repo: repo "spin-frontend"
+        text:
+          en: "Shared project generation and adoption tools for frontend starter gems."
+          ja: "フロントエンド用スターター gem の生成・既存プロジェクトへの導入処理を共通化します。"
         needs: null
       }
       {
@@ -161,7 +180,10 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
     ]
   }
-]
+].map (group) => ({
+  ...group
+  gems: group.gems.filter (entry) => not ["spin-react", "spin-frontend"].includes(entry.gem) or gemReleased(entry.gem)
+})
 
 export GEM_KITS: readonly GemKit[] := [
   {
@@ -169,14 +191,18 @@ export GEM_KITS: readonly GemKit[] := [
     gems: ["spin-road", "spin-off"]
   }
   {
-    title: { en: "Full-stack app", ja: "フルスタックアプリ" }
+    title: { en: "Full-stack app with Solid", ja: "Solid のフルスタックアプリ" }
     gems: ["spin-road", "spin-off", "spin-solid"]
+  }
+  {
+    title: { en: "Full-stack app with React", ja: "React のフルスタックアプリ" }
+    gems: ["spin-road", "spin-off", "spin-react"]
   }
   {
     title: { en: "App with uploads and background work", ja: "アップロードとバックグラウンド処理のあるアプリ" }
     gems: ["spin-road", "spin-off", "spin-storage", "spin-jobs"]
   }
-]
+].filter (kit) => not kit.gems.includes("spin-react") or gemReleased("spin-react")
 
 export ALL_GEMS: readonly GemEntry[] := GEM_GROUPS.flatMap &.gems
 
