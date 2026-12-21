@@ -55,7 +55,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、CSRF、CORS、Argon2id パスワード、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
+          body: "署名クッキー／SQLite セッション、用途別署名トークン、同一オリジン CSRF、CORS、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"

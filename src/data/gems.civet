@@ -126,8 +126,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-storage"
         repo: repo "spin-storage"
         text:
-          en: "Streamed file uploads and downloads, on local disk or an S3-compatible store."
-          ja: "ローカルディスクまたは S3 互換ストレージへの、ストリーミングによるファイル保存と取得。"
+          en: "Streamed file storage on disk or S3, plus MIME sniffing, size helpers, and opt-in libvips media and video/PDF previews."
+          ja: "ローカルディスクまたは S3 互換ストレージへのストリーミング保存に加え、MIME 判定、サイズ変換、オプトインの libvips 画像処理・動画／PDF プレビューを提供。"
         needs: null
       }
       {
@@ -150,8 +150,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-jobs"
         repo: repo "spin-jobs"
         text:
-          en: "Background jobs that commit in the same transaction as your data."
-          ja: "データと同じトランザクションでコミットされるバックグラウンドジョブ。"
+          en: "Background jobs that commit in the same transaction as your data, with bounded worker drain passes."
+          ja: "データと同じトランザクションでコミットされるバックグラウンドジョブ。上限付きのワーカー定期実行にも対応。"
         needs: NEEDS_SPINOFF
       }
       {

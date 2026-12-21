@@ -55,7 +55,7 @@ export PAGES_EN :=
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that empties when the data changes."
+          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, same-origin CSRF, CORS, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"
