@@ -119,7 +119,7 @@ export PAGES_JA: PagesCopy :=
         {
           title: "Web フレームワーク基礎"
           items: [
-            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、Sinatra/Roda 比較。" }
+            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、アクセス権を確認してイベントループで返す GET キャッシュ、Sinatra/Roda 比較。" }
             { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名クッキーと SQLite セッションの選択、ログイン時ローテーション、失効、CSRF 対策。" }
             { docKey: "road-examples", title: "サンプルアプリ集", summary: "スターター、installed ペア、掲示板 PoC、トランザクション Outbox の実装例。" }
           ]
