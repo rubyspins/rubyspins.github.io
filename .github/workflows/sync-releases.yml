@@ -23,15 +23,15 @@ jobs:
       BRANCH: chore/sync-releases
     steps:
       - id: app
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.RELEASE_SYNC_APP_ID }}
           private-key: ${{ secrets.RELEASE_SYNC_APP_KEY }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           token: ${{ steps.app.outputs.token }}
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Open or update the sync PR
