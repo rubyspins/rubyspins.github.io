@@ -59,7 +59,7 @@ export PAGES_EN :=
         }
         {
           title: "Streaming, SSE & thread pools"
-          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, fingerprinted files served gzipped from memory, Server-Sent Events, WebSockets, and opt-in worker threads."
+          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, fingerprinted files served gzipped from memory, Server-Sent Events, WebSockets (with opt-in Action Cable), and opt-in worker threads."
         }
       ]
     start:

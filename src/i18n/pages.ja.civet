@@ -59,7 +59,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
-          body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、フィンガープリント付きファイルのメモリからの gzip 配信、Server-Sent Events、WebSocket、オプトインのスレッドプールに対応。"
+          body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、フィンガープリント付きファイルのメモリからの gzip 配信、Server-Sent Events、WebSocket（オプトインの Action Cable 対応）、オプトインのスレッドプールに対応。"
         }
       ]
     start:
