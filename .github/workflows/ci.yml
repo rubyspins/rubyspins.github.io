@@ -12,8 +12,8 @@ jobs:
   releases:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Fail if a gem release is missing from the site
@@ -24,11 +24,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
         with:
           version: 12.9.1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: pnpm
@@ -38,7 +38,7 @@ jobs:
           bundler-cache: true
       - run: pnpm install --frozen-lockfile
       - run: bin/test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: built-dist
           path: dist
@@ -47,14 +47,14 @@ jobs:
     needs: verify
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Use the Spinel commit the displayed Road release pins
         run: echo "SPINEL_SHA=$(node -p 'require("./src/data/releases.json")["spin-road"].spinel')" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: built-dist
           path: dist
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - uses: ruby/setup-ruby@v1
@@ -64,7 +64,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev libffi-dev pkg-config
       - name: Cache pinned Spinel build
         id: spinel-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/spinel-pin
           key: spinel-${{ runner.os }}-${{ env.SPINEL_SHA }}
