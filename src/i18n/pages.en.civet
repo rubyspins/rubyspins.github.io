@@ -51,7 +51,7 @@ export PAGES_EN :=
         }
         {
           title: "Typed routes & structured APIs"
-          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, JSON returns, and optional formats."
+          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, per-request memos, JSON returns, and optional formats."
         }
         {
           title: "Opt-in web batteries"
@@ -59,7 +59,7 @@ export PAGES_EN :=
         }
         {
           title: "Streaming, SSE & thread pools"
-          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, Server-Sent Events, WebSockets, and opt-in worker threads."
+          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, fingerprinted files served gzipped from memory, Server-Sent Events, WebSockets, and opt-in worker threads."
         }
       ]
     start:
