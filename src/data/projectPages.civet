@@ -226,11 +226,13 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "queries.rb"
         language: "ruby"
         code: """
+          require "spinoff/sql" # SQL is a shorter name for Spinoff
+
           items = DB[:items]
 
           # Immutable, chainable datasets with bound ? placeholders
           active = items.where(status: "active").exclude(price: nil)
-          top = active.where("price >= ?", 100).order(Spinoff.desc(:price)).limit(10).all
+          top = active.where(SQL[:price] >= 100).order(SQL.desc(:price)).limit(10).all
           by_ids = items.where(id: [1, 2, 3]).select(:id, :name).all
           total = active.count
         """
