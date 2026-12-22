@@ -150,13 +150,13 @@ export PAGES_JA: PagesCopy :=
     name: "Spinoff"
     meta:
       overviewTitle: "Spinoff — CRuby と Spinel で動く Sequel 風データベースツールキット"
-      overviewDesc: "イミュータブルなチェーン式データセット、? バインドのプリペアドクエリ、バイナリ組み込みマイグレーション、型付きモデルを素直な Ruby で提供。"
+      overviewDesc: "SQLite と PostgreSQL に対応。イミュータブルなチェーン式データセット、? バインドのプリペアドクエリ、バイナリ組み込みマイグレーション、型付きモデルを素直な Ruby で提供。"
       startTitle: "Spinoff 入門 — クイックスタート＆ミニチュートリアル"
       startDesc: "Spinoff を順を追って学ぶ：spin-off 導入、組み込みマイグレーション、データセット検索、トランザクション、モデル定義、Spinel ネイティブビルド。"
       docsTitle: "Spinoff ドキュメント・ガイド一覧"
-      docsDesc: "Spinoff のガイドとリファレンス：入門、マイグレーション、バックアップ復旧、マルチプロセス SQLite 並行制御、Sequel からの移行、ランタイム契約。"
+      docsDesc: "Spinoff のガイドとリファレンス：入門、マイグレーション、バックアップ復旧、マルチプロセス SQLite 並行制御、PostgreSQL、Sequel からの移行、ランタイム契約。"
     overview:
-      eyebrow: "SQLite ツールキット · CRuby & Spinel"
+      eyebrow: "SQLite & PostgreSQL · CRuby & Spinel"
       lead: "Sequel 風のデータセット、モデル、マイグレーションを素の Ruby で。CRuby でも Spinel のネイティブバイナリでも動きます。"
       aboutTitle: "Spinoff について"
       aboutBody: "Spinoff は Sequel のフォークではなくコードを共有しません。Sequel の扱いやすいチェーン式データセット API の形を保ちつつメタプログラミングを排しているため、同じデータベースコードが CRuby でも Spinel のネイティブバイナリでもそのまま動きます。Spin Road とも単体でも利用できます。"
@@ -182,6 +182,10 @@ export PAGES_JA: PagesCopy :=
           title: "オプトインの型付きモデル"
           body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、スキーマ差分チェックにも対応。"
         }
+        {
+          title: "必要なときに PostgreSQL"
+          body: "spinoff/postgres を読み込めば、同じデータセット・マイグレーション・モデルに加えて、配列、jsonb、行ロック、スキーマ、LISTEN/NOTIFY を使えます。"
+        }
       ]
     start:
       eyebrow: "Spinoff · チュートリアル"
@@ -201,7 +205,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "datasets"
           title: "イミュータブルなデータセットで検索する"
-          body: "条件・除外・並び替え・件数制限をチェーンできます。すべての値は SQLite の ? プレースホルダでバインドされます。"
+          body: "条件・除外・並び替え・件数制限をチェーンできます。すべての値は ? プレースホルダでバインドされます。"
         }
         {
           id: "transactions"
@@ -222,7 +226,7 @@ export PAGES_JA: PagesCopy :=
     docs:
       eyebrow: "Spinoff · ドキュメント"
       title: "Spinoff ドキュメント"
-      lead: "最初のデータセットとマイグレーションから、複数プロセス並行制御と復旧ランブックまでを整理しています。"
+      lead: "SQLite と PostgreSQL のガイドです。最初のデータセットとマイグレーションから、複数プロセス並行制御と復旧ランブックまでを整理しています。"
       categories: [
         {
           title: "まずここから"
@@ -243,13 +247,14 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "spinoff-connections", title: "接続設定と fork 安全性", summary: "WAL モード、busy タイムアウト、外部キー制約、fork 時の注意点。" }
             { docKey: "spinoff-concurrency", title: "複数プロセスからの SQLite 利用", summary: "busy エラーの扱い、上限付き待機、カーソル管理、リトライ設計。" }
+            { docKey: "spinoff-postgres", title: "PostgreSQL", summary: "配列、jsonb、行ロック、スキーマ、通知、SQLite からの移行時の注意点。" }
             { docKey: "spinoff-recovery", title: "アップグレードとリストア手順", summary: "書き込み凍結、失敗時のバックアップ復旧、安全なバイナリロールバック手順。" }
           ]
         }
         {
           title: "リファレンスと契約"
           items: [
-            { docKey: "spinoff-contract", title: "ランタイム契約", summary: "CRuby・ネイティブ FFI・バンドル SQLite の対応マトリクスと計測フック仕様。" }
+            { docKey: "spinoff-contract", title: "ランタイム契約", summary: "CRuby・ネイティブ FFI・バンドル SQLite・PostgreSQL の対応マトリクスと計測フック仕様。" }
             { docKey: "spinoff-developing", title: "Spinoff の開発ガイド", summary: "コンパイラ互換ルール、CRuby テスト、2 ドライバのネイティブプローブ実行方法。" }
           ]
         }
@@ -257,6 +262,7 @@ export PAGES_JA: PagesCopy :=
       howTos: [
         { docKey: "spinoff-sequel", title: "既存の Sequel アプリを移行したい", summary: "既存の schema_info を保ったまま Sequel のデータセットを Spinoff へ書き換える。" }
         { docKey: "spinoff-concurrency", title: "ワーカー間の SQLITE_BUSY を防ぎたい", summary: "WAL モード、immediate トランザクション、上限付き待機を組み合わせる。" }
+        { docKey: "spinoff-postgres", title: "SQLite から PostgreSQL へ移行したい", summary: "同時書き込み、ID シーケンス、upsert、日時の扱いの違いを確認する。" }
         { docKey: "spinoff-recovery", title: "デプロイ前に安全にバックアップ＆復旧したい", summary: "検証済みのオンラインバックアップとロールバック手順を使う。" }
         { docKey: "spinoff-models", title: "CI でモデルとスキーマのズレを検知したい", summary: "マイグレーション済み DB に対して Spinoff::ModelEmitter の検査を実行する。" }
       ]

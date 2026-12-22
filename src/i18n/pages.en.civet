@@ -150,13 +150,13 @@ export PAGES_EN :=
     name: "Spinoff"
     meta:
       overviewTitle: "Spinoff — Sequel-like datasets for CRuby and Spinel"
-      overviewDesc: "Immutable chainable SQLite datasets, prepared ? bindings, compiled-in migrations, and typed models in plain Ruby for CRuby and native Spinel binaries."
+      overviewDesc: "Immutable chainable datasets on SQLite and PostgreSQL, prepared ? bindings, compiled-in migrations, and typed models in plain Ruby for CRuby and native Spinel binaries."
       startTitle: "Start with Spinoff — Quick Start & Small Tutorial"
       startDesc: "Learn Spinoff step by step: install spin-off, run compiled-in migrations, build chainable datasets, use transactions, define models, and compile natively."
       docsTitle: "Spinoff Documentation & How-To Guides"
-      docsDesc: "Guides and reference for Spinoff: getting started, migrations, recovery, multi-process SQLite concurrency, coming from Sequel, and runtime contract."
+      docsDesc: "Guides and reference for Spinoff: getting started, migrations, recovery, multi-process SQLite concurrency, PostgreSQL, coming from Sequel, and runtime contract."
     overview:
-      eyebrow: "SQLite Toolkit · CRuby & Spinel"
+      eyebrow: "SQLite & PostgreSQL · CRuby & Spinel"
       lead: "Sequel-like datasets, models and migrations in plain Ruby, for CRuby and native Spinel binaries."
       aboutTitle: "About Spinoff"
       aboutBody: "Spinoff is not a fork of Sequel and shares no code with it. It keeps the ergonomic, chainable dataset API Ruby developers love while avoiding metaprogramming so the exact same database code runs on CRuby and compiles ahead of time with Spinel—with standalone use or alongside Spin Road."
@@ -182,6 +182,10 @@ export PAGES_EN :=
           title: "Optional typed models"
           body: "Literal Spinoff::Model columns with typed integers, booleans, dates, and optional schema-drift checking."
         }
+        {
+          title: "PostgreSQL when you need it"
+          body: "Opt in with spinoff/postgres for the same datasets, migrations and models, plus arrays, jsonb, row locks, schemas and LISTEN/NOTIFY."
+        }
       ]
     start:
       eyebrow: "Spinoff · Tutorial"
@@ -201,7 +205,7 @@ export PAGES_EN :=
         {
           id: "datasets"
           title: "Query with immutable datasets"
-          body: "Chain filters, exclusions, ordering, and limits. Every parameter binds safely through SQLite ? placeholders."
+          body: "Chain filters, exclusions, ordering, and limits. Every parameter binds safely through ? placeholders."
         }
         {
           id: "transactions"
@@ -222,7 +226,7 @@ export PAGES_EN :=
     docs:
       eyebrow: "Spinoff · Documentation"
       title: "Spinoff Docs"
-      lead: "Practical SQLite guides—from first dataset and migrations to multi-process concurrency and recovery runbooks."
+      lead: "Practical SQLite and PostgreSQL guides—from first dataset and migrations to multi-process concurrency and recovery runbooks."
       categories: [
         {
           title: "Start Here"
@@ -243,13 +247,14 @@ export PAGES_EN :=
           items: [
             { docKey: "spinoff-connections", title: "Opening Connections", summary: "WAL mode, busy timeouts, foreign keys, per-connection pragmas, and fork safety." }
             { docKey: "spinoff-concurrency", title: "Multi-Process SQLite", summary: "Handling busy errors, bounded waits, cursor leasing, and where to retry writes." }
+            { docKey: "spinoff-postgres", title: "PostgreSQL", summary: "Arrays, jsonb, row locks, schemas, notifications, and moving an app from SQLite." }
             { docKey: "spinoff-recovery", title: "Upgrading & Restoring", summary: "Rehearsed backup, write-freeze, failed-upgrade recovery, and safe binary rollback runbook." }
           ]
         }
         {
           title: "Reference & Contract"
           items: [
-            { docKey: "spinoff-contract", title: "Runtime Contract", summary: "Exact driver matrix across CRuby, native FFI, and bundled SQLite, including instrumentation hooks." }
+            { docKey: "spinoff-contract", title: "Runtime Contract", summary: "Exact driver matrix across CRuby, native FFI, bundled SQLite, and PostgreSQL, including instrumentation hooks." }
             { docKey: "spinoff-developing", title: "Developing Spinoff", summary: "Compiler compatibility rules, CRuby tests, and native dual-driver probes." }
           ]
         }
@@ -257,6 +262,7 @@ export PAGES_EN :=
       howTos: [
         { docKey: "spinoff-sequel", title: "Migrate an existing Sequel app", summary: "Keep your existing schema_info table and map Sequel datasets directly to Spinoff." }
         { docKey: "spinoff-concurrency", title: "Prevent SQLITE_BUSY across workers", summary: "Combine WAL mode, immediate transactions, and bounded busy waits." }
+        { docKey: "spinoff-postgres", title: "Move an app from SQLite to PostgreSQL", summary: "What changes: concurrent writers, id sequences, upserts, and times." }
         { docKey: "spinoff-recovery", title: "Safely back up and restore before deploy", summary: "Follow the rehearsed online backup and rollback procedure." }
         { docKey: "spinoff-models", title: "Detect model schema drift in CI", summary: "Run Spinoff::ModelEmitter checks against a migrated SQLite database." }
       ]
