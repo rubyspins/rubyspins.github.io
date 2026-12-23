@@ -26,8 +26,8 @@
   },
   "spin-off": {
     "repo": "spinoff",
-    "version": "0.12.0",
-    "tag": "v0.12.0"
+    "version": "0.12.1",
+    "tag": "v0.12.1"
   },
   "spin-profiler": {
     "repo": "spin-profiler",
