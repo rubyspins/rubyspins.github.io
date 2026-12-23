@@ -164,9 +164,9 @@ try {
           detailsClosed: Boolean(details && !details.hasAttribute("open")),
         }
       })
-      assert(perfCheck.rowCount === 8, `${item.name}: expected 8 benchmark rows, got ${perfCheck.rowCount}`)
-      assert(perfCheck.visibleValues === 8, `${item.name}: expected all 8 benchmark values visible, got ${perfCheck.visibleValues}`)
-      assert(perfCheck.logos === 8, `${item.name}: expected 8 monochrome language SVG logos, got ${perfCheck.logos}`)
+      assert(perfCheck.rowCount === 10, `${item.name}: expected 10 benchmark rows, got ${perfCheck.rowCount}`)
+      assert(perfCheck.visibleValues === 10, `${item.name}: expected all 10 benchmark values visible, got ${perfCheck.visibleValues}`)
+      assert(perfCheck.logos === 10, `${item.name}: expected 10 monochrome language SVG logos, got ${perfCheck.logos}`)
       assert(perfCheck.detailsClosed, `${item.name}: expected methodology details closed by default`)
 
       if (CAPTURE_DIR) {
