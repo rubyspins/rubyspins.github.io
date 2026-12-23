@@ -150,8 +150,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-jobs"
         repo: repo "spin-jobs"
         text:
-          en: "Background jobs that commit in the same transaction as your data, with bounded worker drain passes."
-          ja: "データと同じトランザクションでコミットされるバックグラウンドジョブ。上限付きのワーカー定期実行にも対応。"
+          en: "Background jobs in SQLite or PostgreSQL that commit in the same transaction as your data, with bounded worker drain passes."
+          ja: "SQLite または PostgreSQL で、データと同じトランザクションでコミットされるバックグラウンドジョブ。上限付きのワーカー定期実行にも対応。"
         needs: NEEDS_SPINOFF
       }
       {

@@ -61,10 +61,8 @@ export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
 
         <div .{s.heroMedia}>
           <ThemeBanner
-            darkPng=spec().bannerPng
-            darkWebp=spec().bannerWebp
-            lightPng=spec().bannerLightPng
-            lightWebp=spec().bannerLightWebp
+            png=spec().bannerPng
+            webp=spec().bannerWebp
             loading="eager"
           >
 

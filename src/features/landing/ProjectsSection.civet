@@ -22,13 +22,11 @@ ProjectEmblem = (props: { png: string, webp: string }) =>
       loading="lazy"
     >
 
-ProjectBanner = (props: { darkPng: string, darkWebp: string, lightPng: string, lightWebp: string }) =>
+ProjectBanner = (props: { png: string, webp: string }) =>
   <div .{s.banner}>
     <ThemeBanner
-      darkPng=props.darkPng
-      darkWebp=props.darkWebp
-      lightPng=props.lightPng
-      lightWebp=props.lightWebp
+      png=props.png
+      webp=props.webp
     >
 
 export ProjectsSection = (props: ProjectsSectionProps) =>
@@ -43,10 +41,8 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
       <div .{s.grid}>
         <article .{s.card}>
           <ProjectBanner
-            darkPng="/assets/spin-road-banner.png"
-            darkWebp="/assets/spin-road-banner.webp"
-            lightPng="/assets/spin-road-banner-light.png"
-            lightWebp="/assets/spin-road-banner-light.webp"
+            png="/assets/spin-road-banner.png"
+            webp="/assets/spin-road-banner.webp"
           >
           <div .{s.head}>
             <div .{s.titleGroup}>
@@ -69,10 +65,8 @@ export ProjectsSection = (props: ProjectsSectionProps) =>
 
         <article .{s.card}>
           <ProjectBanner
-            darkPng="/assets/spinoff-banner.png"
-            darkWebp="/assets/spinoff-banner.webp"
-            lightPng="/assets/spinoff-banner-light.png"
-            lightWebp="/assets/spinoff-banner-light.webp"
+            png="/assets/spinoff-banner.png"
+            webp="/assets/spinoff-banner.webp"
           >
           <div .{s.head}>
             <div .{s.titleGroup}>

@@ -1,32 +1,19 @@
 s from ./ThemeBanner.module.sass
 
 export interface ThemeBannerProps
-  darkPng: string
-  darkWebp: string
-  lightPng: string
-  lightWebp: string
+  png: string
+  webp: string
   loading?: "lazy" | "eager"
 
 export ThemeBanner = (props: ThemeBannerProps) =>
   loading = => props.loading ?? "lazy"
 
   <div .{s.root} aria-hidden="true">
-    <picture .{s.dark}>
-      <source srcset=props.darkWebp type="image/webp">
+    <picture .{s.picture}>
+      <source srcset=props.webp type="image/webp">
       <img
         .{s.img}
-        src=props.darkPng
-        alt=""
-        width="1200"
-        height="600"
-        decoding="async"
-        loading=loading()
-      >
-    <picture .{s.light}>
-      <source srcset=props.lightWebp type="image/webp">
-      <img
-        .{s.img}
-        src=props.lightPng
+        src=props.png
         alt=""
         width="1200"
         height="600"

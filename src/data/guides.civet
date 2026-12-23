@@ -31,6 +31,7 @@ export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
     { docKey: "spinoff-sequel", slug: "coming-from-sequel", file: "docs/coming-from-sequel.md" }
     { docKey: "spinoff-migrations", slug: "migrations", file: "docs/migrations.md" }
     { docKey: "spinoff-models", slug: "models", file: "docs/models.md" }
+    { docKey: "spinoff-queries", slug: "queries", file: "docs/queries.md" }
     { docKey: "spinoff-connections", slug: "connections", file: "docs/connections.md" }
     { docKey: "spinoff-concurrency", slug: "concurrency", file: "docs/concurrency.md" }
     { docKey: "spinoff-postgres", slug: "postgres", file: "docs/postgres.md" }
