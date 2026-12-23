@@ -55,7 +55,7 @@ export PAGES_EN :=
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, same-origin CSRF, CORS, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that reuses rendered fragments and empties when the data changes."
+          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, JWTs, same-origin CSRF, CORS, Content-Security-Policy, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that reuses rendered fragments and empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"
@@ -173,7 +173,7 @@ export PAGES_EN :=
       features: [
         {
           title: "Immutable chainable datasets"
-          body: "Compose where, exclude, select, order, joins, aggregates, column expressions, limit, insert, update, and delete cleanly. Build a frequent query once and run it on any connection."
+          body: "Compose where, exclude, select, order, joins, aggregates, column expressions, limit, insert, update, and delete cleanly. Build a frequent query once and run it on any connection, or let the database write its JSON."
         }
         {
           title: "Compiled-in migrations"
@@ -245,7 +245,7 @@ export PAGES_EN :=
           items: [
             { docKey: "spinoff-migrations", title: "Migrations", summary: "Literal migration lists, backups before migrating, rollbacks, and Sequel schema_info compatibility." }
             { docKey: "spinoff-models", title: "Typed Models & Emitter", summary: "Spinoff::Model literal column definitions and Spinoff::ModelEmitter schema-drift checks." }
-            { docKey: "spinoff-queries", title: "Reusable Queries", summary: "Build a frequent query once, then run it on any connection with new values or a list of any length." }
+            { docKey: "spinoff-queries", title: "Reusable Queries", summary: "Build a frequent query once, then run it on any connection with new values, a list of any length, or as JSON the database writes." }
           ]
         }
         {
