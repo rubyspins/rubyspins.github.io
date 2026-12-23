@@ -13,7 +13,7 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { name: "Less is better.", level: 2 }).toBeInTheDocument()
     expect(getByRole "heading", { name: "Strength in numbers.", level: 2 }).toBeInTheDocument()
     expect(getByText "One chat app. Ten versions. Ruby, Rust and C.").toBeInTheDocument()
-    expect(getByRole "link", { name: "See our Campfire" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-campfire"
+    expect(getByRole "link", { name: "Code and full results" }).toHaveAttribute "href", "https://github.com/rubyspins/benchmarks"
     expect(getByRole "radio", { name: "Open a room" }).toBeChecked()
     perfRows = container.querySelectorAll "#performance li"
     expect(perfRows.length).toBe 10
@@ -70,7 +70,7 @@ describe "Bilingual minimalist landing page", =>
     expect(getByRole "heading", { name: "数字が語る強さ。", level: 2 }).toBeInTheDocument()
     expect(getByText "1 つのチャットアプリ。10 通りの実装。Ruby、Rust、C。").toBeInTheDocument()
     expect(getByText "速いアプリは完成したページをメモリに保持します。それをどれだけ速く返せるかの比較です。").toBeInTheDocument()
-    expect(getByRole "link", { name: "Road 版 Campfire を見る" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-campfire"
+    expect(getByRole "link", { name: "コードと全結果" }).toHaveAttribute "href", "https://github.com/rubyspins/benchmarks"
     expect(container.querySelector '[data-testid="methodology-details"]')?.toHaveTextContent "計測方法"
     expect(getByRole "link", { name: "サンプル" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-road/tree/main/examples"
     expect(getByRole "heading", { name: "自分の spin を作る", level: 3 }).toBeInTheDocument()

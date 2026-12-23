@@ -89,7 +89,7 @@ export JA: SiteCopy :=
         note: "アプリの全プロセスの合計です。共有メモリは 1 回だけ数えています。"
     methodologyTitle: "計測方法"
     methodologyBody: "Campfire は 37signals のオープンソースのチャットアプリです。8 vCPU の Vultr サーバーで、同社のテストハーネスに小さな追加をして計測しました。アプリと負荷生成に 4 vCPU ずつ割り当てています。2 回に分けた計 6 ラウンドの中央値で、すべての応答を検証しています。Rust 版と C 版は 37signals による移植です。他の Ruby 版はコミュニティによる移植で、Road 版は私たちがこのアプリ向けに調整しました。言語ではなくアプリ全体の比較です。2026 年 12 月 22 日、Road 0.12 の直前に計測しました。"
-    link: "Road 版 Campfire を見る"
+    link: "コードと全結果"
     languages:
       ruby: "Ruby"
       rust: "Rust"

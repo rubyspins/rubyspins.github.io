@@ -84,6 +84,6 @@ export PerformanceSection = (props: PerformanceSectionProps) =>
             <span>{p().methodologyTitle}
           <p .{s.detailsBody}>{p().methodologyBody}
 
-        <a .{s.link} href=LINKS.campfire rel="noopener noreferrer">
+        <a .{s.link} href=LINKS.benchmarks rel="noopener noreferrer">
           <span>{p().link}
           <ArrowUpRight size=15 aria-hidden="true">

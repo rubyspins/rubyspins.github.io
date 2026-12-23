@@ -88,7 +88,7 @@ export EN :=
         note: "All processes of an app together, with shared memory counted once."
     methodologyTitle: "How we measured"
     methodologyBody: "Campfire is the open-source chat app from 37signals. We ran their own test harness, with small additions, on a Vultr server with 8 vCPUs: four for the app, four for the load. Medians of six rounds in two passes, with every response checked. Rust and C are 37signals' ports. The other Ruby ports are by the community, and we tuned our own for this app. These are whole apps, not languages. Measured on 22 December 2026, just before Road 0.12."
-    link: "See our Campfire"
+    link: "Code and full results"
     languages:
       ruby: "Ruby"
       rust: "Rust"

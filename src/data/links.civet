@@ -47,7 +47,7 @@ export LINKS :=
     issues: `${SPINOFF_REPO}/issues`
     security: `${SPINOFF_REPO}/security`
     ci: `${SPINOFF_REPO}/actions`
-  campfire: `https://github.com/${REPO_ORG}/spin-campfire`
+  benchmarks: `https://github.com/${REPO_ORG}/benchmarks`
   ecosystem:
     gemTemplate: "https://github.com/rubyspins/spin-gem-template"
     spinel: "https://github.com/matz/spinel"
@@ -94,7 +94,7 @@ export function allExternalUrls(): string[]
     LINKS.spinoff.changelog
     LINKS.spinoff.issues
     LINKS.spinoff.security
-    LINKS.campfire
+    LINKS.benchmarks
     LINKS.ecosystem.spinel
     LINKS.ecosystem.gemTemplate
     LINKS.ecosystem.spinelLibraryGuide
