@@ -55,11 +55,15 @@ export PAGES_EN :=
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, same-origin CSRF, CORS, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that empties when the data changes."
+          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, same-origin CSRF, CORS, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that reuses rendered fragments and empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"
           body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, fingerprinted files served gzipped from memory, Server-Sent Events, WebSockets (with opt-in Action Cable), and opt-in worker threads."
+        }
+        {
+          title: "Short paths for quick answers"
+          body: "Run a tiny route on the event loop with on: :loop, and answer cached GETs and kept pages there without routing. On CRuby, add nio4r and idle connections cost the server almost nothing."
         }
       ]
     start:
@@ -119,7 +123,7 @@ export PAGES_EN :=
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, cached GETs on the event loop with explicit access checks, and Sinatra/Roda comparison." }
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
@@ -128,7 +132,7 @@ export PAGES_EN :=
           title: "Production & Operations"
           items: [
             { docKey: "road-deploy-many", title: "Deploying Many Apps", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
-            { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, nginx SSE buffering, and jobs." }
+            { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, open-file limits, nio4r on CRuby, nginx SSE buffering, and jobs." }
             { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
           ]
         }
@@ -144,6 +148,7 @@ export PAGES_EN :=
         { docKey: "road-cli", title: "Scaffold a CRUD resource", summary: "Use road generate resource with typed columns, migrations, routes, and tests." }
         { docKey: "road-sessions", title: "Add login sessions & CSRF", summary: "Switch between signed cookie sessions and revocable SQLite sessions." }
         { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "Keep idle memory around 3.5 MB per app with one binary per service." }
+        { docKey: "road-api", title: "Answer cached pages from the event loop", summary: "Skip routing and the thread pool with cached_get and serve_cached, and check access in the lookup." }
         { docKey: "road-operations", title: "Stream SSE behind nginx", summary: "Configure X-Accel-Buffering and graceful disconnects for Server-Sent Events." }
       ]
   spinoff:
@@ -176,7 +181,7 @@ export PAGES_EN :=
         }
         {
           title: "Safe transactions & cursors"
-          body: "Immediate transactions, savepoints, rollback on break/return/exception, and safe nested query cursors."
+          body: "Immediate transactions, savepoints, rollback on break/return/exception, and safe nested query cursors. Threads can share one writer and one commit, and processes can take turns through a file lock."
         }
         {
           title: "Optional typed models"
@@ -236,6 +241,7 @@ export PAGES_EN :=
           items: [
             { docKey: "spinoff-migrations", title: "Migrations", summary: "Literal migration lists, backups before migrating, rollbacks, and Sequel schema_info compatibility." }
             { docKey: "spinoff-models", title: "Typed Models & Emitter", summary: "Spinoff::Model literal column definitions and Spinoff::ModelEmitter schema-drift checks." }
+            { docKey: "spinoff-queries", title: "Reusable Queries", summary: "Build a frequent query once, then run it on any connection with new values or a list of any length." }
           ]
         }
         {
