@@ -55,7 +55,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、用途別署名トークン、同一オリジン CSRF、CORS、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
+          body: "署名クッキー／SQLite セッション、用途別署名トークン、JWT、同一オリジン CSRF、CORS、Content-Security-Policy、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
@@ -173,7 +173,7 @@ export PAGES_JA: PagesCopy :=
       features: [
         {
           title: "イミュータブルなデータセット"
-          body: "where / exclude / select / order / joins / 列の式 / limit / insert / update / delete を宣言的に連結。よく使うクエリは一度だけ組み立て、どの接続でも実行できます。"
+          body: "where / exclude / select / order / joins / 列の式 / limit / insert / update / delete を宣言的に連結。よく使うクエリは一度だけ組み立て、どの接続でも実行できます。JSON をデータベースに直接書かせることもできます。"
         }
         {
           title: "バイナリ組み込みマイグレーション"
@@ -245,7 +245,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "spinoff-migrations", title: "マイグレーション", summary: "リテラル定義、実行前バックアップ、ロールバック、Sequel schema_info 互換。" }
             { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のリテラルカラム定義とスキーマ差分検出。" }
-            { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うクエリを一度だけ組み立て、値や任意の長さのリストを渡して、どの接続でも実行できます。" }
+            { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うクエリを一度だけ組み立て、値や任意の長さのリストを渡して、どの接続でも実行できます。結果をデータベースが書く JSON として受け取ることもできます。" }
           ]
         }
         {

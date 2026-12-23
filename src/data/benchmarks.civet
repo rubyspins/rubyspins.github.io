@@ -1,11 +1,11 @@
-# Campfire, one chat app in ten versions, measured with Basecamp's harness on 2026-12-22, just before Road 0.12.
+# Campfire, one chat app in ten versions, measured with Basecamp's harness on 2026-12-23 (Road 0.12.0).
 # `bin/site LABEL` in rubyspins/benchmarks prints these rows from one saved run: medians over every
-# round of both passes. Never edit a number or mix two runs. `live` is null where an app could not
-# keep 100 people connected.
+# round of both passes. Never edit a number or mix two runs. `live` is null where 100 separate
+# people could not be signed in or kept connected.
 
 export type BenchmarkLanguage = "ruby" | "rust" | "c"
 export type BenchmarkRuntime = "native" | "cruby"
-export type BenchmarkMetric = "room" | "post" | "live" | "memory"
+export type BenchmarkMetric = "room" | "post" | "live" | "memory" | "code"
 
 export interface BenchmarkRow
   name: string
@@ -16,26 +16,31 @@ export interface BenchmarkRow
   post: number
   live: number | null
   memory: number
+  code: number
 
-export METRICS: BenchmarkMetric[] := ["room", "post", "live", "memory"]
+export METRICS: BenchmarkMetric[] := ["room", "post", "live", "memory", "code"]
+
+# Measures where less is better.
+LESS: BenchmarkMetric[] := ["memory", "code"]
+export lessIsBetter = (metric: BenchmarkMetric) => LESS.includes metric
 
 export BENCHMARK: { rows: BenchmarkRow[] } :=
   rows: [
-    { name: "Spin Road", language: "ruby", runtime: "native", kind: "road", room: 29779, post: 2670, live: 79, memory: 133 }
-    { name: "Spin Road", language: "ruby", runtime: "cruby", kind: "road", room: 30440, post: 2195, live: 69, memory: 226 }
-    { name: "Rust", language: "rust", kind: "other", room: 19226, post: 2289, live: 1369, memory: 113 }
-    { name: "C", language: "c", kind: "other", room: 27864, post: 1987, live: null, memory: 49 }
-    { name: "Rage", language: "ruby", kind: "other", room: 8979, post: 1047, live: 610, memory: 430 }
-    { name: "Ractors", language: "ruby", kind: "other", room: 3883, post: 1321, live: 755, memory: 343 }
-    { name: "Roda on Falcon", language: "ruby", kind: "other", room: 10697, post: 834, live: 270, memory: 362 }
-    { name: "Roda on Puma", language: "ruby", kind: "other", room: 4862, post: 552, live: 25, memory: 547 }
-    { name: "Sinatra", language: "ruby", kind: "other", room: 9662, post: 948, live: 277, memory: 368 }
-    { name: "Rails", language: "ruby", kind: "other", room: 1868, post: 178, live: 123, memory: 835 }
+    { name: "Spin Road", language: "ruby", runtime: "native", kind: "road", room: 35337, post: 3156, live: 646, memory: 133, code: 4826 }
+    { name: "Spin Road", language: "ruby", runtime: "cruby", kind: "road", room: 38264, post: 2617, live: 466, memory: 224, code: 4826 }
+    { name: "Rust", language: "rust", kind: "other", room: 22468, post: 2623, live: 1386, memory: 113, code: 30939 }
+    { name: "C", language: "c", kind: "other", room: 32834, post: 2135, live: null, memory: 49, code: 94651 }
+    { name: "Rage", language: "ruby", kind: "other", room: 10149, post: 1309, live: 498, memory: 456, code: 5720 }
+    { name: "Ractors", language: "ruby", kind: "other", room: 4372, post: 1622, live: 599, memory: 399, code: 14520 }
+    { name: "Roda on Falcon", language: "ruby", kind: "other", room: 12626, post: 1071, live: 180, memory: 422, code: 5715 }
+    { name: "Roda on Puma", language: "ruby", kind: "other", room: 5118, post: 631, live: null, memory: 559, code: 5517 }
+    { name: "Sinatra", language: "ruby", kind: "other", room: 11414, post: 1109, live: 189, memory: 386, code: 5456 }
+    { name: "Rails", language: "ruby", kind: "other", room: 2208, post: 220, live: 133, memory: 835, code: 5510 }
   ]
 
-# The apps that have a number for metric, best first: the least memory, the most of anything else.
+# The apps that have a number for metric, best first.
 export function ranked(metric: BenchmarkMetric): { row: BenchmarkRow, value: number }[]
   found = BENCHMARK.rows.flatMap (row) =>
     value = row[metric]
     value is null ? [] : [{ row, value }]
-  found.sort (a, b) => metric is "memory" ? a.value - b.value : b.value - a.value
+  found.sort (a, b) => lessIsBetter(metric) ? a.value - b.value : b.value - a.value
