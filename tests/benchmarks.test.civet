@@ -1,28 +1,30 @@
 { afterEach, describe, expect, it } from vitest
 { cleanup, render } from @solidjs/testing-library
-{ BENCHMARK } from ../src/data/benchmarks.civet
+{ BENCHMARK, METRICS, ranked } from ../src/data/benchmarks.civet
 { LanguageLogo } from ../src/features/landing/LanguageLogo.civet
 
 afterEach =>
   cleanup()
 
 describe "benchmark data and language logos", =>
-  it "keeps all eight measured implementations in descending order with runtime tags only on Spin Road", =>
-    expect(BENCHMARK.rows).toHaveLength 8
-    expect(BENCHMARK.rows.map &.requests).toEqual [8500, 7264, 3620, 3393, 1350, 1159, 497, 404]
+  it "keeps ten measured apps, tags the runtime only on Spin Road and ranks each measure", =>
+    expect(BENCHMARK.rows).toHaveLength 10
+    road = BENCHMARK.rows.filter &.kind is "road"
+    expect(road.map &.runtime).toEqual ["native", "cruby"]
+    expect(BENCHMARK.rows.filter(&.kind is "other").every (row) => not row.runtime?).toBe yes
+    expect(BENCHMARK.rows.map(&.language).filter (language) => language is not "ruby").toEqual ["rust", "c"]
 
-    roadRows = BENCHMARK.rows.filter &.kind is "road"
-    otherRows = BENCHMARK.rows.filter &.kind is "other"
-    expect(roadRows.map &.runtime).toEqual ["native", "cruby"]
-    expect(otherRows.every (r) => not r.runtime?).toBe yes
-    expect(BENCHMARK.rows.filter(&.language is "rust").map &.name).toEqual ["Axum", "Loco"]
-    expect(BENCHMARK.rows.filter(&.language is "ruby")).toHaveLength 6
+    for metric of METRICS
+      values = ranked(metric).map .value
+      expect(values.every (value) => value > 0).toBe yes
+      expect(values).toEqual [...values].sort (a, b) => metric is "memory" ? a - b : b - a
 
   it "renders monochrome SVG logos with accessible text and tooltip titles", =>
     { container } = render =>
       <div>
         <LanguageLogo language="ruby" label="Ruby">
         <LanguageLogo language="rust" label="Rust">
+        <LanguageLogo language="c" label="C">
 
     rubyBadge = container.querySelector '[data-language="ruby"]'
     rustBadge = container.querySelector '[data-language="rust"]'
@@ -32,3 +34,6 @@ describe "benchmark data and language logos", =>
     expect(rustBadge).toHaveAttribute "title", "Rust"
     expect(rustBadge).toHaveTextContent "Rust"
     expect(rustBadge?.querySelector "svg").toHaveAttribute "aria-hidden", "true"
+    cBadge = container.querySelector '[data-language="c"]'
+    expect(cBadge).toHaveAttribute "title", "C"
+    expect(cBadge?.querySelector "svg").toHaveAttribute "aria-hidden", "true"

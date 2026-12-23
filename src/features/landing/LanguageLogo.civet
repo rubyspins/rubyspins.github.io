@@ -1,4 +1,4 @@
-# Monochrome inline SVG language marks (Ruby gem & Rust gear) for the benchmark chart.
+# Monochrome inline SVG language marks (Ruby gem, Rust gear & C hexagon) for the benchmark chart.
 type { BenchmarkLanguage } from ../../data/benchmarks.civet
 
 export interface LanguageLogoProps
@@ -35,6 +35,26 @@ export LanguageLogo = (props: LanguageLogoProps) =>
           stroke="currentColor"
           stroke-width="1.1"
           stroke-linejoin="round"
+        >
+    else if props.language is "c"
+      <svg
+        viewBox="0 0 16 16"
+        width="15"
+        height="15"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M8 1.3l5.8 3.35v6.7L8 14.7l-5.8-3.35v-6.7L8 1.3Z"
+          stroke="currentColor"
+          stroke-width="1.35"
+          stroke-linejoin="round"
+        >
+        <path
+          d="M10.3 6.3a2.85 2.85 0 1 0 0 3.4"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
         >
     else
       <svg
