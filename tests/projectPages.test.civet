@@ -12,7 +12,6 @@ describe "Dedicated Spin Road and Spinoff pages", =>
     expect(getByRole "heading", { name: 'Why "Spin Road"?', level: 2 }).toBeInTheDocument()
     expect(getByText /blur on the horizon/i).toBeInTheDocument()
     expect(container.querySelector 'img[src="/assets/spin-road-banner.png"]').not.toBeNull()
-    expect(container.querySelector 'img[src="/assets/spin-road-banner-light.png"]').not.toBeNull()
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spin-road/"
     expect(getByRole "link", { name: "Start tutorial" }).toHaveAttribute "href", "/spin-road/start/"
     expect(getByRole "link", { name: "Browse docs" }).toHaveAttribute "href", "/spin-road/docs/"

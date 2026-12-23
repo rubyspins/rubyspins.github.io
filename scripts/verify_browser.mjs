@@ -397,13 +397,13 @@ try {
   await zoomCtx.close()
   console.log("PASS 200% zoom reflow and Kobalte mobile drawer keyboard open/Escape-close")
 
-  // 8. Dedicated Spin Road and Spinoff pages: layout, dark/light banners, full-card click, copy buttons, locale switching, zero WebGL
+  // 8. Dedicated Spin Road and Spinoff pages: layout, transparent banners across themes, full-card click, copy buttons, locale switching, zero WebGL
   const projectRoutes = [
-    { name: "road-overview-1440-dark", path: "/spin-road/", width: 1440, height: 900, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png", hiddenBanner: "/assets/spin-road-banner-light.png" },
-    { name: "road-overview-1440-light", path: "/spin-road/", width: 1440, height: 900, theme: "light", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner-light.png", hiddenBanner: "/assets/spin-road-banner.png" },
-    { name: "road-overview-375-dark", path: "/spin-road/", width: 375, height: 667, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png", hiddenBanner: "/assets/spin-road-banner-light.png" },
+    { name: "road-overview-1440-dark", path: "/spin-road/", width: 1440, height: 900, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png" },
+    { name: "road-overview-1440-light", path: "/spin-road/", width: 1440, height: 900, theme: "light", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png" },
+    { name: "road-overview-375-dark", path: "/spin-road/", width: 375, height: 667, theme: "dark", heading: "Spin Road", expectedBanner: "/assets/spin-road-banner.png" },
     { name: "road-start-1440-dark", path: "/spin-road/start/", width: 1440, height: 900, theme: "dark", heading: "Start with Spin Road", minSteps: 6, copySnippet: "road-routes", switchTarget: "/ja/spin-road/start/" },
-    { name: "spinoff-overview-1440-light", path: "/spinoff/", width: 1440, height: 900, theme: "light", heading: "Spinoff", expectedBanner: "/assets/spinoff-banner-light.png", hiddenBanner: "/assets/spinoff-banner.png" },
+    { name: "spinoff-overview-1440-light", path: "/spinoff/", width: 1440, height: 900, theme: "light", heading: "Spinoff", expectedBanner: "/assets/spinoff-banner.png" },
     { name: "spinoff-docs-ja-1440-light", path: "/ja/spinoff/docs/", width: 1440, height: 900, theme: "light", heading: "Spinoff ドキュメント", switchTarget: "/spinoff/docs/" },
   ]
 
@@ -479,7 +479,7 @@ try {
   const cardPage = await cardCtx.newPage()
   await cardPage.addInitScript(() => window.localStorage.setItem("rubyspins:theme", "light"))
   await cardPage.goto(`${BASE}/`, { waitUntil: "networkidle" })
-  const firstCardBanner = cardPage.locator("#projects article").first().locator("img[src='/assets/spin-road-banner-light.png']")
+  const firstCardBanner = cardPage.locator("#projects article").first().locator("img[src='/assets/spin-road-banner.png']")
   await firstCardBanner.scrollIntoViewIfNeeded()
   const bannerBox = await firstCardBanner.boundingBox()
   assert(bannerBox && bannerBox.width > 200 && bannerBox.height > 100, "Spin Road light card banner missing or collapsed")
