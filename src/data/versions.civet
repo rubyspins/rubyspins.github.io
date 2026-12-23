@@ -1,6 +1,14 @@
 # Released versions (from releases.json) and the runtime matrix.
 RELEASES from ./releases.json with type: "json"
 
+interface GemRelease
+  repo: string
+  version: string
+  tag: string
+
+export GEM_RELEASES: Record<string, GemRelease> := RELEASES
+export gemReleased = (name: string): boolean => Object.prototype.hasOwnProperty.call(GEM_RELEASES, name)
+
 export VERSIONS :=
   road:
     gemName: "spin-road"

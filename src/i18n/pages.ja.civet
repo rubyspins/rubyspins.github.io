@@ -1,5 +1,6 @@
 # Japanese copy catalog for Spin Road and Spinoff dedicated pages (/ja/).
 type { PagesCopy } from ./pages.civet
+{ gemReleased } from ../data/versions.civet
 
 export PAGES_JA: PagesCopy :=
   subnav:
@@ -50,15 +51,15 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "型付きルートと明確な API"
-          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、フィルタ、JSON 自動返却。"
+          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、フィルタ、リクエスト単位のメモ化、JSON 自動返却。"
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、CSRF、CORS、Argon2id パスワード、フォーム、フラッシュ、i18n、事前コンパイル ERB。"
+          body: "署名クッキー／SQLite セッション、用途別署名トークン、同一オリジン CSRF、CORS、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
-          body: "chunked 受信、定数メモリのストリーミング応答、Server-Sent Events、オプトインのスレッドプールに対応。"
+          body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、フィンガープリント付きファイルのメモリからの gzip 配信、Server-Sent Events、WebSocket（オプトインの Action Cable 対応）、オプトインのスレッドプールに対応。"
         }
       ]
     start:
@@ -96,7 +97,12 @@ export PAGES_JA: PagesCopy :=
           title: "テストして単一ネイティブバイナリをビルドする"
           body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。"
         }
-      ]
+        {
+          id: "react"
+          title: "React フロントエンドを生成する"
+          body: "spin-react で Road API と React + Civet のフロントエンドを生成できます。既存の Vite React プロジェクトには spin-react init で接続できます。"
+        }
+      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · ドキュメント"
       title: "Spin Road ドキュメント"
@@ -113,7 +119,7 @@ export PAGES_JA: PagesCopy :=
         {
           title: "Web フレームワーク基礎"
           items: [
-            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、Sinatra/Roda 比較。" }
+            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、アクセス権を確認してイベントループで返す GET キャッシュ、Sinatra/Roda 比較。" }
             { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名クッキーと SQLite セッションの選択、ログイン時ローテーション、失効、CSRF 対策。" }
             { docKey: "road-examples", title: "サンプルアプリ集", summary: "スターター、installed ペア、掲示板 PoC、トランザクション Outbox の実装例。" }
           ]
@@ -157,12 +163,12 @@ export PAGES_JA: PagesCopy :=
       originTitle: "Sequel の履歴をそのまま引き継ぐ"
       originBody: "Spin Road 開発中に Sequel 本体の Spinel 移植が現実的でないと分かり、Spinoff が生まれました。マイグレーターは Sequel の schema_info テーブルをそのまま引き継げるため、既存の SQLite データベースから無理なく移行できます。"
       quickstartTitle: "30 秒クイックスタート"
-      quickstartLead: "メタプログラミングなし。SQL ごとにプリペアドステートメントを再利用し、値はすべて ? プレースホルダで安全にバインドします。"
+      quickstartLead: "メタプログラミングなし。SQL ごとにプリペアドステートメントを再利用し（接続ごとに最大 256 件）、値はすべて ? プレースホルダで安全にバインドします。"
       featuresTitle: "主な機能"
       features: [
         {
           title: "イミュータブルなデータセット"
-          body: "where / exclude / select / order / joins / limit / insert / update / delete を宣言的に連結。"
+          body: "where / exclude / select / order / joins / 列の式 / limit / insert / update / delete を宣言的に連結。よく使うクエリは一度だけ組み立て、どの接続でも実行できます。"
         }
         {
           title: "バイナリ組み込みマイグレーション"

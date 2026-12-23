@@ -1,5 +1,10 @@
-{ describe, expect, it } from vitest
+{ cleanup, render } from @solidjs/testing-library
+{ afterEach, describe, expect, it } from vitest
 { ALL_GEMS, GEM_KITS } from ../src/data/gems.civet
+{ GEM_RELEASES } from ../src/data/versions.civet
+{ GemsPage } from ../src/features/gems/GemsPage.civet
+
+afterEach cleanup
 
 describe "gems page", =>
   it "builds every set from listed gems, and lists each gem once", =>
@@ -21,3 +26,8 @@ describe "gems page", =>
     ]
     for entry of ALL_GEMS
       expect(entry.name).toBe flagships.get(entry.gem) ?? entry.gem
+
+  it "shows every gem's released version", =>
+    { container } = render => <GemsPage locale="en">
+    for entry of ALL_GEMS
+      expect(container.querySelector(`#${entry.gem} h3 + span`)?.textContent).toBe GEM_RELEASES[entry.gem]!.tag

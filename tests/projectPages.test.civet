@@ -17,11 +17,11 @@ describe "Dedicated Spin Road and Spinoff pages", =>
     expect(getByRole "link", { name: "Start tutorial" }).toHaveAttribute "href", "/spin-road/start/"
     expect(getByRole "link", { name: "Browse docs" }).toHaveAttribute "href", "/spin-road/docs/"
 
-  it "renders Spin Road tutorial with 6 numbered steps, TOC anchors, and copyable code blocks", =>
+  it "renders Spin Road tutorial with 7 numbered steps, TOC anchors, and copyable code blocks", =>
     { getByRole, container } = render => <App locale="en" page="road-start">
     expect(getByRole "heading", { name: "Start with Spin Road", level: 1 }).toBeInTheDocument()
-    expect(container.querySelectorAll "section[id]").toHaveLength 6
-    expect(container.querySelectorAll "figure pre code").toHaveLength 6
+    expect(container.querySelectorAll "section[id]").toHaveLength 7
+    expect(container.querySelectorAll "figure pre code").toHaveLength 7
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spin-road/start/"
 
   it "renders Spin Road docs hub in Japanese with Rails-style categories and how-to guides", =>

@@ -1,6 +1,7 @@
 # Gems whose API reference is generated with RDoc from their release tag, at /api/GEM/.
 { REPO_ORG } from ./links.civet
 RELEASES from ./releases.json with type: "json"
+{ GEM_RELEASES, gemReleased } from ./versions.civet
 
 export interface ApiGem
   gem: string
@@ -19,7 +20,18 @@ export API_GEMS: readonly ApiGem[] := [
   { gem: "spin-profiler", repo: repo("spin-profiler"), tag: RELEASES["spin-profiler"].tag, envVar: "SPIN_PROFILER_DOCS" }
   { gem: "spin-solid", repo: repo("spin-solid"), tag: RELEASES["spin-solid"].tag, envVar: "SPIN_SOLID_DOCS" }
   { gem: "spin-bridge", repo: repo("spin-bridge"), tag: RELEASES["spin-bridge"].tag, envVar: "SPIN_BRIDGE_DOCS" }
-]
+  { gem: "spin-spec", repo: repo("spin-spec"), tag: RELEASES["spin-spec"].tag, envVar: "SPIN_SPEC_DOCS" }
+  { gem: "spin-memo", repo: repo("spin-memo"), tag: RELEASES["spin-memo"].tag, envVar: "SPIN_MEMO_DOCS" }
+  { gem: "spin-unfurl", repo: repo("spin-unfurl"), tag: RELEASES["spin-unfurl"].tag, envVar: "SPIN_UNFURL_DOCS" }
+  { gem: "spin-webpush", repo: repo("spin-webpush"), tag: RELEASES["spin-webpush"].tag, envVar: "SPIN_WEBPUSH_DOCS" }
+].concat(
+  ["spin-react", "spin-frontend"].filter(gemReleased).map (gem) => ({
+    gem
+    repo: repo gem
+    tag: GEM_RELEASES[gem]!.tag
+    envVar: gem.toUpperCase().replaceAll("-", "_") + "_DOCS"
+  })
+)
 
 export apiPath = (gem: string): string | null =>
   API_GEMS.some(&.gem is gem) ? `/api/${gem}/` : null

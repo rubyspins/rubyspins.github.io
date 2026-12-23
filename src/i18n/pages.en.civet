@@ -1,5 +1,7 @@
 # English copy catalog for Spin Road and Spinoff dedicated pages.
 
+{ gemReleased } from ../data/versions.civet
+
 export PAGES_EN :=
   subnav:
     overview: "Overview"
@@ -49,15 +51,15 @@ export PAGES_EN :=
         }
         {
           title: "Typed routes & structured APIs"
-          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, JSON returns, and optional formats."
+          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, per-request memos, JSON returns, and optional formats."
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, CSRF, CORS, Argon2id passwords, forms, flash, i18n, and precompiled ERB."
+          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, same-origin CSRF, CORS, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"
-          body: "Chunked request decoding, constant-memory streaming responses, Server-Sent Events, and opt-in worker threads."
+          body: "Chunked request decoding, constant-memory streaming responses, byte ranges for files, fingerprinted files served gzipped from memory, Server-Sent Events, WebSockets (with opt-in Action Cable), and opt-in worker threads."
         }
       ]
     start:
@@ -95,7 +97,12 @@ export PAGES_EN :=
           title: "Test and ship a single native binary"
           body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable."
         }
-      ]
+        {
+          id: "react"
+          title: "Generate a React frontend"
+          body: "Install spin-react to scaffold a Road API with a React + Civet frontend. Use spin-react init to connect an existing Vite React project."
+        }
+      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · Documentation"
       title: "Spin Road Docs"
@@ -112,7 +119,7 @@ export PAGES_EN :=
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, and Sinatra/Roda comparison." }
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, cached GETs on the event loop with explicit access checks, and Sinatra/Roda comparison." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
@@ -156,12 +163,12 @@ export PAGES_EN :=
       originTitle: "Built to continue Sequel's history"
       originBody: "Spinoff grew out of Spin Road when porting Sequel to Spinel proved impractical. Its migrator preserves Sequel's schema_info table so an existing SQLite database migrated with Sequel can carry on right where it left off."
       quickstartTitle: "30-second Quick Start"
-      quickstartLead: "Zero metaprogramming, prepared statements reused per SQL text, and every value bound via ? placeholders."
+      quickstartLead: "Zero metaprogramming, prepared statements reused per SQL text (up to 256 per connection), and every value bound via ? placeholders."
       featuresTitle: "What's built in"
       features: [
         {
           title: "Immutable chainable datasets"
-          body: "Compose where, exclude, select, order, joins, aggregates, limit, insert, update, and delete cleanly."
+          body: "Compose where, exclude, select, order, joins, aggregates, column expressions, limit, insert, update, and delete cleanly. Build a frequent query once and run it on any connection."
         }
         {
           title: "Compiled-in migrations"
