@@ -3,8 +3,46 @@
 .root
   border-block-start: 1px solid var(--border)
 
+  &__metrics
+    display: flex
+    flex-wrap: wrap
+    gap: 0.35rem
+    margin: 1.75rem 0 0
+    padding: 0
+    border: 0
+
+  &__metric
+    position: relative
+    display: inline-flex
+    cursor: pointer
+    input
+      position: absolute
+      inset: 0
+      margin: 0
+      opacity: 0
+      cursor: pointer
+    span
+      display: inline-flex
+      align-items: center
+      min-block-size: 2.75rem
+      padding-inline: 0.9rem
+      border: 1px solid var(--border)
+      border-radius: 999px
+      color: var(--text-muted)
+      font-size: 0.9rem
+      font-weight: 600
+      transition: color 0.15s ease, border-color 0.15s ease
+    &:hover span
+      color: var(--text)
+    input:checked + span
+      border-color: var(--accent)
+      color: var(--text)
+    input:focus-visible + span
+      outline: 2px solid var(--accent)
+      outline-offset: 2px
+
   &__figure
-    margin: 2rem 0 0
+    margin: 1.5rem 0 0
 
   &__caption
     display: inline-flex

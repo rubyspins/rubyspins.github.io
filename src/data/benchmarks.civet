@@ -1,26 +1,41 @@
-# Medians of two runs (opposite orders) of rubyspins/workshop-desk bench/real on 2026-12-15,
-# column "mix": 32 connections from a signed-in member reading pages and JSON while another
-# member books and cancels. One web process with one request thread, wrk on the same 2 vCPU
-# server, Road v0.7.0. Copy numbers from one saved run; never edit them or mix two runs.
+# Campfire, one chat app in ten versions, measured with Basecamp's harness on 2026-12-22, just before Road 0.12.
+# `bin/site LABEL` in rubyspins/benchmarks prints these rows from one saved run: medians over every
+# round of both passes. Never edit a number or mix two runs. `live` is null where an app could not
+# keep 100 people connected.
 
-export type BenchmarkLanguage = "ruby" | "rust"
+export type BenchmarkLanguage = "ruby" | "rust" | "c"
 export type BenchmarkRuntime = "native" | "cruby"
+export type BenchmarkMetric = "room" | "post" | "live" | "memory"
 
 export interface BenchmarkRow
   name: string
   language: BenchmarkLanguage
   runtime?: BenchmarkRuntime
   kind: "road" | "other"
-  requests: number
+  room: number
+  post: number
+  live: number | null
+  memory: number
+
+export METRICS: BenchmarkMetric[] := ["room", "post", "live", "memory"]
 
 export BENCHMARK: { rows: BenchmarkRow[] } :=
   rows: [
-    { name: "Spin Road", language: "ruby", runtime: "native", kind: "road", requests: 8500 }
-    { name: "Axum", language: "rust", kind: "other", requests: 7264 }
-    { name: "Spin Road", language: "ruby", runtime: "cruby", kind: "road", requests: 3620 }
-    { name: "Loco", language: "rust", kind: "other", requests: 3393 }
-    { name: "Roda", language: "ruby", kind: "other", requests: 1350 }
-    { name: "Sinatra", language: "ruby", kind: "other", requests: 1159 }
-    { name: "Hanami", language: "ruby", kind: "other", requests: 497 }
-    { name: "Rails", language: "ruby", kind: "other", requests: 404 }
+    { name: "Spin Road", language: "ruby", runtime: "native", kind: "road", room: 29779, post: 2670, live: 79, memory: 133 }
+    { name: "Spin Road", language: "ruby", runtime: "cruby", kind: "road", room: 30440, post: 2195, live: 69, memory: 226 }
+    { name: "Rust", language: "rust", kind: "other", room: 19226, post: 2289, live: 1369, memory: 113 }
+    { name: "C", language: "c", kind: "other", room: 27864, post: 1987, live: null, memory: 49 }
+    { name: "Rage", language: "ruby", kind: "other", room: 8979, post: 1047, live: 610, memory: 430 }
+    { name: "Ractors", language: "ruby", kind: "other", room: 3883, post: 1321, live: 755, memory: 343 }
+    { name: "Roda on Falcon", language: "ruby", kind: "other", room: 10697, post: 834, live: 270, memory: 362 }
+    { name: "Roda on Puma", language: "ruby", kind: "other", room: 4862, post: 552, live: 25, memory: 547 }
+    { name: "Sinatra", language: "ruby", kind: "other", room: 9662, post: 948, live: 277, memory: 368 }
+    { name: "Rails", language: "ruby", kind: "other", room: 1868, post: 178, live: 123, memory: 835 }
   ]
+
+# The apps that have a number for metric, best first: the least memory, the most of anything else.
+export function ranked(metric: BenchmarkMetric): { row: BenchmarkRow, value: number }[]
+  found = BENCHMARK.rows.flatMap (row) =>
+    value = row[metric]
+    value is null ? [] : [{ row, value }]
+  found.sort (a, b) => metric is "memory" ? a.value - b.value : b.value - a.value

@@ -60,17 +60,40 @@ export JA: SiteCopy :=
       description: "Sequel 風のデータセット、モデル、マイグレーション。Spin Road と組み合わせても単体でも使えます。"
   performance:
     title: "数字が語る強さ。"
-    lead: "1 つの予約アプリ。8 通りの実装。Ruby と Rust。"
-    caption: "リクエスト/秒"
-    higherIsBetter: "高いほど高速"
-    unit: "リクエスト/秒"
-    summary: "同じサーバー。同じデータベース。同じ負荷。"
+    lead: "1 つのチャットアプリ。10 通りの実装。Ruby、Rust、C。"
+    metricsLabel: "比較する項目"
+    metrics:
+      room:
+        label: "ルームを開く"
+        caption: "ルームページ/秒"
+        unit: "ページ/秒"
+        better: "高いほど高速"
+        note: "速いアプリは完成したページをメモリに保持します。それをどれだけ速く返せるかの比較です。"
+      post:
+        label: "メッセージを投稿"
+        caption: "投稿メッセージ/秒"
+        unit: "件/秒"
+        better: "高いほど高速"
+        note: "どのメッセージも、SQLite に保存してから応答します。"
+      live:
+        label: "リアルタイム配信"
+        caption: "100 接続すべてに届いたメッセージ/秒"
+        unit: "件/秒"
+        better: "高いほど高速"
+        note: "100 本の接続はすべて同じログインを使っています。C は全接続を維持できなかったため、含まれていません。"
+      memory:
+        label: "メモリ"
+        caption: "計測後のメモリ使用量（MB）"
+        unit: "MB"
+        better: "低いほど省メモリ"
+        note: "アプリの全プロセスの合計です。共有メモリは 1 回だけ数えています。"
     methodologyTitle: "計測方法"
-    methodologyBody: "逆順 2 回計測の中央値です。ログイン中のユーザーによるページ・JSON 閲覧と予約・キャンセルを 32 並列接続で送信しました。各アプリは Web プロセス 1 つ・リクエスト処理スレッド 1 つ、すべて SQLite で同じ 2 vCPU サーバー上にて計測しています。言語ではなくアプリ全体の比較であり、単純な JSON なら無駄を省いた Rust アプリは約 2 倍速くなることがあります。"
-    link: "ベンチマークを見る"
+    methodologyBody: "Campfire は 37signals のオープンソースのチャットアプリです。8 vCPU の Vultr サーバーで、同社のテストハーネスに小さな追加をして計測しました。アプリと負荷生成に 4 vCPU ずつ割り当てています。2 回に分けた計 6 ラウンドの中央値で、すべての応答を検証しています。Rust 版と C 版は 37signals による移植です。他の Ruby 版はコミュニティによる移植で、Road 版は私たちがこのアプリ向けに調整しました。言語ではなくアプリ全体の比較です。2026 年 12 月 22 日、Road 0.12 の直前に計測しました。"
+    link: "コードと全結果"
     languages:
       ruby: "Ruby"
       rust: "Rust"
+      c: "C"
     runtimes:
       native: "Native"
       cruby: "CRuby"

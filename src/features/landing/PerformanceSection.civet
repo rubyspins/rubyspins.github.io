@@ -1,6 +1,7 @@
+{ createSignal, For } from solid-js
 ArrowUpRight from lucide-solid/icons/arrow-up-right
 ChevronRight from lucide-solid/icons/chevron-right
-{ BENCHMARK, type BenchmarkRow } from ../../data/benchmarks.civet
+{ METRICS, ranked, type BenchmarkMetric, type BenchmarkRow } from ../../data/benchmarks.civet
 { LINKS } from ../../data/links.civet
 type { SiteCopy } from ../../i18n/index.civet
 { LanguageLogo } from ./LanguageLogo.civet
@@ -10,53 +11,71 @@ export interface PerformanceSectionProps
   copy: SiteCopy
 
 export PerformanceSection = (props: PerformanceSectionProps) =>
+  [metric, setMetric] = createSignal<BenchmarkMetric> "room"
   p = => props.copy.performance
-  fastest = Math.max ...BENCHMARK.rows.map .requests
+  current = => p().metrics[metric()]
+  rows = => ranked metric()
+  longest = => Math.max ...rows().map .value
   number = (value: number) => value.toLocaleString "en-US"
-  width = (row: BenchmarkRow) => `${(row.requests / fastest * 100).toFixed 1}%`
+  width = (value: number) => `${(value / longest() * 100).toFixed 1}%`
   runtimeLabel = (row: BenchmarkRow) => row.runtime? ? p().runtimes[row.runtime] : null
   languageLabel = (row: BenchmarkRow) => p().languages[row.language]
-  rowTitle = (row: BenchmarkRow) =>
+  rowTitle = (row: BenchmarkRow, value: number) =>
     rt = runtimeLabel row
     label = rt? ? `${row.name} · ${rt}` : row.name
-    `${label} (${languageLabel row}): ${number row.requests} ${p().unit}`
+    `${label} (${languageLabel row}): ${number value} ${current().unit}`
 
   <section #performance .section .{s.root}>
     <div .container>
       <h2 .section-title>{p().title}
       <p .section-lead>{p().lead}
 
+      <fieldset .{s.metrics}>
+        <legend .visually-hidden>{p().metricsLabel}
+        {METRICS.map (name) =>
+          <label .{s.metric}>
+            <input
+              type="radio"
+              name="benchmark-metric"
+              value=name
+              checked={name is metric()}
+              onChange={=> setMetric name}
+            >
+            <span>{p().metrics[name].label}
+        }
+
       <figure .{s.figure}>
-        <figcaption .{s.caption}>
-          <span>{p().caption}
+        <figcaption .{s.caption} aria-live="polite">
+          <span>{current().caption}
           <span
             .{s.direction}
             role="img"
-            aria-label=p().higherIsBetter
-            title=p().higherIsBetter
-          >↑
+            aria-label=current().better
+            title=current().better
+          >{metric() is "memory" ? "↓" : "↑"}
         <ul .{s.bars} role="list">
-          {BENCHMARK.rows.map (row) =>
-            rt = runtimeLabel row
-            <li .{s.row} data-kind=row.kind title=rowTitle(row)>
-              <span .{s.label}>
-                <LanguageLogo
-                  language=row.language
-                  label=languageLabel(row)
-                  class=s.langLogo
-                >
-                <span .{s.name}>{row.name}
-                {rt? and
-                  <span .{s.runtime}>{`· ${rt}`}
-                }
-              <span .{s.track}>
-                <span .{s.bar} style={`inline-size: ${width row}`}>
-                <span .{s.value}>
-                  {number row.requests}
-                  <span .visually-hidden>{` ${p().unit}`}
-          }
+          <For each=rows()>
+            {({ row, value }) =>
+              rt = runtimeLabel row
+              <li .{s.row} data-kind=row.kind title=rowTitle(row, value)>
+                <span .{s.label}>
+                  <LanguageLogo
+                    language=row.language
+                    label=languageLabel(row)
+                    class=s.langLogo
+                  >
+                  <span .{s.name}>{row.name}
+                  {rt? and
+                    <span .{s.runtime}>{`· ${rt}`}
+                  }
+                <span .{s.track}>
+                  <span .{s.bar} style={`inline-size: ${width value}`}>
+                  <span .{s.value}>
+                    {number value}
+                    <span .visually-hidden>{` ${current().unit}`}
+            }
 
-      <p .{s.summaryLine}>{p().summary}
+      <p .{s.summaryLine}>{current().note}
 
       <div .{s.footer}>
         <details .{s.details} data-testid="methodology-details">
@@ -65,6 +84,6 @@ export PerformanceSection = (props: PerformanceSectionProps) =>
             <span>{p().methodologyTitle}
           <p .{s.detailsBody}>{p().methodologyBody}
 
-        <a .{s.link} href=LINKS.workshopDesk rel="noopener noreferrer">
+        <a .{s.link} href=LINKS.benchmarks rel="noopener noreferrer">
           <span>{p().link}
           <ArrowUpRight size=15 aria-hidden="true">
