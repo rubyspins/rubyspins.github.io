@@ -86,6 +86,12 @@ export EN :=
         unit: "MB"
         better: "lower is better"
         note: "All processes of an app together, with shared memory counted once."
+      code:
+        label: "Code"
+        caption: "Lines of backend code"
+        unit: "lines"
+        better: "lower is better"
+        note: "Counted by 37signals' rules. Comments, tests, frontend code and libraries don't count, and neither do our own gems. Rails is counted before it gained features the other versions lack."
     methodologyTitle: "How we measured"
     methodologyBody: "Campfire is the open-source chat app from 37signals. We ran their own test harness, with small additions, on a Vultr server with 8 vCPUs: four for the app, four for the load. Medians of six rounds in two passes, with every response checked. Rust and C are 37signals' ports. The other Ruby ports are by the community, and we tuned our own for this app. These are whole apps, not languages. Measured on 23 December 2026 with Road 0.12."
     link: "Code and full results"

@@ -1,7 +1,7 @@
 { createSignal, For } from solid-js
 ArrowUpRight from lucide-solid/icons/arrow-up-right
 ChevronRight from lucide-solid/icons/chevron-right
-{ METRICS, ranked, type BenchmarkMetric, type BenchmarkRow } from ../../data/benchmarks.civet
+{ lessIsBetter, METRICS, ranked, type BenchmarkMetric, type BenchmarkRow } from ../../data/benchmarks.civet
 { LINKS } from ../../data/links.civet
 type { SiteCopy } from ../../i18n/index.civet
 { LanguageLogo } from ./LanguageLogo.civet
@@ -52,7 +52,7 @@ export PerformanceSection = (props: PerformanceSectionProps) =>
             role="img"
             aria-label=current().better
             title=current().better
-          >{metric() is "memory" ? "↓" : "↑"}
+          >{lessIsBetter(metric()) ? "↓" : "↑"}
         <ul .{s.bars} role="list">
           <For each=rows()>
             {({ row, value }) =>
