@@ -76,10 +76,10 @@ export EN :=
         note: "Each message is saved to SQLite before the app answers."
       live:
         label: "Live messages"
-        caption: "Messages per second that reach 100 connections"
+        caption: "Messages per second that reach 100 people"
         unit: "messages per second"
         better: "higher is better"
-        note: "All 100 connections share one sign-in. C is missing: it did not keep all of them connected."
+        note: "Every listener is a separate person. C is missing because it did not keep all 100 connected, and Roda on Puma because its database could not take our test accounts."
       memory:
         label: "Memory"
         caption: "Megabytes in use after the test"
@@ -87,7 +87,7 @@ export EN :=
         better: "lower is better"
         note: "All processes of an app together, with shared memory counted once."
     methodologyTitle: "How we measured"
-    methodologyBody: "Campfire is the open-source chat app from 37signals. We ran their own test harness, with small additions, on a Vultr server with 8 vCPUs: four for the app, four for the load. Medians of six rounds in two passes, with every response checked. Rust and C are 37signals' ports. The other Ruby ports are by the community, and we tuned our own for this app. These are whole apps, not languages. Measured on 22 December 2026, just before Road 0.12."
+    methodologyBody: "Campfire is the open-source chat app from 37signals. We ran their own test harness, with small additions, on a Vultr server with 8 vCPUs: four for the app, four for the load. Medians of six rounds in two passes, with every response checked. Rust and C are 37signals' ports. The other Ruby ports are by the community, and we tuned our own for this app. These are whole apps, not languages. Measured on 23 December 2026 with Road 0.12."
     link: "Code and full results"
     languages:
       ruby: "Ruby"
