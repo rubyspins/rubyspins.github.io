@@ -55,11 +55,15 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、用途別署名トークン、同一オリジン CSRF、CORS、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
+          body: "署名クッキー／SQLite セッション、用途別署名トークン、同一オリジン CSRF、CORS、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
           body: "chunked 受信、定数メモリのストリーミング応答、ファイルのバイト範囲配信、フィンガープリント付きファイルのメモリからの gzip 配信、Server-Sent Events、WebSocket（オプトインの Action Cable 対応）、オプトインのスレッドプールに対応。"
+        }
+        {
+          title: "軽い処理はすばやく返す"
+          body: "ごく軽いルートは on: :loop でイベントループ上で実行でき、キャッシュ済みの GET やページもルーティングなしで返せます。CRuby では nio4r を追加すると、待機中の接続の負荷がほぼなくなります。"
         }
       ]
     start:
@@ -119,7 +123,7 @@ export PAGES_JA: PagesCopy :=
         {
           title: "Web フレームワーク基礎"
           items: [
-            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、アクセス権を確認してイベントループで返す GET キャッシュ、Sinatra/Roda 比較。" }
+            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、イベントループでのルート実行と、アクセス権を確認して返すページキャッシュ、Sinatra/Roda 比較。" }
             { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名クッキーと SQLite セッションの選択、ログイン時ローテーション、失効、CSRF 対策。" }
             { docKey: "road-examples", title: "サンプルアプリ集", summary: "スターター、installed ペア、掲示板 PoC、トランザクション Outbox の実装例。" }
           ]
@@ -128,7 +132,7 @@ export PAGES_JA: PagesCopy :=
           title: "本番デプロイと運用"
           items: [
             { docKey: "road-deploy-many", title: "複数アプリのデプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
-            { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、nginx の SSE バッファ設定。" }
+            { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、オープンファイル数の上限、CRuby での nio4r、nginx の SSE バッファ設定。" }
             { docKey: "road-outbox", title: "トランザクション Outbox", summary: "データ更新と同じ SQLite トランザクションに非同期ジョブを記録し、リトライ付きで配送。" }
           ]
         }
@@ -144,6 +148,7 @@ export PAGES_JA: PagesCopy :=
         { docKey: "road-cli", title: "CRUD リソースを一括生成したい", summary: "road generate resource でマイグレーション・モデル・ルート・テストを同時生成。" }
         { docKey: "road-sessions", title: "ログインセッションと CSRF を入れたい", summary: "署名クッキー方式とサーバー側 SQLite セッション方式の切り替え手順。" }
         { docKey: "road-deploy-many", title: "1 台の VPS で複数アプリを動かしたい", summary: "アイドル約 3.5 MB の単一バイナリで複数サービスを独立運用。" }
+        { docKey: "road-api", title: "キャッシュ済みページをイベントループで返したい", summary: "cached_get と serve_cached でルーティングとスレッドプールを省き、アクセス権は lookup 内で確認する。" }
         { docKey: "road-operations", title: "nginx 配下で SSE を安定配信したい", summary: "X-Accel-Buffering と切断ハンドリングの設定ポイント。" }
       ]
   spinoff:
@@ -176,7 +181,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "安全なトランザクションとカーソル"
-          body: "immediate トランザクション、セーブポイント、break/return/例外時の確実なロールバック、ネストクエリ対応。"
+          body: "immediate トランザクション、セーブポイント、break/return/例外時の確実なロールバック、ネストクエリ対応。スレッド間で書き込み接続とコミットを共有でき、プロセス間はファイルロックで順番に書き込めます。"
         }
         {
           title: "オプトインの型付きモデル"
@@ -240,6 +245,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "spinoff-migrations", title: "マイグレーション", summary: "リテラル定義、実行前バックアップ、ロールバック、Sequel schema_info 互換。" }
             { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のリテラルカラム定義とスキーマ差分検出。" }
+            { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うクエリを一度だけ組み立て、値や任意の長さのリストを渡して、どの接続でも実行できます。" }
           ]
         }
         {
