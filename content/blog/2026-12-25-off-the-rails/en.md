@@ -4,7 +4,7 @@ description: What a year with AI agents did to me, why I still want to read my c
 image: /assets/blog/off-the-rails/og.jpg
 cover: /assets/blog/off-the-rails/crossing.webp
 coverAlt: Ruby walks towards an old railway crossing at sunset
-author: Ihor (ヒロ)
+author: Ihor
 unlisted: true
 ---
 
@@ -147,4 +147,4 @@ I can't wait to see what 2027 brings.
 
 Merry Christmas! 🎄
 
-Ihor (ヒロ)
+Ihor
