@@ -249,6 +249,7 @@ try
         description: post.description
         datePublished: post.date
         inLanguage: post.locale
+        author: { "@type": "Person", name: post.author }
         image: `${SITE_ORIGIN}${post.image}`
         url: `${SITE_ORIGIN}${blogPath post.locale, post.slug}`
   if listed.length > 0
