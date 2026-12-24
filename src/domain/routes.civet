@@ -10,6 +10,7 @@ export type PageId =
   | "spinoff"
   | "spinoff-start"
   | "spinoff-docs"
+  | "blog"
 
 export type ProjectSlug = "road" | "spinoff"
 
@@ -35,7 +36,9 @@ PAGE_SEGMENTS: Record<PageId, string> :=
   spinoff: "spinoff"
   "spinoff-start": "spinoff/start"
   "spinoff-docs": "spinoff/docs"
+  blog: "blog"
 
+# The blog is missing here: its pages come from content/blog (src/prerender/blog.civet).
 export ALL_PAGES: readonly PageId[] := [
   "home"
   "gems"
@@ -89,6 +92,7 @@ SEGMENT_TO_PAGE: Record<string, PageId> :=
   spinoff: "spinoff"
   "spinoff/start": "spinoff-start"
   "spinoff/docs": "spinoff-docs"
+  blog: "blog"
 
 export parseRoute = (pathname: string): ResolvedRoute =>
   norm = normalizePath pathname
@@ -97,6 +101,14 @@ export parseRoute = (pathname: string): ResolvedRoute =>
   rest = isJa ? norm.replace(/^ja\/?/, "") : norm
   page = (SEGMENT_TO_PAGE[rest] ?? "home") as PageId
   { locale, page }
+
+# "/ja/blog/off-the-rails/" -> its language and slug. The slug is null for the list of posts.
+export parseBlogPath = (pathname: string): { locale: Locale, slug: string | null } | null =>
+  match = normalizePath(pathname).match /^(ja\/)?blog(?:\/([a-z0-9-]+))?$/
+  match ? { locale: match[1] ? "ja" : "en", slug: match[2] ?? null } : null
+
+export blogPath = (locale: Locale, slug: string | null = null): string =>
+  `${routePath "blog", locale}${slug ? `${slug}/` : ""}`
 
 export switchLocaleHref = (page: PageId, targetLocale: Locale, hash: string = ""): string =>
   base = routePath page, targetLocale

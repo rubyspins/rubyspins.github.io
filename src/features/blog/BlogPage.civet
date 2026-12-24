@@ -1,0 +1,20 @@
+# A post, or the list of posts. src/prerender/blog.civet builds the HTML from content/blog.
+{ createSignal, Show } from solid-js
+{ GISCUS } from ../../data/blog.civet
+type { Locale } from ../../i18n/index.civet
+{ copyDocCode } from ../../ui/guideCodeCopy.civet
+{ Comments } from ./Comments.civet
+
+export interface BlogPageProps
+  locale: Locale
+  slug: string | null
+  html: string
+
+export BlogPage = (props: BlogPageProps) =>
+  [copyStatus, setCopyStatus] = createSignal ""
+
+  <div #main-content .container .blog>
+    <div data-blog-body innerHTML=props.html onClick={(ev) => void copyDocCode ev, setCopyStatus}>
+    <span .visually-hidden aria-live="polite" aria-atomic="true">{copyStatus()}
+    <Show when={GISCUS.categoryId ? props.slug : null}>
+      {(slug) => <Comments slug=slug() locale=props.locale />}

@@ -7,7 +7,8 @@
 { ALL_GEMS, rubygemsUrl } from ../src/data/gems.civet
 { API_GEMS, apiPath } from ../src/data/apiGems.civet
 { GUIDES, guidePath } from ../src/data/guides.civet
-{ ALL_STATIC_ROUTES } from ../src/domain/routes.civet
+{ ALL_STATIC_ROUTES, blogPath } from ../src/domain/routes.civet
+{ readPosts } from ../src/prerender/blog.civet
 
 ROOT := dirname dirname fileURLToPath import.meta.url
 DIST := resolve ROOT, process.argv[2] ?? "dist"
@@ -55,7 +56,10 @@ apiPages = new Map API_GEMS.flatMap (entry): [string, string][] =>
   readdirSync(join(DIST, base), { recursive: yes, encoding: "utf8" })
     .filter &.endsWith(".html")
     .map (file): [string, string] => [file is "index.html" ? base : `${base}${file}`, join(DIST, base, file)]
-validRoutePaths = new Set [...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPages.keys()]
+posts = readPosts join ROOT, "content", "blog"
+blogSlugs = [...(posts.some(not &.en.unlisted) ? [null] : []), ...posts.map(&.en.slug)]
+blogPaths = blogSlugs.flatMap (slug) => [blogPath("en", slug), blogPath("ja", slug)]
+validRoutePaths = new Set [...blogPaths, ...ALL_STATIC_ROUTES.map(&.path), ...guidePaths, ...apiPages.keys()]
 
 idsIn = (html: string): Set<string> => new Set Array.from html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]!
 
@@ -67,7 +71,7 @@ idsAt = (path: string): Set<string> =>
   idCache.set path, ids
   ids
 
-# Links on guides and API pages must reach a page and, with a hash, a heading on it.
+# Links on guides, API pages and blog posts must reach a page and, with a hash, a heading on it.
 verifyGenerated = (path: string, file: string) =>
   unless existsSync file
     errors.push `Missing page: ${path}`
@@ -78,6 +82,9 @@ verifyGenerated = (path: string, file: string) =>
   for m of html.matchAll /href="([/#][^"]*)"/g
     [target, hash] = m[1]!.split "#"
     continue if target!.startsWith("/assets/") or target is "/favicon.svg"
+    if target!.endsWith "/feed.xml"
+      assert existsSync(join DIST, target!), `${path}: missing ${target}`
+      continue
     to = target or path
     assert validRoutePaths.has(to), `${path}: broken link ${m[1]}`
     continue unless hash and validRoutePaths.has to
@@ -85,8 +92,22 @@ verifyGenerated = (path: string, file: string) =>
 
 for path of guidePaths
   verifyGenerated path, join DIST, path, "index.html"
+for path of blogPaths
+  verifyGenerated path, join DIST, path, "index.html"
 for [path, file] of apiPages
   verifyGenerated path, file
+
+# An unlisted post can be opened, but nothing on the site may lead to it.
+sitemap = readFileSync join(DIST, "sitemap.xml"), "utf8"
+for { en, ja } of posts
+  for post of [en, ja]
+    path = blogPath post.locale, post.slug
+    html = readFileSync join(DIST, path, "index.html"), "utf8"
+    assert existsSync(join DIST, post.image), `${path}: missing image ${post.image}`
+    for m of html.matchAll /src="(\/assets\/[^"]+)"/g
+      assert existsSync(join DIST, m[1]!), `${path}: missing ${m[1]}`
+    assert html.includes('name="robots" content="noindex"') is post.unlisted, `${path}: wrong noindex`
+    assert sitemap.includes(`https://rubyspins.org${path}<`) is not post.unlisted, `${path}: wrong sitemap entry`
 
 verifyHtmlPage = (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
   rel = entry.outFile

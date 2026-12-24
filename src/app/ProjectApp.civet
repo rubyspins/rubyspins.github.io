@@ -1,10 +1,11 @@
-type { PageId, ProjectSlug } from ../domain/routes.civet
+{ blogPath, type PageId, type ProjectSlug } from ../domain/routes.civet
 { copyFor, type Locale } from ../i18n/index.civet
 { pagesCopyFor } from ../i18n/pages.civet
 { ProjectOverviewPage } from ../features/project/ProjectOverviewPage.civet
 { ProjectStartPage } from ../features/project/ProjectStartPage.civet
 { ApiPage } from ../features/api/ApiPage.civet
 { GuidePage } from ../features/project/GuidePage.civet
+{ BlogPage } from ../features/blog/BlogPage.civet
 { GemsPage } from ../features/gems/GemsPage.civet
 { ProjectDocsPage } from ../features/project/ProjectDocsPage.civet
 { AppShell } from ./AppShell.civet
@@ -19,18 +20,25 @@ export interface ApiView
   nav: string
   body: string
 
+export interface BlogView
+  slug: string | null
+  html: string
+
 export interface ProjectAppProps
   locale: Locale
   page: Exclude<PageId, "home">
   guide?: GuideView
   api?: ApiView
+  blog?: BlogView
 
 export ProjectApp = (props: ProjectAppProps) =>
   copy = => copyFor props.locale
   pagesCopy = => pagesCopyFor props.locale
 
   renderPageBody = =>
-    { api, guide } = props
+    { api, blog, guide } = props
+    if blog?
+      return <BlogPage locale=props.locale slug=blog.slug html=blog.html>
     if api?
       return <ApiPage gem=api.gem nav=api.nav body=api.body>
     if guide?
@@ -51,7 +59,11 @@ export ProjectApp = (props: ProjectAppProps) =>
       when "spinoff-docs"
         <ProjectDocsPage slug="spinoff" locale=props.locale pagesCopy=pagesCopy()>
 
-  <AppShell locale=props.locale page=props.page>
+  # A post's language switch leads to the same post, not to the list.
+  switchPath = =>
+    props.blog? ? blogPath(props.locale is "en" ? "ja" : "en", props.blog.slug) : undefined
+
+  <AppShell locale=props.locale page=props.page switchPath=switchPath()>
     {renderPageBody()}
 
 export default ProjectApp

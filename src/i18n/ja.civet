@@ -20,6 +20,7 @@ export JA: SiteCopy :=
     mobileMenuTitle: "ナビゲーション"
     projects: "ライブラリ"
     gems: "Spins"
+    blog: "ブログ"
     road: "Spin Road"
     spinoff: "Spinoff"
     performance: "性能"

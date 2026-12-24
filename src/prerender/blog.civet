@@ -1,0 +1,98 @@
+# Reads blog posts from content/blog/DATE-SLUG/{en,ja}.md and builds their pages, list and feed.
+{ existsSync, readdirSync, readFileSync } from node:fs
+{ join } from node:path
+{ blogPath } from ../domain/routes.civet
+type { Locale } from ../i18n/index.civet
+{ renderMarkdown } from ./markdown.civet
+{ escapeHtml } from ./seo.civet
+
+export interface Post
+  slug: string
+  date: string
+  locale: Locale
+  title: string
+  description: string
+  image: string
+  # Built, but left out of the menu, list, feed and sitemap, and hidden from search engines.
+  unlisted: boolean
+  html: string
+
+export BLOG_COPY: Record<Locale, { title: string, description: string }> :=
+  en: { title: "Blog", description: "News and stories from Ruby Spins." }
+  ja: { title: "ブログ", description: "Ruby Spins のお知らせと読みもの。" }
+
+export parsePost = (dir: string, locale: Locale, source: string): Post =>
+  name = dir.match /^(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)$/
+  throw new Error `content/blog/${dir}: name it YYYY-MM-DD-slug` unless name?
+  parts = source.match /^---\n([\s\S]*?)\n---\n([\s\S]*)$/
+  throw new Error `${dir}/${locale}.md: needs front matter between --- lines` unless parts?
+  meta = new Map parts[1]!.split("\n").map (line): [string, string] =>
+    at = line.indexOf ":"
+    [line.slice(0, at).trim(), line.slice(at + 1).trim()]
+  for key of ["title", "description"]
+    throw new Error `${dir}/${locale}.md: needs a ${key}` unless meta.get key
+  {
+    slug: name[2]!
+    date: name[1]!
+    locale
+    title: meta.get("title")!
+    description: meta.get("description")!
+    image: meta.get("image") ?? "/assets/og-card.png"
+    unlisted: meta.get("unlisted") is "true"
+    html: renderMarkdown parts[2]!
+  }
+
+# Newest first. Every post needs both languages.
+export readPosts = (root: string): { en: Post, ja: Post }[] =>
+  readdirSync(root).filter((dir) => not dir.startsWith ".").sort().reverse().map (dir) =>
+    read = (locale: Locale): Post =>
+      file = join root, dir, `${locale}.md`
+      throw new Error `${dir}: ${locale}.md is missing` unless existsSync file
+      parsePost dir, locale, readFileSync(file, "utf8")
+    pair = { en: read("en"), ja: read("ja") }
+    throw new Error `${dir}: unlisted differs between en.md and ja.md` if pair.en.unlisted is not pair.ja.unlisted
+    pair
+
+export formatDate = (date: string, locale: Locale): string =>
+  new Intl.DateTimeFormat(locale is "ja" ? "ja-JP" : "en-GB", { dateStyle: "long", timeZone: "UTC" }).format new Date date
+
+dateTag = (post: Post): string =>
+  `<time datetime="${post.date}">${formatDate post.date, post.locale}</time>`
+
+export postHtml = (post: Post): string =>
+  back = post.unlisted ? "" : `<p class="blog__back"><a href="${blogPath post.locale}">${BLOG_COPY[post.locale].title}</a></p>`
+  `${back}<article class="guide blog__post"><header class="blog__head"><h1>${escapeHtml post.title}</h1><p class="blog__date">${dateTag post}</p></header>${post.html}</article>`
+
+export listHtml = (posts: Post[], locale: Locale): string =>
+  items = posts.map (post) =>
+    `<li class="blog__item"><p class="blog__date">${dateTag post}</p><h2><a href="${blogPath locale, post.slug}">${escapeHtml post.title}</a></h2><p>${escapeHtml post.description}</p></li>`
+  `<h1 class="blog__title">${BLOG_COPY[locale].title}</h1><ul class="blog__list" role="list">${items.join ""}</ul>`
+
+export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
+  home = `${origin}${blogPath locale}`
+  entries = posts.map (post) =>
+    url = `${origin}${blogPath locale, post.slug}`
+    html = post.html.replace /(src|href)="\//g, (_, attr) => `${attr}="${origin}/`
+    [
+      "  <entry>"
+      `    <title>${escapeHtml post.title}</title>`
+      `    <link href="${url}" />`
+      `    <id>${url}</id>`
+      `    <updated>${post.date}T00:00:00Z</updated>`
+      `    <summary>${escapeHtml post.description}</summary>`
+      `    <content type="html">${escapeHtml html}</content>`
+      "  </entry>"
+    ].join "\n"
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${locale}">`
+    `  <title>Ruby Spins: ${BLOG_COPY[locale].title}</title>`
+    `  <link href="${home}" />`
+    `  <link rel="self" href="${home}feed.xml" />`
+    `  <id>${home}</id>`
+    `  <updated>${posts[0]!.date}T00:00:00Z</updated>`
+    "  <author><name>Ruby Spins</name></author>"
+    ...entries
+    "</feed>"
+    ""
+  ].join "\n"
