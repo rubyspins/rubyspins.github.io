@@ -28,7 +28,8 @@ pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 
 `bin/new-post my-slug` makes `content/blog/DATE-my-slug/` with `en.md` and `ja.md`. Write both; no code changes are needed.
 
-- Front matter: `title`, `description`, and if you like `image` (1200×630, in `public/assets/blog/`).
+- Front matter: `title`, `description`, and if you like `image` (1200×630 for link previews, in `public/assets/blog/`) and `author`.
+- The post opens with `video` (a YouTube link) or, without one, `cover` (a picture, described in `coverAlt`).
 - `unlisted: true` in both files builds the post at `/blog/my-slug/` but keeps it out of the menu, list, feed and sitemap, and asks search engines not to index it. The text is still public in this repository. Remove the line to publish.
 - `/blog/`, its Atom feed and the menu link appear once a post is listed.
 - Likes and comments use [giscus](https://giscus.app), which keeps them in this repository's Discussions (`src/data/blog.civet`).

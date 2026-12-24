@@ -13,6 +13,11 @@ export interface Post
   title: string
   description: string
   image: string
+  author: string
+  # What the post opens with: a YouTube video, or else a picture.
+  video: string | null
+  cover: string | null
+  coverAlt: string
   # Built, but left out of the menu, list, feed and sitemap, and hidden from search engines.
   unlisted: boolean
   html: string
@@ -20,6 +25,12 @@ export interface Post
 export BLOG_COPY: Record<Locale, { title: string, description: string }> :=
   en: { title: "Blog", description: "News and stories from Ruby Spins." }
   ja: { title: "ブログ", description: "Ruby Spins のお知らせと読みもの。" }
+
+# The id in a YouTube address, or an id on its own.
+export youtubeId = (value: string): string =>
+  id = value.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})(?![\w-])/)?[1] ?? value.match(/^[\w-]{11}$/)?[0]
+  throw new Error `Not a YouTube video: ${value}` unless id?
+  id
 
 export parsePost = (dir: string, locale: Locale, source: string): Post =>
   name = dir.match /^(\d{4}-\d{2}-\d{2})-([a-z0-9-]+)$/
@@ -38,6 +49,10 @@ export parsePost = (dir: string, locale: Locale, source: string): Post =>
     title: meta.get("title")!
     description: meta.get("description")!
     image: meta.get("image") ?? "/assets/og-card.png"
+    author: meta.get("author") ?? "Ruby Spins"
+    video: meta.has("video") ? youtubeId(meta.get("video")!) : null
+    cover: meta.get("cover") ?? null
+    coverAlt: meta.get("coverAlt") ?? ""
     unlisted: meta.get("unlisted") is "true"
     html: renderMarkdown parts[2]!
   }
@@ -59,9 +74,19 @@ export formatDate = (date: string, locale: Locale): string =>
 dateTag = (post: Post): string =>
   `<time datetime="${post.date}">${formatDate post.date, post.locale}</time>`
 
+# YouTube refuses to play without a referrer, so the frame always sends the site's address.
+openingHtml = (post: Post): string =>
+  if post.video?
+    src = `https://www.youtube-nocookie.com/embed/${post.video}?hl=${post.locale}&amp;rel=0`
+    `<iframe class="blog__video" src="${src}" title="${escapeHtml post.title}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>`
+  else if post.cover?
+    `<p><img src="${escapeHtml post.cover}" alt="${escapeHtml post.coverAlt}" /></p>`
+  else
+    ""
+
 export postHtml = (post: Post): string =>
   back = post.unlisted ? "" : `<p class="blog__back"><a href="${blogPath post.locale}">${BLOG_COPY[post.locale].title}</a></p>`
-  `${back}<article class="guide blog__post"><header class="blog__head"><h1>${escapeHtml post.title}</h1><p class="blog__date">${dateTag post}</p></header>${post.html}</article>`
+  `${back}<article class="guide blog__post"><header class="blog__head"><h1>${escapeHtml post.title}</h1><p class="blog__date">${dateTag post} · ${escapeHtml post.author}</p></header>${openingHtml post}${post.html}</article>`
 
 export listHtml = (posts: Post[], locale: Locale): string =>
   items = posts.map (post) =>
@@ -79,6 +104,7 @@ export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
       `    <link href="${url}" />`
       `    <id>${url}</id>`
       `    <updated>${post.date}T00:00:00Z</updated>`
+      `    <author><name>${escapeHtml post.author}</name></author>`
       `    <summary>${escapeHtml post.description}</summary>`
       `    <content type="html">${escapeHtml html}</content>`
       "  </entry>"
