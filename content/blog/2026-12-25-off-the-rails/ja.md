@@ -4,7 +4,7 @@ description: AI エージェントと過ごした一年のこと。それでも�
 image: /assets/blog/off-the-rails/og.jpg
 cover: /assets/blog/off-the-rails/crossing.webp
 coverAlt: 夕暮れの古い踏切へ歩いていくルビー
-author: ヒロ（Ihor）
+author: ヒロ
 unlisted: true
 ---
 
@@ -147,4 +147,4 @@ road spin-up
 
 メリークリスマス！🎄
 
-ヒロ（Ihor）
+ヒロ
