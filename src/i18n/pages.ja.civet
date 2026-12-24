@@ -74,7 +74,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "install"
           title: "インストールしてアプリを生成する"
-          body: "Ruby 3.3+ 環境に spin-road を入れ、road new でひな形を生成し、road doctor でツールチェーンを確認します。"
+          body: "Ruby 3.3+ 環境に spin-road を入れ、road new で新しいアプリを作ります。"
         }
         {
           id: "dev-server"
@@ -82,19 +82,19 @@ export PAGES_JA: PagesCopy :=
           body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。"
         }
         {
-          id: "routes"
-          title: "型付きルートと JSON エンドポイントを書く"
-          body: "on でパスをまとめ、:id(int) で整数を受け取り、Hash をそのまま JSON として返し、異常系は halt で抜けます。"
+          id: "resource"
+          title: "リソースを生成する"
+          body: "コマンド一つで、マイグレーション、モデル、JSON のルート、テストを生成します。生成されたルートは誰でも使えるので、公開する前にアクセス制限を追加してください。"
         }
         {
-          id: "migrations"
-          title: "SQLite マイグレーションを追加する"
-          body: "連番マイグレーションを生成して db/migrations.rb へ登録し、road db migrate で適用します。"
+          id: "routes"
+          title: "自分のルートを書く"
+          body: "Array や Hash を返すと JSON になります。入力は params で受け取り、異常系は halt で抜けます。保存すると、サーバーが自動で再読み込みします。"
         }
         {
           id: "views"
-          title: "ERB ビューを事前コンパイルする"
-          body: "views/*.erb を素の Ruby（views.rb）へ事前コンパイルするため、ネイティブでも実行時 eval なしで描画できます。"
+          title: "HTML ページを追加する"
+          body: "--html を付けると、フォームとページも生成します。road views が ERB テンプレートを素の Ruby に変換するので、ネイティブビルドでもそのまま描画できます。"
         }
         {
           id: "native-build"
@@ -140,7 +140,7 @@ export PAGES_JA: PagesCopy :=
           title: "リファレンスと設計"
           items: [
             { docKey: "road-contract", title: "1.x ランタイム契約", summary: "CRuby とネイティブ Spinel で何が保証され、どのプローブが検証しているかの一覧。" }
-            { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda・Rust とのスループットおよびメモリ計測比較。" }
+            { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda とのスループットおよびメモリ計測比較。" }
           ]
         }
       ]
@@ -200,7 +200,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "install"
           title: "spin-off gem をインストールする"
-          body: "Gemfile に spin-off を追加します（Ruby 3.3+）。0.8.4 以降は Bundler.require で自動ロードされます。"
+          body: "Gemfile に spin-off を追加します（Ruby 3.3+）。"
         }
         {
           id: "migrations"
@@ -220,12 +220,12 @@ export PAGES_JA: PagesCopy :=
         {
           id: "models"
           title: "必要に応じて Spinoff::Model を定義する"
-          body: "実行時リフレクションを使わず、リテラルなテーブルとカラム定義で型付きモデルを記述できます。"
+          body: "テーブルのカラムを書き並べると、型付きの属性になります。読み込み時にデータベースを調べることはありません。"
         }
         {
           id: "native-build"
           title: "Spinel でネイティブビルドする"
-          body: "標準の FFI アダプタ（モデル・日付対応）またはコンパイル時フラグ -D SPINOFF_BUNDLED_SQLITE を選択してビルドします。"
+          body: "gem の場所を Spinel に渡してコンパイルします。Spin Road のアプリでは、road build がこれを行います。"
         }
       ]
     docs:

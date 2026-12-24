@@ -74,7 +74,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install and generate an app"
-          body: "Install the spin-road gem on Ruby 3.3+, scaffold a new app with road new, and run road doctor to check your local toolchain."
+          body: "Install the spin-road gem on Ruby 3.3+, and create a new app with road new."
         }
         {
           id: "dev-server"
@@ -82,19 +82,19 @@ export PAGES_EN :=
           body: "road spin-up checks your bundle, runs pending development migrations, and launches the reloading CRuby dev server."
         }
         {
-          id: "routes"
-          title: "Add typed routes and JSON endpoints"
-          body: "Group endpoints with on, capture integers directly via :id(int), return Hashes as JSON, and stop early with halt."
+          id: "resource"
+          title: "Generate a resource"
+          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them."
         }
         {
-          id: "migrations"
-          title: "Add a SQLite migration"
-          body: "Generate a numbered migration wired into db/migrations.rb and apply it with road db migrate."
+          id: "routes"
+          title: "Add a route of your own"
+          body: "Return an Array or Hash to send JSON, read input from params, and stop early with halt. The server reloads when you save."
         }
         {
           id: "views"
-          title: "Precompile ERB views"
-          body: "Compile templates under views/*.erb into plain Ruby (views.rb) so native builds render HTML with zero runtime eval."
+          title: "Add HTML pages"
+          body: "With --html, a resource gets forms and pages. road views compiles the ERB templates into plain Ruby, so a native build renders them too."
         }
         {
           id: "native-build"
@@ -140,7 +140,7 @@ export PAGES_EN :=
           title: "Reference & Internals"
           items: [
             { docKey: "road-contract", title: "The 1.x Runtime Contract", summary: "Exact parity matrix: what is guaranteed on CRuby and native Spinel, checked by which probe." }
-            { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, Roda, and Rust." }
+            { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, and Roda." }
           ]
         }
       ]
@@ -200,7 +200,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install the spin-off gem"
-          body: "Add spin-off to your Gemfile (Ruby 3.3+). From 0.8.4 onward Bundler.require loads it automatically via lib/spin-off.rb."
+          body: "Add spin-off to your Gemfile (Ruby 3.3+)."
         }
         {
           id: "migrations"
@@ -220,12 +220,12 @@ export PAGES_EN :=
         {
           id: "models"
           title: "Add an optional Spinoff::Model"
-          body: "Declare literal table and column definitions for typed attributes without runtime reflection."
+          body: "List the table's columns to get typed attributes. Nothing is read from the database at load time."
         }
         {
           id: "native-build"
           title: "Compile natively with Spinel"
-          body: "Build with the default FFI adapter (full models and dates support) or select Spinel's bundled sqlite3 driver at compile time."
+          body: "Point Spinel at the gem and compile. In a Spin Road app, road build does this for you."
         }
       ]
     docs:
