@@ -120,6 +120,8 @@ verifyHtmlPage = (entry: (typeof ALL_STATIC_ROUTES)[number]) =>
   assert html.includes(`hreflang="ja" href="https://rubyspins.org${entry.jaPath}"`), `${rel}: missing ja hreflang for ${entry.jaPath}`
   assert html.includes(`hreflang="x-default" href="https://rubyspins.org${entry.enPath}"`), `${rel}: missing x-default hreflang`
   assert html.includes(`<link rel="canonical" href="https://rubyspins.org${entry.path}" />`), `${rel}: missing canonical link`
+  for name of ['name="description"', 'property="og:description"']
+    assert html.split(name).length is 2, `${rel}: expected one ${name}`
   assert html.includes(`property="og:image" content="https://rubyspins.org${entry.ogImage}"`), `${rel}: missing expected og:image ${entry.ogImage}`
   assert not html.includes("data-hk="), `${rel}: stray hydration key found`
 
