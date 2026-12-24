@@ -38,9 +38,9 @@ export PAGES_EN :=
       eyebrow: "Web Framework · CRuby & Spinel"
       lead: "A small Ruby web framework that runs on Rack under CRuby and compiles, unchanged, into one native executable with Spinel."
       aboutTitle: "About Spin Road"
-      aboutBody: "Spin Road combines Sinatra's clarity with Roda's structured routing—written in plain Ruby without metaprogramming so one codebase runs identically on CRuby and natively. A compiled app idles around 3.5 MB RSS and streams 1 GB transfers under 42 MB peak memory."
+      aboutBody: "Reads like Sinatra, routes like Roda. It is plain Ruby without metaprogramming, so the same code gives the same answers on CRuby and in the native binary. A small compiled app needs about 7 MB of memory. Road already runs a port of Campfire, but it is young: before 1.0, a minor release may change the API."
       originTitle: "Why \"Spin Road\"?"
-      originBody: "The project began as an attempt to port a Roda app to Spinel. When Roda proved incompatible with ahead-of-time compilation, we rebuilt the parts we loved into a small new library—Road, a play on Roda and Rails (because you end up on the road when you go off rails). Grouping gems under the spin- prefix gave us Spin Road—matching the 1992 G1 Autobot Turbomaster whose motto fits a little too well: \"Don't blink, I was that blur on the horizon.\""
+      originBody: "It began as an attempt to compile a Roda app with Spinel. Roda itself didn't compile, so we rebuilt the parts we loved. When you go off the Rails, you end up on the Road. The spin- prefix came later, and then we found out that a 1992 toy already had the same name."
       quickstartTitle: "30-second Quick Start"
       quickstartLead: "Develop on CRuby with live reload; build a standalone native binary when you ship."
       featuresTitle: "What's built in"
@@ -99,7 +99,7 @@ export PAGES_EN :=
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable."
+          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable. The first native run installs Spinel for you, once per machine."
         }
         {
           id: "react"
@@ -147,7 +147,7 @@ export PAGES_EN :=
       howTos: [
         { docKey: "road-cli", title: "Scaffold a CRUD resource", summary: "Use road generate resource with typed columns, migrations, routes, and tests." }
         { docKey: "road-sessions", title: "Add login sessions & CSRF", summary: "Switch between signed cookie sessions and revocable SQLite sessions." }
-        { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "Keep idle memory around 3.5 MB per app with one binary per service." }
+        { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "One small binary per service, each with only a few MB of memory." }
         { docKey: "road-api", title: "Answer cached pages from the event loop", summary: "Skip routing and the thread pool with cached_get and serve_cached, and check access in the lookup." }
         { docKey: "road-operations", title: "Stream SSE behind nginx", summary: "Configure X-Accel-Buffering and graceful disconnects for Server-Sent Events." }
       ]

@@ -146,7 +146,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         code: """
           # Verify parity on CRuby and native Spinel, then ship one binary
           bundle exec road test
-          SPINEL_ROOT=~/spinel bundle exec road build server.rb -o build/bookstore
+          bundle exec road build server.rb -o build/bookstore
           build/bookstore migrate && PORT=8080 build/bookstore serve
         """
       }
