@@ -2,10 +2,13 @@
 title: Off the Rails, onto the Road
 description: What a year with AI agents did to me, why I still want to read my code, and a box of new Ruby toys that compile to native binaries.
 image: /assets/blog/off-the-rails/og.jpg
+cover: /assets/blog/off-the-rails/crossing.webp
+coverAlt: Ruby walks towards an old railway crossing at sunset
+author: Ihor (ヒロ)
 unlisted: true
 ---
 
-![Ruby walks towards an old railway crossing at sunset](/assets/blog/off-the-rails/crossing.webp)
+Hello [MINASWAN](https://en.wiktionary.org/wiki/MINASWAN)!
 
 This was a fascinating year. Things one person could never finish, for lack of time or energy, are now a prompt away. You talk to a computer, as in the science fiction films, and it understands you. That is exciting, and a little terrifying.
 
@@ -31,7 +34,7 @@ Why can't we have both: efficient software, in an elegant language?
 
 ## A detour through Nim
 
-So I went looking, and found Nim. It feels like Python on steroids and it's fast, because it compiles to C. It has its own character, and hardly anybody talks about it. Take some time to explore it, you won't regret it.
+So I went looking, and found [Nim](https://nim-lang.org). It feels like Python on steroids and it's fast, because it compiles to C. It has its own character, and hardly anybody talks about it. Take some time to explore it, you won't regret it. Without Nim there would be no Spin Road.
 
 I had reached my goal. I felt related to Nim, but not at home. And one question stayed with me: if you can compile a high-level language to C, why not Ruby?
 
@@ -43,9 +46,9 @@ I started with small command-line tools for myself. Spinel is young, but it can 
 
 Spinel can't compile Rails. Rails is a living organism: you can't divide it, and it absorbs everything it touches. So the first thing we did, me and my agents, was to go off the rails.
 
-And when you go off the rails, you end up on the road.
+And when you go off the rails, you end up on the road 🏎️
 
-![Ruby meets Spin Road, a giant red robot, in the forest](/assets/blog/off-the-rails/spin-road.webp)
+![A red toy car unfolds into Spin Road, a giant robot](/assets/blog/off-the-rails/spin-road.webp)
 
 [**Spin Road**](/spin-road/) is a small web framework. It learned from Rails, Roda and Sinatra, and tries to keep its own identity:
 
@@ -60,6 +63,8 @@ end
 ```
 
 I used Sequel for databases, so there had to be something similar but different: a [**Spinoff**](/spinoff/). Around them grew [a collection of **spins**](/gems/): small gems for jobs, files, caching and more. Each does one thing, runs on normal Ruby and compiles with Spinel. Not an organism. Lego bricks. Take the ones you need and leave the rest.
+
+On 30 November, Road was a prototype of 424 lines. Twenty-four days later it was a working framework, with the magical version number 0.12.3.
 
 I like toys. Some people say Ruby is a toy language. Good.
 
@@ -123,6 +128,8 @@ By good tradition, Matz gives us a new Ruby every Christmas, for the good kids w
 
 I want to give you something too: a box of new and shiny toys.
 
+![Spin Road kneels before Ruby in the forest](/assets/blog/off-the-rails/present.webp)
+
 ```sh
 gem install spin-road
 road new bookstore
@@ -132,10 +139,12 @@ road spin-up
 
 That runs on the Ruby you already have. When you want the native binary, [the tutorial](/spin-road/start/) shows the rest.
 
-They are young. It's version 0.12, things will change, and you'll find edges we didn't. But they already run Campfire and the other projects I work on. Give them a try, break them, and tell me what you think below or [on GitHub](https://github.com/rubyspins).
+They are young, things will change, and you'll find edges we didn't. But they already run Campfire and the other projects I work on. Give them a try, break them, and tell me what you think below or [on GitHub](https://github.com/rubyspins).
 
 And if the tool you need doesn't exist, make it. It has never been this much fun.
 
 I can't wait to see what 2027 brings.
 
-Meri Kurisumasu! 🎄
+Merry Christmas! 🎄
+
+Ihor (ヒロ)
