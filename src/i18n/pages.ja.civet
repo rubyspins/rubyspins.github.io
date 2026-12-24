@@ -99,7 +99,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。Spinel は、最初のネイティブ実行時に自動でインストールされます（マシンごとに一度だけ）。"
+          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。初回だけ Spinel も自動でインストールされるため、数分かかります。"
         }
         {
           id: "react"

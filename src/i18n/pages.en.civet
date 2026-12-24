@@ -99,7 +99,7 @@ export PAGES_EN :=
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable. The first native run installs Spinel for you, once per machine."
+          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable. The first run also installs Spinel, once per machine, which takes several minutes."
         }
         {
           id: "react"
