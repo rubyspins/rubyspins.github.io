@@ -30,6 +30,8 @@ try
   { LINKS, SITE_ORIGIN } = await server.ssrLoadModule "/src/data/links.civet"
   { ALL_GEMS, GEMS_COPY } = await server.ssrLoadModule "/src/data/gems.civet"
   { GUIDES, GUIDE_REPOS, guidePath } = await server.ssrLoadModule "/src/data/guides.civet"
+  { blogPath } = await server.ssrLoadModule "/src/domain/routes.civet"
+  { BLOG_COPY, feedXml, listHtml, postHtml, readPosts } = await server.ssrLoadModule "/src/prerender/blog.civet"
   { renderGuide } = await server.ssrLoadModule "/src/prerender/markdown.civet"
   { API_GEMS } = await server.ssrLoadModule "/src/data/apiGems.civet"
   { apiFilePath, renderApiPage } = await server.ssrLoadModule "/src/prerender/apiReference.civet"
@@ -211,6 +213,50 @@ try
     search = index.map (item: { name: string, full_name: string, type: string, path: string }) => [item.name, item.full_name, item.type, item.path]
     writeFileSync join(DIST, "api", entry.gem, "search.json"), JSON.stringify search
 
+  # Blog posts, then the list and feed of those that are listed.
+  posts = readPosts join ROOT, "content", "blog"
+  listed = posts.filter (pair: { en: { unlisted: boolean } }) => not pair.en.unlisted
+  blogPairs = [] as { enPath: string, jaPath: string }[]
+  blogPage = async (locale: Locale, slug: string | null, meta: { title: string, description: string, image: string, unlisted?: boolean }, body: string, jsonLd: object) =>
+    path = blogPath locale, slug
+    markup = await renderPage locale, "blog", undefined, undefined, { slug, html: body }
+    page = withJsonLd
+      withPageMeta
+        withRoot guideShell, markup
+        { locale, path, enPath: blogPath("en", slug), jaPath: blogPath("ja", slug), title: `${meta.title} — Ruby Spins`, description: meta.description, image: meta.image }
+        SITE_ORIGIN
+      jsonLd
+    extra = meta.unlisted
+      ? '<meta name="robots" content="noindex" />'
+      : `<link rel="alternate" type="application/atom+xml" title="Ruby Spins" href="${blogPath locale}feed.xml" />`
+    dest = join DIST, path, "index.html"
+    mkdirSync dirname(dest), { recursive: yes }
+    writeFileSync dest, page.replace("</head>", => `    ${extra}\n  </head>`)
+
+  for pair of posts
+    for post of [pair.en, pair.ja]
+      await blogPage post.locale, post.slug, post, postHtml(post),
+        "@context": "https://schema.org"
+        "@type": "BlogPosting"
+        headline: post.title
+        description: post.description
+        datePublished: post.date
+        inLanguage: post.locale
+        image: `${SITE_ORIGIN}${post.image}`
+        url: `${SITE_ORIGIN}${blogPath post.locale, post.slug}`
+  if listed.length > 0
+    for locale of ["en", "ja"] as const
+      shown = listed.map (pair: { en: object, ja: object }) => pair[locale]
+      { title, description } = BLOG_COPY[locale]
+      await blogPage locale, null, { title, description, image: "/assets/og-card.png" }, listHtml(shown, locale),
+        "@context": "https://schema.org"
+        "@type": "Blog"
+        name: `Ruby Spins: ${title}`
+        url: `${SITE_ORIGIN}${blogPath locale}`
+      writeFileSync join(DIST, blogPath(locale), "feed.xml"), feedXml(shown, locale, SITE_ORIGIN)
+    for slug of [null, ...listed.map(&.en.slug)]
+      blogPairs.push { enPath: blogPath("en", slug), jaPath: blogPath("ja", slug) }
+
   notFoundHtml = """
     <!doctype html>
     <html lang="en">
@@ -238,9 +284,9 @@ try
     { enPath: routePath(page, "en"), jaPath: routePath(page, "ja") }
   guidePairs = [...guidePaths, ...apiPaths].map (enPath) => { enPath, jaPath: null }
   writeFileSync join(DIST, "404.html"), notFoundHtml
-  writeFileSync join(DIST, "sitemap.xml"), buildSitemap(SITE_ORIGIN, [...sitemapPairs, ...guidePairs])
+  writeFileSync join(DIST, "sitemap.xml"), buildSitemap(SITE_ORIGIN, [...sitemapPairs, ...blogPairs, ...guidePairs])
   writeFileSync join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`
   writeFileSync join(DIST, ".nojekyll"), ""
-  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes and ${guidePaths.length} guides and ${apiPaths.length} API pages into ${DIST}`
+  console.log `Prerendered ${ALL_STATIC_ROUTES.length} EN/JA routes and ${guidePaths.length} guides and ${apiPaths.length} API pages and ${posts.length} blog posts into ${DIST}`
 finally
   await server.close()

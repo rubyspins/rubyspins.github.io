@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Starts a blog post in both languages: bin/new-post my-slug
+set -euo pipefail
+cd "$(dirname "$0")/.."
+slug="${1:?usage: bin/new-post my-slug}"
+[[ "$slug" =~ ^[a-z0-9-]+$ ]] || { echo "Use small letters, digits and dashes." >&2; exit 1; }
+dir="content/blog/$(date +%F)-$slug"
+mkdir "$dir"
+for lang in en ja; do
+  printf -- '---\ntitle: Title\ndescription: One sentence for the list and link previews.\nunlisted: true\n---\n\nText.\n' > "$dir/$lang.md"
+done
+echo "Write $dir/en.md and ja.md. Remove 'unlisted: true' from both to publish."

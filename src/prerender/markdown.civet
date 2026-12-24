@@ -1,5 +1,5 @@
-# Renders one gem guide from Markdown: heading anchors, highlighted Ruby, and links that
-# stay on the site when the target is a guide, or go to the tagged file on GitHub.
+# Renders Markdown for gem guides and blog posts: heading anchors and highlighted Ruby. Links in
+# a guide stay on the site when the target is a guide, or go to the tagged file on GitHub.
 { posix } from node:path
 { Marked, Renderer, type Tokens } from marked
 { GUIDES, GUIDE_REPOS, guidePath } from ../data/guides.civet
@@ -46,7 +46,7 @@ highlight = (code: string, lang: string): string =>
       tok.kind is "plain" ? escapeHtml(tok.text) : `<span class="tok-${tok.kind}">${escapeHtml tok.text}</span>`
     .join ""
 
-export renderGuide = (project: ProjectSlug, file: string, markdown: string): RenderedGuide =>
+export renderMarkdown = (markdown: string, resolveLink: (href: string) => string = (href) => href): string =>
   seen = new Map<string, number>()
   renderer = new Renderer()
 
@@ -63,7 +63,7 @@ export renderGuide = (project: ProjectSlug, file: string, markdown: string): Ren
     `${wrapDocCode highlight(token.text, language), language}\n`
 
   renderer.link = (token: Tokens.Link): string =>
-    url = resolveGuideLink project, file, token.href
+    url = resolveLink token.href
     rel = url.startsWith("http") ? ' rel="noopener noreferrer"' : ""
     `<a href="${escapeHtml url}"${rel}>${renderer.parser.parseInline token.tokens}</a>`
 
@@ -74,7 +74,10 @@ export renderGuide = (project: ProjectSlug, file: string, markdown: string): Ren
     body = token.rows.map((cells) => row cells, "td").join ""
     `<div class="guide-table" tabindex="0"><table><thead>${row token.header, "th"}</thead><tbody>${body}</tbody></table></div>\n`
 
-  html = new Marked({ gfm: yes }).parse(markdown, { renderer }) as string
+  new Marked({ gfm: yes }).parse(markdown, { renderer }) as string
+
+export renderGuide = (project: ProjectSlug, file: string, markdown: string): RenderedGuide =>
+  html = renderMarkdown markdown, (href) => resolveGuideLink project, file, href
   title = plainText(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?[1] ?? "").trim()
   intro = plainText(html.match(/<p>([\s\S]*?)<\/p>/)?[1] ?? title).replace(/\s+/g, " ").trim()
   description = intro.length > 160 ? `${intro.slice(0, 157).replace(/\s+\S*$/, "")}…` : intro

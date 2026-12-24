@@ -8,6 +8,7 @@ type { JSX } from @solidjs/web
 export interface AppShellProps
   locale: Locale
   page: PageId
+  switchPath?: string
   children: JSX.Element
 
 export AppShell = (props: AppShellProps) =>
@@ -23,7 +24,7 @@ export AppShell = (props: AppShellProps) =>
     window.addEventListener "hashchange", syncHash
     => window.removeEventListener "hashchange", syncHash
 
-  switchHref = => switchLocaleHref props.page, targetLocale(), activeHash()
+  switchHref = => props.switchPath ?? switchLocaleHref props.page, targetLocale(), activeHash()
 
   <div data-locale=props.locale data-page=props.page>
     <Header copy=copy() switchHref=switchHref() page=props.page>

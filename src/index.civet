@@ -1,7 +1,7 @@
 { render } from @solidjs/web
 { parseApiPath } from ./data/apiGems.civet
 { parseGuidePath } from ./data/guides.civet
-{ parseRoute, type PageId } from ./domain/routes.civet
+{ parseBlogPath, parseRoute, type PageId } from ./domain/routes.civet
 import ./styles/index.sass
 
 root = document.getElementById "root"
@@ -9,6 +9,7 @@ throw new Error "#root element missing" unless root?
 { locale, page } = parseRoute window.location.pathname
 guide = parseGuidePath window.location.pathname
 api = parseApiPath window.location.pathname
+blog = parseBlogPath window.location.pathname
 
 # Generated pages hold their content already, so it is not shipped twice.
 prerendered = (name: string): string => document.querySelector(`[${name}]`)?.innerHTML ?? ""
@@ -29,6 +30,12 @@ mount = async =>
     render
       => <ProjectApp locale="en" page={guide.project is "road" ? "road-docs" : "spinoff-docs"} guide={{ ...guide, html }}>
       root
+    scrollToHash()
+  else if blog?
+    view = { slug: blog.slug, html: prerendered("data-blog-body") }
+    { ProjectApp } = await import("./app/ProjectApp.civet")
+    root.replaceChildren()
+    render (=> <ProjectApp locale=blog.locale page="blog" blog=view />), root
     scrollToHash()
   else if page is "home"
     { HomeApp } = await import("./app/HomeApp.civet")
