@@ -1,5 +1,5 @@
 # Every released Ruby Spins gem, in one place: the /gems/ page and its tests read from here.
-# Add a gem once it is on RubyGems.
+# A gem shows once it is on RubyGems (releases.json), so an entry can be added before its release.
 { REPO_ORG } from ./links.civet
 { gemReleased } from ./versions.civet
 
@@ -180,10 +180,25 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
     ]
   }
-].map (group) => ({
+  {
+    id: "play"
+    title: { en: "Play", ja: "遊ぶ" }
+    gems: [
+      {
+        gem: "spin-shogi"
+        name: "spin-shogi"
+        repo: repo "spin-shogi"
+        text:
+          en: "The rules of shogi: legal moves, SFEN and USI, fouls, jishogi and minishogi."
+          ja: "将棋のルール：合法手、SFEN と USI、反則、持将棋、5五将棋。"
+        needs: null
+      }
+    ]
+  }
+].map((group) => ({
   ...group
-  gems: group.gems.filter (entry) => not ["spin-react", "spin-frontend"].includes(entry.gem) or gemReleased(entry.gem)
-})
+  gems: group.gems.filter (entry) => gemReleased entry.gem
+})).filter (group) => group.gems.length > 0
 
 export GEM_KITS: readonly GemKit[] := [
   {

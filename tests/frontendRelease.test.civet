@@ -13,6 +13,7 @@ vi.mock "../src/data/releases.json", async (importOriginal) =>
       ...actual.default
       "spin-frontend": { ...example, repo: "spin-frontend" }
       "spin-react": { ...example, repo: "spin-react" }
+      "spin-shogi": { ...example, repo: "spin-shogi" }
     }
   }
 
@@ -23,7 +24,7 @@ vi.mock "../src/data/releases.json", async (importOriginal) =>
 
 describe "frontend gems after release sync", =>
   it "exposes the gem cards, React kit, API pages and paired tutorial", =>
-    for name of ["spin-react", "spin-frontend"]
+    for name of ["spin-react", "spin-frontend", "spin-shogi"]
       expect(ALL_GEMS.find(&.gem is name)?.text.en).toBeTruthy()
       expect(ALL_GEMS.find(&.gem is name)?.text.ja).toBeTruthy()
       expect(API_GEMS.find(&.gem is name)?.tag).toBeTruthy()

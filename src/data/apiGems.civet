@@ -25,7 +25,7 @@ export API_GEMS: readonly ApiGem[] := [
   { gem: "spin-unfurl", repo: repo("spin-unfurl"), tag: RELEASES["spin-unfurl"].tag, envVar: "SPIN_UNFURL_DOCS" }
   { gem: "spin-webpush", repo: repo("spin-webpush"), tag: RELEASES["spin-webpush"].tag, envVar: "SPIN_WEBPUSH_DOCS" }
 ].concat(
-  ["spin-react", "spin-frontend"].filter(gemReleased).map (gem) => ({
+  ["spin-react", "spin-frontend", "spin-shogi"].filter(gemReleased).map (gem) => ({
     gem
     repo: repo gem
     tag: GEM_RELEASES[gem]!.tag
