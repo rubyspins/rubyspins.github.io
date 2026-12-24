@@ -41,9 +41,9 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.12.2",
-    "tag": "v0.12.2",
-    "spinel": "c8a8db82cc04722d235ad2eaa5a1ebfa31364d2f"
+    "version": "0.12.3",
+    "tag": "v0.12.3",
+    "spinel": "2cfd6f233814fe99c727a88b84c29fb30cb3c0a9"
   },
   "spin-solid": {
     "repo": "spin-solid",
