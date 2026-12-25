@@ -40,7 +40,7 @@ export PAGES_JA: PagesCopy :=
       aboutTitle: "Spin Road について"
       aboutBody: "Sinatra のように読めて、Roda のようにルーティングできます。メタプログラミングを使わない素直な Ruby なので、CRuby でもネイティブバイナリでも同じ結果を返します。コンパイルした小さなアプリのメモリ使用量は約 7 MB です。Campfire の移植版もすでに動いていますが、まだ若いフレームワークです。1.0 までは、マイナーリリースで API が変わることがあります。"
       originTitle: "「Spin Road」という名前の由来"
-      originBody: "Roda で作ったアプリを Spinel でコンパイルしようとしたのが始まりです。Roda 自体はコンパイルできなかったので、気に入っていた部分を作り直しました。レール（Rails）を外れたら、そこは道（Road）です。spin- という接頭辞は後から付けたもので、1992 年に同じ名前のおもちゃがあったと知ったのは、そのあとでした。"
+      originBody: "Roda で作ったアプリを Spinel でコンパイルしようとしたのが始まりです。Roda 自体はコンパイルできなかったので、気に入っていた部分を作り直しました。レール（Rails）を外れたら、そこは道（Road）です。その後、gem の名前を spin- で揃えたところ、1992 年の G1 トランスフォーマー「スピンロード（Spin Road）」と偶然同じ名前になりました。そのモットーは「まばたきするな、水平線の残像は俺だ（Don't blink, I was that blur on the horizon.）」。フレームワークに、ちょっと似合いすぎています。"
       quickstartTitle: "30 秒クイックスタート"
       quickstartLead: "開発時は CRuby で自動リロード実行し、リリース時に単一ネイティブバイナリへコンパイルできます。"
       featuresTitle: "主な機能"
@@ -99,7 +99,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。Spinel は、最初のネイティブ実行時に自動でインストールされます（マシンごとに一度だけ）。"
+          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。初回だけ Spinel も自動でインストールされるため、数分かかります。"
         }
         {
           id: "react"
