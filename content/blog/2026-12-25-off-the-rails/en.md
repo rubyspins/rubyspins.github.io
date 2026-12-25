@@ -104,6 +104,18 @@ The container image of that app went from 976 MB to 156 MB.
 
 What still hurts: a native build of that app takes six and a half minutes on my Mac, which feels long after Ruby's instant feedback. So develop on normal Ruby and compile at the end. And if you depend on gems with C extensions, it's too early for you.
 
+## Back from Nim
+
+Remember the detour? My shogi server was written in Nim. On Christmas Eve, its Ruby port took over in production.
+
+**The old server was the judge.** We sent both servers the same requests and compared 4,153 answers. The only difference was one mistyped address.
+
+**The judge was wrong too.** Our Nim code cut long names by bytes, so a Cyrillic name could end in half a letter. When two programs disagree, sometimes it's the old one that has the bug.
+
+**Is it slower than Nim?** Not here. With 400 players, half of the moves were answered within 1.7 ms, against 2.4 ms in Nim. Don't read that as "Ruby beats Nim": we wrote the program again, and it takes twice the memory, 77 MB against 36. A fairer test is a round of mahjong between four computer players: 39.6 ms in Nim, 40.0 ms in compiled Ruby, 917 ms in normal Ruby. These servers are private, so for once you have to take my word for it.
+
+The rules of shogi are now a gem of their own, [spin-shogi](https://github.com/rubyspins/spin-shogi). I feel at home again.
+
 ## So, is Ruby fast now?
 
 We ran our Campfire beside nine other versions, with Basecamp's own test harness. These are room pages per second that nobody had asked for before, so no app could hand out a finished copy:
