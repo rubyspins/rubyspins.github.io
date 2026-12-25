@@ -1,0 +1,10 @@
+# Blog settings. The posts themselves are Markdown in content/blog.
+export BLOG_LISTED: boolean := __BLOG_LISTED__
+
+# Likes and comments: giscus.app, which keeps them in this repository's GitHub Discussions.
+# Leave categoryId empty to turn them off.
+export GISCUS :=
+  repo: "rubyspins/rubyspins.github.io"
+  repoId: "R_kgDOWSaRHQ"
+  category: "Announcements"
+  categoryId: "DIC_kwDOWSaRHc4DORxu"

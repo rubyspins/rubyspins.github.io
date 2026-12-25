@@ -26,7 +26,7 @@ setTag = (html: string, pattern: RegExp, tag: string): string =>
   pattern.test(html) ? html.replace(pattern, => tag) : html.replace("</head>", => `  ${tag}\n</head>`)
 
 setMeta = (html: string, attr: "name" | "property", key: string, content: string): string =>
-  setTag html, new RegExp(`<meta ${attr}="${key}"[^>]*>`), `<meta ${attr}="${key}" content="${escapeHtml content}" />`
+  setTag html, new RegExp(`<meta\\s+${attr}="${key}"[^>]*>`), `<meta ${attr}="${key}" content="${escapeHtml content}" />`
 
 export cleanMarkup = (markup: string): string =>
   markup

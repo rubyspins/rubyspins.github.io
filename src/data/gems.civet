@@ -1,5 +1,5 @@
 # Every released Ruby Spins gem, in one place: the /gems/ page and its tests read from here.
-# Add a gem once it is on RubyGems.
+# A gem shows once it is on RubyGems (releases.json), so an entry can be added before its release.
 { REPO_ORG } from ./links.civet
 { gemReleased } from ./versions.civet
 
@@ -195,10 +195,10 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
     ]
   }
-].map (group) => ({
+].map((group) => ({
   ...group
-  gems: group.gems.filter (entry) => not ["spin-react", "spin-frontend"].includes(entry.gem) or gemReleased(entry.gem)
-})
+  gems: group.gems.filter (entry) => gemReleased entry.gem
+})).filter (group) => group.gems.length > 0
 
 export GEM_KITS: readonly GemKit[] := [
   {

@@ -1,0 +1,56 @@
+{ describe, expect, it } from vitest
+{ render } from @solidjs/testing-library
+{ ProjectApp } from ../src/app/ProjectApp.civet
+{ blogPath, parseBlogPath } from ../src/domain/routes.civet
+{ giscusAttributes } from ../src/features/blog/Comments.civet
+{ feedXml, formatDate, listHtml, parsePost, postHtml, youtubeId } from ../src/prerender/blog.civet
+
+SOURCE := "---\ntitle: Hi: a <b>\ndescription: Short.\n---\n\n## One\n\n[Road](/spin-road/)\n"
+
+describe "blog", =>
+  it "maps paths to a language and post", =>
+    expect(blogPath "ja", "hi").toBe "/ja/blog/hi/"
+    expect(parseBlogPath "/ja/blog/hi/index.html").toEqual { locale: "ja", slug: "hi" }
+    expect(parseBlogPath "/blog/").toEqual { locale: "en", slug: null }
+    expect(parseBlogPath "/spin-road/blog/").toBeNull()
+
+  it "reads the date and slug from the folder and the rest from front matter", =>
+    post = parsePost "2026-12-25-hi", "en", SOURCE
+    expect(post).toMatchObject { slug: "hi", date: "2026-12-25", title: "Hi: a <b>", unlisted: no, image: "/assets/og-card.png" }
+    expect(postHtml post).toContain "<h1>Hi: a &lt;b&gt;</h1>"
+    expect(postHtml post).toContain '<h2 id="one">'
+    expect(listHtml [post], "en").toContain 'href="/blog/hi/"'
+    expect(formatDate "2026-12-25", "ja").toBe "2026年12月25日"
+
+  it "refuses a post without a date, title or front matter", =>
+    expect(=> parsePost "hi", "en", SOURCE).toThrow "YYYY-MM-DD"
+    expect(=> parsePost "2026-12-25-hi", "en", "Hello").toThrow "front matter"
+    expect(=> parsePost "2026-12-25-hi", "en", "---\ntitle: Hi\n---\nx").toThrow "description"
+
+  it "opens with the video, or else with the cover", =>
+    withLines = (lines: string) => parsePost "2026-12-25-hi", "ja", SOURCE.replace("title:", `${lines}\ntitle:`)
+    cover = "cover: /assets/a.webp\ncoverAlt: A \"b\"\nauthor: ヒロ"
+    expect(postHtml withLines cover).toContain '<img src="/assets/a.webp" alt="A &quot;b&quot;" />'
+    expect(postHtml withLines cover).toContain "ヒロ"
+    video = postHtml withLines `${cover}\nvideo: https://www.youtube.com/watch?v=vDjW_dRyKXY&t=5s`
+    expect(video).toContain "youtube-nocookie.com/embed/vDjW_dRyKXY?hl=ja"
+    expect(video).not.toContain "a.webp"
+    for link of ["https://youtu.be/vDjW_dRyKXY?si=x", "https://www.youtube.com/shorts/vDjW_dRyKXY", "vDjW_dRyKXY"]
+      expect(youtubeId link).toBe "vDjW_dRyKXY"
+    expect(=> youtubeId "https://rubyspins.org").toThrow "Not a YouTube video"
+
+  it "links from the feed with full addresses", =>
+    xml = feedXml [parsePost "2026-12-25-hi", "en", SOURCE], "en", "https://rubyspins.org"
+    expect(xml).toContain "<id>https://rubyspins.org/blog/hi/</id>"
+    expect(xml).toContain "https://rubyspins.org/spin-road/"
+
+  it "shows a post and switches to the same post in the other language", =>
+    { getByRole } = render => <ProjectApp locale="en" page="blog" blog={{ slug: "hi", html: "<h1>Hi</h1>" }}>
+    expect(getByRole "heading", { level: 1 }).toHaveTextContent "Hi"
+    expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/blog/hi/"
+
+  it "gives both languages of a post one comment thread", =>
+    en = giscusAttributes "hi", "en", "dark"
+    ja = giscusAttributes "hi", "ja", "light"
+    expect(en["data-term"]).toBe ja["data-term"]
+    expect(ja["data-lang"]).toBe "ja"

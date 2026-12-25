@@ -38,9 +38,9 @@ export PAGES_JA: PagesCopy :=
       eyebrow: "Web フレームワーク · CRuby & Spinel"
       lead: "CRuby の Rack 上で開発・テストでき、そのまま変更なしで Spinel の単一ネイティブ実行ファイルにコンパイルできる小型 Ruby Web フレームワーク。"
       aboutTitle: "Spin Road について"
-      aboutBody: "Sinatra の読みやすさと Roda の構造化ルーティングを、メタプログラミングなしの素直な Ruby で実装しました。同じソースが CRuby でもネイティブでも同一に動作し、ネイティブ実行時はアイドル約 3.5 MB RSS、1 GB 転送でも最大 42 MB 未満に収まります。"
+      aboutBody: "Sinatra のように読めて、Roda のようにルーティングできます。メタプログラミングを使わない素直な Ruby なので、CRuby でもネイティブバイナリでも同じ結果を返します。コンパイルした小さなアプリのメモリ使用量は約 7 MB です。Campfire の移植版もすでに動いていますが、まだ若いフレームワークです。1.0 までは、マイナーリリースで API が変わることがあります。"
       originTitle: "「Spin Road」という名前の由来"
-      originBody: "もとは Roda 製アプリを Spinel へ移植しようとしたところから始まりました。Roda 自体は事前コンパイルに適合しなかったため、気に入っていた要素を小さな新ライブラリとして再構築し、Roda と Rails を掛けて「レール（Rails）を外れたら道（Road）に出る」という意味で Road と命名。gem 群を spin- 接頭辞で揃えたところ、1992 年の G1 トランスフォーマー「スピンロード（Spin Road）」と偶然一致しました。そのモットー「まばたきするな、水平線の残像は俺だ（Don't blink, I was that blur on the horizon.）」は驚くほどフレームワークに重なります。"
+      originBody: "Roda で作ったアプリを Spinel でコンパイルしようとしたのが始まりです。Roda 自体はコンパイルできなかったので、気に入っていた部分を作り直しました。レール（Rails）を外れたら、そこは道（Road）です。その後、gem の名前を spin- で揃えたところ、1992 年の G1 トランスフォーマー「スピンロード（Spin Road）」と偶然同じ名前になりました。そのモットーは「まばたきするな、水平線の残像は俺だ（Don't blink, I was that blur on the horizon.）」。フレームワークに、ちょっと似合いすぎています。"
       quickstartTitle: "30 秒クイックスタート"
       quickstartLead: "開発時は CRuby で自動リロード実行し、リリース時に単一ネイティブバイナリへコンパイルできます。"
       featuresTitle: "主な機能"
@@ -74,7 +74,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "install"
           title: "インストールしてアプリを生成する"
-          body: "Ruby 3.3+ 環境に spin-road を入れ、road new でひな形を生成し、road doctor でツールチェーンを確認します。"
+          body: "Ruby 3.3+ 環境に spin-road を入れ、road new で新しいアプリを作ります。"
         }
         {
           id: "dev-server"
@@ -82,24 +82,24 @@ export PAGES_JA: PagesCopy :=
           body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。"
         }
         {
-          id: "routes"
-          title: "型付きルートと JSON エンドポイントを書く"
-          body: "on でパスをまとめ、:id(int) で整数を受け取り、Hash をそのまま JSON として返し、異常系は halt で抜けます。"
+          id: "resource"
+          title: "リソースを生成する"
+          body: "コマンド一つで、マイグレーション、モデル、JSON のルート、テストを生成します。生成されたルートは誰でも使えるので、公開する前にアクセス制限を追加してください。"
         }
         {
-          id: "migrations"
-          title: "SQLite マイグレーションを追加する"
-          body: "連番マイグレーションを生成して db/migrations.rb へ登録し、road db migrate で適用します。"
+          id: "routes"
+          title: "自分のルートを書く"
+          body: "Array や Hash を返すと JSON になります。入力は params で受け取り、異常系は halt で抜けます。保存すると、サーバーが自動で再読み込みします。"
         }
         {
           id: "views"
-          title: "ERB ビューを事前コンパイルする"
-          body: "views/*.erb を素の Ruby（views.rb）へ事前コンパイルするため、ネイティブでも実行時 eval なしで描画できます。"
+          title: "HTML ページを追加する"
+          body: "--html を付けると、フォームとページも生成します。road views が ERB テンプレートを素の Ruby に変換するので、ネイティブビルドでもそのまま描画できます。"
         }
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。"
+          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。初回だけ Spinel も自動でインストールされるため、数分かかります。"
         }
         {
           id: "react"
@@ -140,14 +140,14 @@ export PAGES_JA: PagesCopy :=
           title: "リファレンスと設計"
           items: [
             { docKey: "road-contract", title: "1.x ランタイム契約", summary: "CRuby とネイティブ Spinel で何が保証され、どのプローブが検証しているかの一覧。" }
-            { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda・Rust とのスループットおよびメモリ計測比較。" }
+            { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda とのスループットおよびメモリ計測比較。" }
           ]
         }
       ]
       howTos: [
         { docKey: "road-cli", title: "CRUD リソースを一括生成したい", summary: "road generate resource でマイグレーション・モデル・ルート・テストを同時生成。" }
         { docKey: "road-sessions", title: "ログインセッションと CSRF を入れたい", summary: "署名クッキー方式とサーバー側 SQLite セッション方式の切り替え手順。" }
-        { docKey: "road-deploy-many", title: "1 台の VPS で複数アプリを動かしたい", summary: "アイドル約 3.5 MB の単一バイナリで複数サービスを独立運用。" }
+        { docKey: "road-deploy-many", title: "1 台の VPS で複数アプリを動かしたい", summary: "サービスごとに小さなバイナリを一つ。メモリはそれぞれ数 MB だけ。" }
         { docKey: "road-api", title: "キャッシュ済みページをイベントループで返したい", summary: "cached_get と serve_cached でルーティングとスレッドプールを省き、アクセス権は lookup 内で確認する。" }
         { docKey: "road-operations", title: "nginx 配下で SSE を安定配信したい", summary: "X-Accel-Buffering と切断ハンドリングの設定ポイント。" }
       ]
@@ -200,7 +200,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "install"
           title: "spin-off gem をインストールする"
-          body: "Gemfile に spin-off を追加します（Ruby 3.3+）。0.8.4 以降は Bundler.require で自動ロードされます。"
+          body: "Gemfile に spin-off を追加します（Ruby 3.3+）。"
         }
         {
           id: "migrations"
@@ -220,12 +220,12 @@ export PAGES_JA: PagesCopy :=
         {
           id: "models"
           title: "必要に応じて Spinoff::Model を定義する"
-          body: "実行時リフレクションを使わず、リテラルなテーブルとカラム定義で型付きモデルを記述できます。"
+          body: "テーブルのカラムを書き並べると、型付きの属性になります。読み込み時にデータベースを調べることはありません。"
         }
         {
           id: "native-build"
           title: "Spinel でネイティブビルドする"
-          body: "標準の FFI アダプタ（モデル・日付対応）またはコンパイル時フラグ -D SPINOFF_BUNDLED_SQLITE を選択してビルドします。"
+          body: "gem の場所を Spinel に渡してコンパイルします。Spin Road のアプリでは、road build がこれを行います。"
         }
       ]
     docs:

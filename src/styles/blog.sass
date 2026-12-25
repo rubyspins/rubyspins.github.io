@@ -1,0 +1,69 @@
+// Blog pages. Plain class names: src/prerender/blog.civet builds the HTML.
+
+.blog
+  max-inline-size: 50rem
+  padding-block: clamp(2rem, 5vw, 3.5rem)
+
+  &__post
+    margin-inline: auto
+    font-size: 1.06rem
+    img
+      display: block
+      inline-size: 100%
+      border-radius: var(--radius-md)
+    // Japanese has no spaces to break at, so it needs a little more room between lines.
+    &:lang(ja)
+      line-height: 1.9
+    .guide-table
+      max-inline-size: 28rem
+
+  &__video
+    display: block
+    inline-size: 100%
+    block-size: auto
+    aspect-ratio: 16 / 9
+    margin-block-end: 1.5rem
+    border: 0
+    border-radius: var(--radius-md)
+    background: #000
+
+  .blog__head
+    margin-block-end: 1.75rem
+    h1
+      margin-block-end: 0.5rem
+
+  &__date
+    margin: 0
+    color: var(--text-subtle)
+    font-size: 0.92rem
+
+  &__back
+    margin: 0 0 1.25rem
+
+  &__title
+    margin: 0 0 1.75rem
+    font-size: clamp(2rem, 5vw, 3rem)
+    font-weight: 800
+
+  &__list
+    display: grid
+    gap: 2rem
+    margin: 0
+    padding: 0
+    list-style: none
+
+  &__item
+    h2
+      margin: 0.25rem 0 0.4rem
+      font-size: 1.5rem
+      line-height: 1.25
+    p
+      margin: 0
+      line-height: 1.6
+
+  &__comments
+    margin-block-start: 3rem
+    padding-block-start: 2rem
+    border-block-start: 1px solid var(--border)
+    // Keeps the page from jumping while the widget loads.
+    min-block-size: 20rem

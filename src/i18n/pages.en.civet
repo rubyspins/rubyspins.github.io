@@ -38,9 +38,9 @@ export PAGES_EN :=
       eyebrow: "Web Framework · CRuby & Spinel"
       lead: "A small Ruby web framework that runs on Rack under CRuby and compiles, unchanged, into one native executable with Spinel."
       aboutTitle: "About Spin Road"
-      aboutBody: "Spin Road combines Sinatra's clarity with Roda's structured routing—written in plain Ruby without metaprogramming so one codebase runs identically on CRuby and natively. A compiled app idles around 3.5 MB RSS and streams 1 GB transfers under 42 MB peak memory."
+      aboutBody: "Reads like Sinatra, routes like Roda. It is plain Ruby without metaprogramming, so the same code gives the same answers on CRuby and in the native binary. A small compiled app needs about 7 MB of memory. Road already runs a port of Campfire, but it is young: before 1.0, a minor release may change the API."
       originTitle: "Why \"Spin Road\"?"
-      originBody: "The project began as an attempt to port a Roda app to Spinel. When Roda proved incompatible with ahead-of-time compilation, we rebuilt the parts we loved into a small new library—Road, a play on Roda and Rails (because you end up on the road when you go off rails). Grouping gems under the spin- prefix gave us Spin Road—matching the 1992 G1 Autobot Turbomaster whose motto fits a little too well: \"Don't blink, I was that blur on the horizon.\""
+      originBody: "It began as an attempt to compile a Roda app with Spinel. Roda itself didn't compile, so we rebuilt the parts we loved. When you go off the Rails, you end up on the Road. Then the gems got their spin- prefix, and Road became Spin Road: by pure chance, also the name of a 1992 G1 Autobot, a Turbomaster whose motto fits a little too well: \"Don't blink, I was that blur on the horizon.\""
       quickstartTitle: "30-second Quick Start"
       quickstartLead: "Develop on CRuby with live reload; build a standalone native binary when you ship."
       featuresTitle: "What's built in"
@@ -74,7 +74,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install and generate an app"
-          body: "Install the spin-road gem on Ruby 3.3+, scaffold a new app with road new, and run road doctor to check your local toolchain."
+          body: "Install the spin-road gem on Ruby 3.3+, and create a new app with road new."
         }
         {
           id: "dev-server"
@@ -82,24 +82,24 @@ export PAGES_EN :=
           body: "road spin-up checks your bundle, runs pending development migrations, and launches the reloading CRuby dev server."
         }
         {
-          id: "routes"
-          title: "Add typed routes and JSON endpoints"
-          body: "Group endpoints with on, capture integers directly via :id(int), return Hashes as JSON, and stop early with halt."
+          id: "resource"
+          title: "Generate a resource"
+          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them."
         }
         {
-          id: "migrations"
-          title: "Add a SQLite migration"
-          body: "Generate a numbered migration wired into db/migrations.rb and apply it with road db migrate."
+          id: "routes"
+          title: "Add a route of your own"
+          body: "Return an Array or Hash to send JSON, read input from params, and stop early with halt. The server reloads when you save."
         }
         {
           id: "views"
-          title: "Precompile ERB views"
-          body: "Compile templates under views/*.erb into plain Ruby (views.rb) so native builds render HTML with zero runtime eval."
+          title: "Add HTML pages"
+          body: "With --html, a resource gets forms and pages. road views compiles the ERB templates into plain Ruby, so a native build renders them too."
         }
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable."
+          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable. The first run also installs Spinel, once per machine, which takes several minutes."
         }
         {
           id: "react"
@@ -140,14 +140,14 @@ export PAGES_EN :=
           title: "Reference & Internals"
           items: [
             { docKey: "road-contract", title: "The 1.x Runtime Contract", summary: "Exact parity matrix: what is guaranteed on CRuby and native Spinel, checked by which probe." }
-            { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, Roda, and Rust." }
+            { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, and Roda." }
           ]
         }
       ]
       howTos: [
         { docKey: "road-cli", title: "Scaffold a CRUD resource", summary: "Use road generate resource with typed columns, migrations, routes, and tests." }
         { docKey: "road-sessions", title: "Add login sessions & CSRF", summary: "Switch between signed cookie sessions and revocable SQLite sessions." }
-        { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "Keep idle memory around 3.5 MB per app with one binary per service." }
+        { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "One small binary per service, each with only a few MB of memory." }
         { docKey: "road-api", title: "Answer cached pages from the event loop", summary: "Skip routing and the thread pool with cached_get and serve_cached, and check access in the lookup." }
         { docKey: "road-operations", title: "Stream SSE behind nginx", summary: "Configure X-Accel-Buffering and graceful disconnects for Server-Sent Events." }
       ]
@@ -200,7 +200,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install the spin-off gem"
-          body: "Add spin-off to your Gemfile (Ruby 3.3+). From 0.8.4 onward Bundler.require loads it automatically via lib/spin-off.rb."
+          body: "Add spin-off to your Gemfile (Ruby 3.3+)."
         }
         {
           id: "migrations"
@@ -220,12 +220,12 @@ export PAGES_EN :=
         {
           id: "models"
           title: "Add an optional Spinoff::Model"
-          body: "Declare literal table and column definitions for typed attributes without runtime reflection."
+          body: "List the table's columns to get typed attributes. Nothing is read from the database at load time."
         }
         {
           id: "native-build"
           title: "Compile natively with Spinel"
-          body: "Build with the default FFI adapter (full models and dates support) or select Spinel's bundled sqlite3 driver at compile time."
+          body: "Point Spinel at the gem and compile. In a Spin Road app, road build does this for you."
         }
       ]
     docs:

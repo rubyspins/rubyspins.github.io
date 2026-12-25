@@ -85,7 +85,6 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           gem install spin-road
           road new bookstore
           cd bookstore
-          road doctor
         """
       }
       {
@@ -97,29 +96,29 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         """
       }
       {
+        caption: "Terminal"
+        language: "shell"
+        code: """
+          # In a second terminal, in the bookstore folder
+          bundle exec road generate resource book title:string
+          bundle exec road db migrate
+
+          curl -H "content-type: application/json" -d '{"title":"Dune"}' localhost:4592/books
+          curl localhost:4592/books
+        """
+      }
+      {
         caption: "app.rb"
         language: "ruby"
         code: """
           class BookstoreApp < Road
-            on "/api" do
-              get "/books" do
-                { books: Bookstore.db[:books].order(:id).all }
-              end
-
-              get "/books/:id(int)" do |id|
-                book = Bookstore.db[:books].where(id: id).first
-                halt 404, { error: "not_found" } unless book
-                book
-              end
-
-              post "/books" do
-                title = param("title").to_s.strip
-                halt 422, { error: "title_required" } if title.empty?
-                id = Bookstore.db[:books].insert(title: title)
-                status 201
-                { id: id, title: title }
-              end
+            get "/search" do
+              title = params["title"].to_s.strip
+              halt 422, {error: "title is required"} if title.empty?
+              Book.where(title: title).order(:id).all.map { |book| book.to_api }
             end
+
+            # ...the routes that are already there
           end
         """
       }
@@ -127,26 +126,20 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          bundle exec road generate migration create_books
+          bundle exec road generate resource author name:string --html
           bundle exec road db migrate
-        """
-      }
-      {
-        caption: "Terminal"
-        language: "shell"
-        code: """
-          # Precompile views/*.erb into plain Ruby (views.rb)
+
+          # After you edit a file in views/
           bundle exec road views
-          bundle exec road views --check
         """
       }
       {
         caption: "Terminal"
         language: "shell"
         code: """
-          # Verify parity on CRuby and native Spinel, then ship one binary
+          # Runs the tests on CRuby and natively, then builds one binary
           bundle exec road test
-          SPINEL_ROOT=~/spinel bundle exec road build server.rb -o build/bookstore
+          bundle exec road build server.rb -o build/bookstore
           build/bookstore migrate && PORT=8080 build/bookstore serve
         """
       }
@@ -246,25 +239,27 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "models/item.rb"
         language: "ruby"
         code: """
+          require "spinoff/model"
+
           class Item < Spinoff::Model
+            def self.db = DB
+
             table :items
-            column :id, :integer, primary_key: true
-            column :name, :string
-            column :price, :integer
+            column :id, :integer
+            column :name, :string, null: false
+            column :price, :integer, null: false
           end
 
-          Item.where(DB, "price > ?", 100).all
+          Item.where(name: "Notebook").first.price
         """
       }
       {
         caption: "Terminal"
         language: "shell"
         code: """
-          # Default native build (FFI to libsqlite3 — supports models & dates)
-          $SPINEL_ROOT/bin/spinel -I $(bundle info --path spin-off)/lib app.rb -o build/app
-
-          # Or use Spinel's bundled sqlite3 driver for datasets & migrations
-          $SPINEL_ROOT/bin/spinel -D SPINOFF_BUNDLED_SQLITE -I $(bundle info --path spin-off)/lib app.rb -o build/app
+          # Needs Spinel on your PATH
+          mkdir -p build
+          spinel -I "$(bundle info --path spin-off)/lib" app.rb -o build/app
         """
       }
     ]

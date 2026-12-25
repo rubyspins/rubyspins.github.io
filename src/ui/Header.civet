@@ -5,6 +5,7 @@ Moon from lucide-solid/icons/moon
 Sun from lucide-solid/icons/sun
 X from lucide-solid/icons/x
 { currentTheme, toggleTheme } from ../domain/theme.civet
+{ BLOG_LISTED } from ../data/blog.civet
 { projectOfPage, routePath, type PageId } from ../domain/routes.civet
 type { SiteCopy } from ../i18n/index.civet
 s from ./Header.module.sass
@@ -30,6 +31,7 @@ export Header = (props: HeaderProps) =>
       { href: sectionHref("#performance"), label: props.copy.nav.performance, active: no }
       { href: sectionHref("#mission"), label: props.copy.nav.mission, active: no }
       { href: sectionHref("#contribute"), label: props.copy.nav.contribute, active: no }
+      ...(BLOG_LISTED ? [{ href: routePath("blog", locale()), label: props.copy.nav.blog, active: page() is "blog" }] : [])
     ]
 
   themeLabel = =>

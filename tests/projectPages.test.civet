@@ -10,7 +10,7 @@ describe "Dedicated Spin Road and Spinoff pages", =>
     { getByRole, getByText, container } = render => <App locale="en" page="road">
     expect(getByRole "heading", { name: "Spin Road", level: 1 }).toBeInTheDocument()
     expect(getByRole "heading", { name: 'Why "Spin Road"?', level: 2 }).toBeInTheDocument()
-    expect(getByText /blur on the horizon/i).toBeInTheDocument()
+    expect(getByText /end up on the Road/).toBeInTheDocument()
     expect(container.querySelector 'img[src="/assets/spin-road-banner.png"]').not.toBeNull()
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spin-road/"
     expect(getByRole "link", { name: "Start tutorial" }).toHaveAttribute "href", "/spin-road/start/"
