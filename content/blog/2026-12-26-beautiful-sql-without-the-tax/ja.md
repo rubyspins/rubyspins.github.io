@@ -1,7 +1,7 @@
 ---
 title: ORM のコストを払わずに、美しい SQL を書く
 description: DHH は基調講演で ActiveRecord の美しいクエリを生 SQLite や Rust と比べ、速さのために抽象を手放す未来を語りました。同じクエリを Spinoff で書けるようにして、ActiveRecord 8 と Rust と計測してみました。
-author: Ihor
+author: ヒロ
 unlisted: true
 ---
 
@@ -124,4 +124,4 @@ DHH の指摘は核心を突いていました。あのスライドの 5 倍の�
 
 今回の改善は次の `spin-off` リリースに入ります。Rails 8 から [Spin Road](/ja/spin-road/) へモデルを移す作業も、ずっとコピー＆ペーストに近づきました。
 
-Ihor
+ヒロ
