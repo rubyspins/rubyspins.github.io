@@ -37,12 +37,12 @@ So we borrowed the best parts of ActiveRecord 8's query API — only the parts t
 - `belongs_to`, `has_many`, `has_one`, `where.not`, `where.associated`, `where.missing`, `find`, `find_by`, `sole`, `pluck`, `pick`, `ids`, `excluding`, `includes`, and `find_each`.
 - `Model.from...query` (`Spinoff::ModelQuery`) with `Spinoff::ARG..` range placeholders: write the exact same query once, and run it against any connection without rebuilding the SQL.
 
-Here is the same query in Spinoff now:
+Here is the same query in Spinoff now, composed with [`spin-span`](https://github.com/rubyspins/spin-span) (`include SpinSpan`):
 
 ```ruby
 Order
   .joins(:customer, line_items: :product)
-  .where(status: "paid", placed_at: since..)
+  .where(status: "paid", placed_at: about(90).days.ago..)
   .where(customers: { country: "DK" })
   .where(products: { category: "Books" })
   .distinct
@@ -51,7 +51,7 @@ Order
   .all
 ```
 
-Other than plain Ruby `Time.now.utc - 90 * 86_400` in place of ActiveSupport's `90.days.ago` (we don't monkey-patch `Integer`), it is line-for-line the same query.
+That `about(90).days.ago` comes from [`spin-span`](https://github.com/rubyspins/spin-span) — a tiny, dependency-free gem you compose alongside Spinoff (`include SpinSpan`, or `SpinSpan[90].days.ago` with nothing included). It returns a plain `Time`, so Spinoff doesn't even depend on it, and `Integer` stays untouched. Everything else is line-for-line the same query.
 
 And for a hot path that runs thousands of times a second, put `.from` at the top and `.query` at the bottom:
 
@@ -66,7 +66,7 @@ RECENT_DANISH_BOOK_ORDERS = Order.from
   .limit(10)
   .query
 
-RECENT_DANISH_BOOK_ORDERS.all(db, since)
+RECENT_DANISH_BOOK_ORDERS.all(db, SpinSpan[90].days.ago)
 ```
 
 ## Where the time was going
