@@ -45,6 +45,11 @@
     "tag": "v0.12.3",
     "spinel": "2cfd6f233814fe99c727a88b84c29fb30cb3c0a9"
   },
+  "spin-shogi": {
+    "repo": "spin-shogi",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-solid": {
     "repo": "spin-solid",
     "version": "0.1.2",

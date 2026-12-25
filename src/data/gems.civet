@@ -180,6 +180,21 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
     ]
   }
+  {
+    id: "games"
+    title: { en: "Games", ja: "ゲーム" }
+    gems: [
+      {
+        gem: "spin-shogi"
+        name: "spin-shogi"
+        repo: repo "spin-shogi"
+        text:
+          en: "The rules of shogi and minishogi: legal moves, SFEN and USI, fouls and jishogi."
+          ja: "本将棋と 5五将棋のルール。合法手の生成、SFEN と USI、反則の判定、持将棋の点数計算に対応。"
+        needs: null
+      }
+    ]
+  }
 ].map (group) => ({
   ...group
   gems: group.gems.filter (entry) => not ["spin-react", "spin-frontend"].includes(entry.gem) or gemReleased(entry.gem)
@@ -209,7 +224,7 @@ export ALL_GEMS: readonly GemEntry[] := GEM_GROUPS.flatMap &.gems
 export GEMS_COPY :=
   en:
     metaTitle: "Ruby Spins gems — Ruby building blocks"
-    metaDesc: "Every Ruby Spins gem: web, database, caches, file storage, background jobs, link previews, push notifications, profiling, testing and frontend. Use one or combine them."
+    metaDesc: "Every Ruby Spins gem: web, database, caches, file storage, background jobs, link previews, push notifications, profiling, testing, frontend and shogi rules. Use one or combine them."
     title: "Ruby building blocks"
     lead: "Small gems that fit together. Use one, or combine the ones you need. They work with CRuby and Spinel."
     kitsTitle: "Start with a set"
@@ -220,7 +235,7 @@ export GEMS_COPY :=
     newGemLink: "Open the template"
   ja:
     metaTitle: "Ruby Spins の gem 一覧 — Ruby の部品"
-    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、リンクプレビュー、プッシュ通知、計測、テスト、フロントエンド。単体でも組み合わせても使えます。"
+    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、ファイル保存、バックグラウンドジョブ、リンクプレビュー、プッシュ通知、計測、テスト、フロントエンド、将棋のルール。単体でも組み合わせても使えます。"
     title: "組み合わせて使う Ruby の部品"
     lead: "ぴったり組み合わさる小さな gem。1 つだけでも、必要なものを組み合わせても使えます。CRuby と Spinel に対応しています。"
     kitsTitle: "組み合わせの例"
