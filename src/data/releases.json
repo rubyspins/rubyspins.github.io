@@ -26,13 +26,13 @@
   },
   "spin-off": {
     "repo": "spinoff",
-    "version": "0.12.1",
-    "tag": "v0.12.1"
+    "version": "0.13.0",
+    "tag": "v0.13.0"
   },
   "spin-profiler": {
     "repo": "spin-profiler",
-    "version": "0.2.2",
-    "tag": "v0.2.2"
+    "version": "0.2.3",
+    "tag": "v0.2.3"
   },
   "spin-react": {
     "repo": "spin-react",
