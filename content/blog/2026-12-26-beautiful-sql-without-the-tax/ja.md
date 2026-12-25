@@ -37,12 +37,12 @@ Order
 - `belongs_to` / `has_many` / `has_one`、`where.not` / `where.associated` / `where.missing`、`find` / `find_by` / `sole` / `pluck` / `pick` / `ids` / `excluding` / `includes` / `find_each`。
 - `Spinoff::ARG..` レンジプレースホルダに対応した `Model.from...query`（`Spinoff::ModelQuery`）。同じ記述のまま SQL を一度だけ組み立て、どの接続でも再利用できます。
 
-今の Spinoff で書くとこうなります。
+今の Spinoff に [`spin-span`](https://github.com/rubyspins/spin-span)（`include SpinSpan`）を組み合わせて書くとこうなります。
 
 ```ruby
 Order
   .joins(:customer, line_items: :product)
-  .where(status: "paid", placed_at: since..)
+  .where(status: "paid", placed_at: about(90).days.ago..)
   .where(customers: { country: "DK" })
   .where(products: { category: "Books" })
   .distinct
@@ -51,7 +51,7 @@ Order
   .all
 ```
 
-`Integer` へのモンキーパッチを避けるため `90.days.ago` の代わりに素の Ruby（`Time.now.utc - 90 * 86_400`）を使う点以外は、行ごとそのまま同じです。
+`about(90).days.ago` は依存ゼロの小さな gem [`spin-span`](https://github.com/rubyspins/spin-span) の API です（`include SpinSpan` するか、`include` なしで `SpinSpan[90].days.ago` と書きます）。普通の `Time` を返すだけなので Spinoff から依存する必要もなく、`Integer` にモンキーパッチも当てません。それ以外は行ごとそのまま同じクエリです。
 
 毎秒何千回も走るホットパスでは、先頭に `.from`、末尾に `.query` を付けるだけです。
 
@@ -66,7 +66,7 @@ RECENT_DANISH_BOOK_ORDERS = Order.from
   .limit(10)
   .query
 
-RECENT_DANISH_BOOK_ORDERS.all(db, since)
+RECENT_DANISH_BOOK_ORDERS.all(db, SpinSpan[90].days.ago)
 ```
 
 ## どこに時間がかかっていたか
