@@ -16,8 +16,8 @@
   },
   "spin-jobs": {
     "repo": "spin-jobs",
-    "version": "0.3.0",
-    "tag": "v0.3.0"
+    "version": "0.3.1",
+    "tag": "v0.3.1"
   },
   "spin-memo": {
     "repo": "spin-memo",
@@ -26,8 +26,8 @@
   },
   "spin-off": {
     "repo": "spinoff",
-    "version": "0.13.0",
-    "tag": "v0.13.0"
+    "version": "0.13.1",
+    "tag": "v0.13.1"
   },
   "spin-profiler": {
     "repo": "spin-profiler",
@@ -54,6 +54,11 @@
     "repo": "spin-solid",
     "version": "0.1.2",
     "tag": "v0.1.2"
+  },
+  "spin-span": {
+    "repo": "spin-span",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
   },
   "spin-spec": {
     "repo": "spin-spec",
