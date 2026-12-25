@@ -29,8 +29,6 @@ export Header = (props: HeaderProps) =>
       { href: routePath("road", locale()), label: props.copy.nav.road, active: activeProject() is "road" }
       { href: routePath("spinoff", locale()), label: props.copy.nav.spinoff, active: activeProject() is "spinoff" }
       { href: sectionHref("#performance"), label: props.copy.nav.performance, active: no }
-      { href: sectionHref("#mission"), label: props.copy.nav.mission, active: no }
-      { href: sectionHref("#contribute"), label: props.copy.nav.contribute, active: no }
       ...(BLOG_LISTED ? [{ href: routePath("blog", locale()), label: props.copy.nav.blog, active: page() is "blog" }] : [])
     ]
 
