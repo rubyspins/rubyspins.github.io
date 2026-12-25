@@ -5,7 +5,7 @@ image: /assets/blog/off-the-rails/og.jpg
 cover: /assets/blog/off-the-rails/crossing.webp
 coverAlt: Ruby walks towards an old railway crossing at sunset
 author: Ihor
-unlisted: true
+video: https://youtu.be/dU9HqV19LUY
 ---
 
 Hello [MINASWAN](https://en.wiktionary.org/wiki/MINASWAN)!
