@@ -61,6 +61,52 @@
       margin: 0
       line-height: 1.6
 
+  &__subscribe
+    margin-block-start: 2.5rem
+    padding: 1.25rem 1.5rem
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    background: var(--surface-elevated)
+
+  &__subscribe-title
+    margin: 0 0 0.35rem
+    font-size: 1.1rem
+
+  &__subscribe-lead
+    margin: 0 0 1rem
+    color: var(--text-muted)
+    font-size: 0.94rem
+    line-height: 1.5
+
+  &__subscribe-form
+    display: flex
+    flex-wrap: wrap
+    gap: 0.6rem
+    align-items: center
+
+  &__subscribe-input
+    flex: 1 1 14rem
+    min-inline-size: 0
+    padding: 0.55rem 0.9rem
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-pill)
+    background: var(--surface)
+    color: var(--text)
+    font: inherit
+    font-size: 0.95rem
+
+  &__subscribe-status
+    margin: 0.75rem 0 0
+    font-size: 0.9rem
+    color: var(--text-muted)
+    &[data-state="error"]
+      color: var(--accent-text)
+
+  &__subscribe-rss
+    margin: 0.9rem 0 0
+    font-size: 0.88rem
+    color: var(--text-subtle)
+
   &__comments
     margin-block-start: 3rem
     padding-block-start: 2rem

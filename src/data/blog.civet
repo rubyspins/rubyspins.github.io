@@ -8,3 +8,7 @@ export GISCUS :=
   repoId: "R_kgDOWSaRHQ"
   category: "Announcements"
   categoryId: "DIC_kwDOWSaRHc4DORxu"
+
+# Self-hosted spin-letter endpoint (https://github.com/rubyspins/spin-letter).
+# Leave empty to show only the Atom/RSS feed link.
+export SUBSCRIBE_URL: string := ""

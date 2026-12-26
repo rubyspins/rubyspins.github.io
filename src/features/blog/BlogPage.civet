@@ -4,6 +4,7 @@
 type { Locale } from ../../i18n/index.civet
 { copyDocCode } from ../../ui/guideCodeCopy.civet
 { Comments } from ./Comments.civet
+{ Subscribe } from ./Subscribe.civet
 
 export interface BlogPageProps
   locale: Locale
@@ -16,5 +17,6 @@ export BlogPage = (props: BlogPageProps) =>
   <div #main-content .container .blog>
     <div data-blog-body innerHTML=props.html onClick={(ev) => void copyDocCode ev, setCopyStatus}>
     <span .visually-hidden aria-live="polite" aria-atomic="true">{copyStatus()}
+    <Subscribe locale=props.locale>
     <Show when={GISCUS.categoryId ? props.slug : null}>
       {(slug) => <Comments slug=slug() locale=props.locale />}

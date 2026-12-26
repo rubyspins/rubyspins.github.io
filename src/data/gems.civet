@@ -182,6 +182,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: NEEDS_SPINOFF
       }
       {
+        gem: "spin-kick"
+        name: "spin-kick"
+        repo: repo "spin-kick"
+        text:
+          en: "Enqueue jobs in bulk with exact deduplication. Redis 8 stores dedupe keys more compactly. Workers recover interrupted jobs."
+          ja: "重複を防ぎながらジョブを一括登録。Redis 8 では重複防止キーを省メモリで保持し、ワーカーは中断されたジョブを回収します。"
+        needs: { en: "Needs Redis", ja: "Redis が必要" }
+      }
+      {
         gem: "spin-profiler"
         name: "spin-profiler"
         repo: repo "spin-profiler"
