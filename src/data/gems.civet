@@ -182,6 +182,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: NEEDS_SPINOFF
       }
       {
+        gem: "spin-kick"
+        name: "spin-kick"
+        repo: repo "spin-kick"
+        text:
+          en: "Run Redis jobs with keyed deduplication and lease recovery. Native Spinel worker pools claim one job per worker."
+          ja: "Redis のジョブをキーで重複排除し、リース切れのジョブを回収します。Spinel のネイティブワーカープールは各ワーカーが一度に 1 件ずつ取得します。"
+        needs: { en: "Needs Redis", ja: "Redis が必要" }
+      }
+      {
         gem: "spin-profiler"
         name: "spin-profiler"
         repo: repo "spin-profiler"
