@@ -233,6 +233,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
             id = items.insert(name: "Notebook", price: 350)
             items.where(id: id).update(price: 380)
           end
+          # Enqueue Redis work with SpinKick after the transaction commits.
         """
       }
       {
