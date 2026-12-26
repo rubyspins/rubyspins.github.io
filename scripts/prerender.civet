@@ -31,7 +31,7 @@ try
   { ALL_GEMS, GEMS_COPY } = await server.ssrLoadModule "/src/data/gems.civet"
   { GUIDES, GUIDE_REPOS, guidePath } = await server.ssrLoadModule "/src/data/guides.civet"
   { blogPath } = await server.ssrLoadModule "/src/domain/routes.civet"
-  { BLOG_COPY, feedXml, listHtml, postHtml, readPosts } = await server.ssrLoadModule "/src/prerender/blog.civet"
+  { BLOG_COPY, feedXml, rssXml, listHtml, postHtml, readPosts } = await server.ssrLoadModule "/src/prerender/blog.civet"
   { renderGuide } = await server.ssrLoadModule "/src/prerender/markdown.civet"
   { API_GEMS } = await server.ssrLoadModule "/src/data/apiGems.civet"
   { apiFilePath, renderApiPage } = await server.ssrLoadModule "/src/prerender/apiReference.civet"
@@ -235,7 +235,7 @@ try
       jsonLd
     extra = meta.unlisted
       ? '<meta name="robots" content="noindex" />'
-      : `<link rel="alternate" type="application/atom+xml" title="Ruby Spins" href="${blogPath locale}feed.xml" />`
+      : `<link rel="alternate" type="application/atom+xml" title="Ruby Spins (Atom)" href="${blogPath locale}feed.xml" /><link rel="alternate" type="application/rss+xml" title="Ruby Spins (RSS)" href="${blogPath locale}rss.xml" />`
     dest = join DIST, path, "index.html"
     mkdirSync dirname(dest), { recursive: yes }
     writeFileSync dest, page.replace("</head>", => `    ${extra}\n  </head>`)
@@ -262,6 +262,7 @@ try
         name: `Ruby Spins: ${title}`
         url: `${SITE_ORIGIN}${blogPath locale}`
       writeFileSync join(DIST, blogPath(locale), "feed.xml"), feedXml(shown, locale, SITE_ORIGIN)
+      writeFileSync join(DIST, blogPath(locale), "rss.xml"), rssXml(shown, locale, SITE_ORIGIN)
     for slug of [null, ...listed.map(&.en.slug)]
       blogPairs.push { enPath: blogPath("en", slug), jaPath: blogPath("ja", slug) }
 

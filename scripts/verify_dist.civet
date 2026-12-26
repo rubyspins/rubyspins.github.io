@@ -82,7 +82,7 @@ verifyGenerated = (path: string, file: string) =>
   for m of html.matchAll /href="([/#][^"]*)"/g
     [target, hash] = m[1]!.split "#"
     continue if target!.startsWith("/assets/") or target is "/favicon.svg"
-    if target!.endsWith "/feed.xml"
+    if /\/(feed|rss)\.xml$/.test target!
       assert existsSync(join DIST, target!), `${path}: missing ${target}`
       continue
     to = target or path

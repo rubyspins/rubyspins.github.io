@@ -1,9 +1,9 @@
 { describe, expect, it } from vitest
-{ render } from @solidjs/testing-library
+{ render, waitFor } from @solidjs/testing-library
 { ProjectApp } from ../src/app/ProjectApp.civet
 { blogPath, parseBlogPath } from ../src/domain/routes.civet
 { giscusAttributes } from ../src/features/blog/Comments.civet
-{ feedXml, formatDate, listHtml, parsePost, postHtml, youtubeId } from ../src/prerender/blog.civet
+{ feedXml, formatDate, listHtml, parsePost, postHtml, rssXml, youtubeId } from ../src/prerender/blog.civet
 
 SOURCE := "---\ntitle: Hi: a <b>\ndescription: Short.\n---\n\n## One\n\n[Road](/spin-road/)\n"
 
@@ -39,9 +39,36 @@ describe "blog", =>
       expect(youtubeId link).toBe "vDjW_dRyKXY"
     expect(=> youtubeId "https://rubyspins.org").toThrow "Not a YouTube video"
 
+  it "lists the sections of a long post, and only of that", =>
+    long = parsePost "2026-12-25-hi", "ja", SOURCE.replace("title:", "contents: true\ntitle:").replace("## One", "## One `two`")
+    expect(postHtml long).toContain '<nav class="blog__contents" aria-label="このページの内容"><ol role="list"><li><a href="#one-two">One two</a></li></ol></nav>'
+    expect(postHtml parsePost "2026-12-25-hi", "en", SOURCE).not.toContain "blog__contents"
+
+  it "marks the section being read", =>
+    html = '<nav class="blog__contents"><a href="#a">A</a><a href="#b">B</a></nav><h2 id="a">A</h2><h2 id="b">B</h2>'
+    { getByRole } = render => <ProjectApp locale="en" page="blog" blog={{ slug: "hi", html }}>
+    top = (name: string, value: number) =>
+      getByRole("heading", { name }).getBoundingClientRect = => { top: value } as DOMRect
+    top "A", -500
+    top "B", 100
+    window.dispatchEvent new Event "scroll"
+    await waitFor => expect(getByRole "link", { name: "B" }).toHaveAttribute "aria-current", "true"
+    expect(getByRole "link", { name: "A" }).not.toHaveAttribute "aria-current"
+    top "B", 5000
+    window.dispatchEvent new Event "scroll"
+    await waitFor => expect(getByRole "link", { name: "A" }).toHaveAttribute "aria-current", "true"
+
   it "links from the feed with full addresses", =>
     xml = feedXml [parsePost "2026-12-25-hi", "en", SOURCE], "en", "https://rubyspins.org"
     expect(xml).toContain "<id>https://rubyspins.org/blog/hi/</id>"
+    expect(xml).toContain "https://rubyspins.org/spin-road/"
+
+  it "has the same post in RSS, dated and escaped", =>
+    xml = rssXml [parsePost "2026-12-25-hi", "ja", SOURCE], "ja", "https://rubyspins.org"
+    expect(xml).toContain "<guid>https://rubyspins.org/ja/blog/hi/</guid>"
+    expect(xml).toContain "<title>Hi: a &lt;b&gt;</title>"
+    expect(xml).toContain "<pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>"
+    expect(xml).toContain 'href="https://rubyspins.org/ja/blog/rss.xml"'
     expect(xml).toContain "https://rubyspins.org/spin-road/"
 
   it "shows a post and switches to the same post in the other language", =>
@@ -54,3 +81,14 @@ describe "blog", =>
     ja = giscusAttributes "hi", "ja", "light"
     expect(en["data-term"]).toBe ja["data-term"]
     expect(ja["data-lang"]).toBe "ja"
+
+  it "renders the feed links, and the email form, in EN and JA", =>
+    { getByRole } = render => <ProjectApp locale="en" page="blog" blog={{ slug: null, html: "<h1>Blog</h1>" }}>
+    expect(getByRole "link", { name: "Atom feed" }).toHaveAttribute "href", "/blog/feed.xml"
+    expect(getByRole "link", { name: "RSS feed" }).toHaveAttribute "href", "/blog/rss.xml"
+    expect(getByRole "button", { name: "Subscribe" }).toBeInTheDocument()
+
+    ja = render => <ProjectApp locale="ja" page="blog" blog={{ slug: null, html: "<h1>ブログ</h1>" }}>
+    expect(ja.getByRole "link", { name: "Atom フィード" }).toHaveAttribute "href", "/ja/blog/feed.xml"
+    expect(ja.getByRole "link", { name: "RSS フィード" }).toHaveAttribute "href", "/ja/blog/rss.xml"
+    expect(ja.getByRole "button", { name: "購読する" }).toBeInTheDocument()

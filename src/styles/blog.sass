@@ -1,5 +1,7 @@
 // Blog pages. Plain class names: src/prerender/blog.civet builds the HTML.
 
+@use "abstracts/breakpoints" as *
+
 .blog
   max-inline-size: 50rem
   padding-block: clamp(2rem, 5vw, 3.5rem)
@@ -16,6 +18,175 @@
       line-height: 1.9
     .guide-table
       max-inline-size: 28rem
+
+  // The sections of a long post, in the free space to the right of the text.
+  [data-blog-body]
+    position: relative
+
+  &__contents
+    display: none
+    @media (min-width: 1240px)
+      display: block
+      position: absolute
+      inset-block: 0
+      inset-inline-start: 100%
+      inline-size: 12.5rem
+      padding-inline-start: 1.5rem
+    ol
+      position: sticky
+      inset-block-start: calc(var(--header-height) + 3rem)
+      margin: 0
+      padding: 0
+      border-inline-start: 1px solid var(--border)
+      list-style: none
+    a
+      display: block
+      margin-inline-start: -1px
+      padding: 0.45rem 0 0.45rem 1rem
+      border-inline-start: 2px solid transparent
+      color: var(--text-muted)
+      font-size: 0.88rem
+      line-height: 1.4
+      text-decoration: none
+      word-break: auto-phrase
+      &:hover
+        color: var(--text)
+      &[aria-current]
+        border-color: var(--accent)
+        color: var(--accent-text)
+        font-weight: 650
+
+  // The opening words of a long post are larger.
+  &__post--long > .blog__head + p
+    font-size: 1.3rem
+    line-height: 1.55
+
+  // The line that a code block is about: ```ruby line=3.
+  &__post pre mark
+    display: inline-block
+    min-inline-size: calc(100% + 1rem)
+    margin-inline: -0.5rem
+    padding-inline: 0.5rem
+    border-radius: 4px
+    background: var(--accent-soft)
+    color: inherit
+
+  // A section with a subtitle: ### right under ##. A line with a red start divides it from the one before.
+  &__post
+    h2:has(+ h3)
+      position: relative
+      margin-block: 5rem 0.4rem
+      padding-block-start: 3rem
+      border-block-start: 1px solid var(--border)
+      &::before
+        content: ""
+        position: absolute
+        inset-block-start: -2px
+        inset-inline-start: 0
+        inline-size: 4rem
+        block-size: 3px
+        background: var(--accent)
+      font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem)
+      font-weight: 800
+    // Breaks Japanese headings between phrases, not inside a word.
+    h2:lang(ja), h3:lang(ja)
+      word-break: auto-phrase
+    h2 + h3
+      margin-block: 0 1.5rem
+      color: var(--text-muted)
+      font-size: 1.2rem
+      font-weight: 500
+      line-height: 1.45
+      letter-spacing: 0
+
+  // A pull quote. A second paragraph says whose words they are.
+  &__post blockquote
+    margin: 2.75rem 0
+    padding-inline-start: 1.5rem
+    border-inline-start: 4px solid var(--accent)
+    p
+      margin: 0
+      font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.1rem)
+      font-weight: 700
+      line-height: 1.3
+    p + p
+      margin-block-start: 0.6rem
+      color: var(--text-subtle)
+      font-size: 0.95rem
+      font-weight: 500
+
+  // A few words shown large: a ```big block in the post.
+  .big
+    display: grid
+    gap: 0.6rem
+    margin: 2.75rem 0
+    padding: clamp(2rem, 6vw, 3.25rem) 1.25rem
+    border-radius: var(--radius-lg)
+    background: var(--accent-soft)
+    text-align: center
+    strong
+      color: var(--accent-text)
+      font-size: clamp(2.3rem, 1.3rem + 5vw, 4rem)
+      font-weight: 800
+      line-height: 1.1
+      letter-spacing: -0.02em
+    span
+      color: var(--text-muted)
+      font-size: 0.95rem
+
+  // A small graph in the look of the home page's: a ```bars block in the post.
+  .bars
+    margin: 2.25rem 0
+    padding: 1.5rem
+    border: 1px solid var(--border)
+    border-radius: var(--radius-lg)
+    background: var(--surface)
+    figcaption
+      margin-block-end: 1rem
+      color: var(--text-muted)
+      font-size: 0.9rem
+      font-weight: 600
+    ul
+      display: grid
+      gap: 0.8rem
+      margin: 0
+      padding: 0
+      list-style: none
+    li
+      display: grid
+      gap: 0.25rem
+      margin: 0
+      color: var(--text-muted)
+      font-size: 0.95rem
+      line-height: 1.4
+      +tablet
+        grid-template-columns: 11rem minmax(0, 1fr)
+        align-items: center
+        gap: 1rem
+    &__track
+      display: flex
+      align-items: center
+      gap: 0.65rem
+      padding-inline-end: 4.25rem
+    &__bar
+      flex: none
+      block-size: 0.85rem
+      border-radius: 0 4px 4px 0
+      background: var(--text-subtle)
+      opacity: 0.48
+    &__value
+      flex: none
+      font-size: 0.86rem
+      font-variant-numeric: tabular-nums
+    .is-main
+      color: var(--text)
+      font-weight: 700
+      .bars__bar
+        background: var(--accent)
+        opacity: 1
+    @media (forced-colors: active)
+      &__bar
+        border: 1px solid CanvasText
 
   &__video
     display: block
@@ -60,6 +231,52 @@
     p
       margin: 0
       line-height: 1.6
+
+  &__subscribe
+    margin-block-start: 2.5rem
+    padding: 1.25rem 1.5rem
+    border: 1px solid var(--border)
+    border-radius: var(--radius-md)
+    background: var(--surface-elevated)
+
+  &__subscribe-title
+    margin: 0 0 0.35rem
+    font-size: 1.1rem
+
+  &__subscribe-lead
+    margin: 0 0 1rem
+    color: var(--text-muted)
+    font-size: 0.94rem
+    line-height: 1.5
+
+  &__subscribe-form
+    display: flex
+    flex-wrap: wrap
+    gap: 0.6rem
+    align-items: center
+
+  &__subscribe-input
+    flex: 1 1 14rem
+    min-inline-size: 0
+    padding: 0.55rem 0.9rem
+    border: 1px solid var(--border-strong)
+    border-radius: var(--radius-pill)
+    background: var(--surface)
+    color: var(--text)
+    font: inherit
+    font-size: 0.95rem
+
+  &__subscribe-status
+    margin: 0.75rem 0 0
+    font-size: 0.9rem
+    color: var(--text-muted)
+    &[data-state="error"]
+      color: var(--accent-text)
+
+  &__subscribe-rss
+    margin: 0.9rem 0 0
+    font-size: 0.88rem
+    color: var(--text-subtle)
 
   &__comments
     margin-block-start: 3rem
