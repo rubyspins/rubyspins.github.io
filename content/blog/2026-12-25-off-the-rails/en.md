@@ -134,6 +134,46 @@ Not everywhere. The native version posts messages faster than the Rust one, but 
 
 The number I like most is another one. The Rust version is about 31,000 lines. Ours is 4,800, and I can read them.
 
+## How many apps fit on a small server?
+
+*Added on 26 December 2026.*
+
+Speed is fun, but memory is what I pay for. Our servers have one processor and 1 GB each.
+
+In October that was a problem. The club's site and the language school were two Roda apps on normal Ruby, each with its own Puma. Roda is about as light as Ruby frameworks get, and still they took 37 and 104 MB. So we made one app a guest of the other: shared gems, one Ruby process, two apps inside, about 67 MB. It worked. It also meant one Gemfile for everybody, a prefix on every setting so they wouldn't mix, and one restart for all.
+
+Now each app is one file. No Ruby on the server, no gems, no roommates. If you come from Rails, copying a single file to a server and starting it feels like cheating. The language school that took 104 MB takes 12.
+
+Here is everything we run, at a quiet moment:
+
+| App | Lines of Ruby | In memory | In swap |
+| --- | ---: | ---: | ---: |
+| Mahjong | 48,700 | 67 MB | 80 MB |
+| Club site | 11,600 | 57 MB | 54 MB |
+| Shogi | 10,600 | 33 MB | 25 MB |
+| Account | 3,000 | 27 MB | 17 MB |
+| Dictionary | 4,900 | 26 MB | 57 MB |
+| Go, not open yet | 3,800 | 18 MB | 7 MB |
+| Shop | 2,300 | 17 MB | 36 MB |
+| Language school | 3,300 | 12 MB | 3 MB |
+| Practice diary | 1,900 | 10 MB | 6 MB |
+| **Together** | **about 87,000** | **267 MB** | **285 MB** |
+
+Lines are without tests, comments and blank lines. Code that two apps share counts for both, but only once in the total. Memory includes files that Linux keeps cached, and most of the swap is compressed and stays in memory too.
+
+Two more servers are test copies of shogi and mahjong. With them it is eleven processes and 424 MB, on two machines. The next step is to move them all to one.
+
+Quiet moments flatter, so here are two loud ones. Every hour the mahjong server goes through everybody's achievements, and right after that it took 163 MB instead of 67. And this is what 1,000 mahjong tables at once do to a server of that size:
+
+| 1,000 tables | Ruby, native | Nim |
+| --- | ---: | ---: |
+| Processor | 57% | 20% |
+| Highest memory | 278 MB | 243 MB |
+| Answer to a move, median | 4 ms | 2 ms |
+| Answer to a move, 95th percentile | 68 ms | 10 ms |
+
+Nim wins that one. We don't have 1,000 tables, though, and I'd rather read the Ruby.
+
 ## A present
 
 By good tradition, Matz gives us a new Ruby every Christmas, for the good kids who waited all year.
