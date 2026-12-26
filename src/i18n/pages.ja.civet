@@ -51,11 +51,11 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "型付きルートと明確な API"
-          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、フィルタ、リクエスト単位のメモ化、JSON 自動返却。"
+          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、名前付きルートから生成する Paths ヘルパー、フィルタ、リクエスト単位のメモ化、JSON 自動返却。"
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、用途別署名トークン、JWT、同一オリジン CSRF、CORS、Content-Security-Policy、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
+          body: "署名クッキー／SQLite セッション、用途別署名トークン、JWT、同一オリジン CSRF、CORS、Content-Security-Policy、プロセス内レート制限、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
