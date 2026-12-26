@@ -215,7 +215,7 @@ export PAGES_EN :=
         {
           id: "transactions"
           title: "Write inside transactions"
-          body: "Wrap multi-step writes in DB.transaction(immediate: true) to avoid lock upgrades. With spin-jobs on the same connection, a rollback also cancels the queued job. After commit, spin-kick can enqueue Redis jobs in bulk with keyed deduplication."
+          body: "Wrap multi-step writes in DB.transaction(immediate: true) to avoid lock upgrades. With spin-jobs on the same connection, a rollback also cancels the queued job. After commit, spin-kick can enqueue Redis jobs in bulk with keyed deduplication. Workers still claim jobs one at a time."
         }
         {
           id: "models"

@@ -236,7 +236,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
             # SpinJobs::Queue.new(DB).enqueue("item-#{id}", "index", id.to_s)
             id
           end
-          # After commit, a configured SpinKick queue can deduplicate by item ID
+          # After commit, enqueue Redis jobs in bulk and deduplicate by item ID
           # queue.enqueue_many("index", ["item-#{item_id}"], [item_id.to_s])
         """
       }
