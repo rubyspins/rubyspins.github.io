@@ -10,5 +10,5 @@ export GISCUS :=
   categoryId: "DIC_kwDOWSaRHc4DORxu"
 
 # Self-hosted spin-letter endpoint (https://github.com/rubyspins/spin-letter).
-# Leave empty to show only the Atom/RSS feed link.
+# Leave empty to show only the feed links.
 export SUBSCRIBE_URL: string := ""

@@ -1,4 +1,4 @@
-# Email and Atom/RSS subscription box for the blog, backed by rubyspins/spin-letter.
+# Email, RSS and Atom subscription box for the blog, backed by rubyspins/spin-letter.
 { createSignal, Show } from solid-js
 { SUBSCRIBE_URL } from ../../data/blog.civet
 { blogPath } from ../../domain/routes.civet
@@ -16,11 +16,12 @@ interface Copy
   limited: string
   failed: string
   rssLabel: string
+  atomLabel: string
 
 COPY: Record<Locale, Copy> :=
   en:
     heading: "Follow new posts"
-    lead: "Get new Ruby Spins blog posts by email (double opt-in, one-click unsubscribe) or via Atom feed."
+    lead: "Get new Ruby Spins blog posts by email (double opt-in, one-click unsubscribe) or in your feed reader."
     feedLead: "Get new Ruby Spins blog posts in your feed reader."
     placeholder: "you@example.com"
     button: "Subscribe"
@@ -28,11 +29,12 @@ COPY: Record<Locale, Copy> :=
     ok: "Check your inbox for a confirmation link."
     invalid: "That does not look like a valid email address."
     limited: "Too many attempts. Please try again in a few minutes."
-    failed: "Could not reach the subscription server right now. Try again shortly or use the Atom feed."
-    rssLabel: "Atom / RSS feed"
+    failed: "Could not reach the subscription server right now. Try again shortly or use a feed."
+    rssLabel: "RSS feed"
+    atomLabel: "Atom feed"
   ja:
     heading: "新しい記事を受け取る"
-    lead: "Ruby Spins の新着記事をメール（確認メール付き・ワンクリック解除）または Atom フィードで受け取れます。"
+    lead: "Ruby Spins の新着記事をメール（確認メール付き・ワンクリック解除）またはフィードリーダーで受け取れます。"
     feedLead: "Ruby Spins の新着記事をフィードリーダーで受け取れます。"
     placeholder: "you@example.com"
     button: "購読する"
@@ -40,8 +42,9 @@ COPY: Record<Locale, Copy> :=
     ok: "確認リンク付きのメールを送信しました。受信トレイを確認してください。"
     invalid: "メールアドレスの形式を確認してください。"
     limited: "短時間に送信が多すぎます。しばらくしてからお試しください。"
-    failed: "現在購読サーバーに接続できません。時間をおいて試すか、Atom フィードをご利用ください。"
-    rssLabel: "Atom / RSS フィード"
+    failed: "現在購読サーバーに接続できません。時間をおいて試すか、フィードをご利用ください。"
+    rssLabel: "RSS フィード"
+    atomLabel: "Atom フィード"
 
 export interface SubscribeProps
   locale: Locale
@@ -53,7 +56,6 @@ export Subscribe = (props: SubscribeProps) =>
   [message, setMessage] = createSignal ""
 
   copy = => COPY[props.locale]
-  feedHref = => `${blogPath props.locale}feed.xml`
 
   onSubmit = (ev: SubmitEvent) =>
     return unless SUBSCRIBE_URL
@@ -116,4 +118,6 @@ export Subscribe = (props: SubscribeProps) =>
       <Show when={Boolean message()}>
         <p .blog__subscribe-status data-state=state() role="status" aria-live="polite">{message()}
     <p .blog__subscribe-rss>
-      <a href=feedHref()>{copy().rssLabel}
+      <a href={`${blogPath props.locale}rss.xml`}>{copy().rssLabel}
+      {" · "}
+      <a href={`${blogPath props.locale}feed.xml`}>{copy().atomLabel}
