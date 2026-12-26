@@ -11,4 +11,4 @@ export GISCUS :=
 
 # Self-hosted spin-letter endpoint (https://github.com/rubyspins/spin-letter).
 # Leave empty to show only the feed links.
-export SUBSCRIBE_URL: string := ""
+export SUBSCRIBE_URL: string := "https://subscribe.rubyspins.org/subscribe"

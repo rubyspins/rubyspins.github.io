@@ -82,13 +82,13 @@ describe "blog", =>
     expect(en["data-term"]).toBe ja["data-term"]
     expect(ja["data-lang"]).toBe "ja"
 
-  it "renders the feed links, and no email form without a server, in EN and JA", =>
-    { getByRole, queryByRole } = render => <ProjectApp locale="en" page="blog" blog={{ slug: null, html: "<h1>Blog</h1>" }}>
+  it "renders the feed links, and the email form, in EN and JA", =>
+    { getByRole } = render => <ProjectApp locale="en" page="blog" blog={{ slug: null, html: "<h1>Blog</h1>" }}>
     expect(getByRole "link", { name: "Atom feed" }).toHaveAttribute "href", "/blog/feed.xml"
     expect(getByRole "link", { name: "RSS feed" }).toHaveAttribute "href", "/blog/rss.xml"
-    expect(queryByRole "button", { name: "Subscribe" }).toBeNull()
+    expect(getByRole "button", { name: "Subscribe" }).toBeInTheDocument()
 
     ja = render => <ProjectApp locale="ja" page="blog" blog={{ slug: null, html: "<h1>ブログ</h1>" }}>
     expect(ja.getByRole "link", { name: "Atom フィード" }).toHaveAttribute "href", "/ja/blog/feed.xml"
     expect(ja.getByRole "link", { name: "RSS フィード" }).toHaveAttribute "href", "/ja/blog/rss.xml"
-    expect(ja.queryByRole "button", { name: "購読する" }).toBeNull()
+    expect(ja.getByRole "button", { name: "購読する" }).toBeInTheDocument()
