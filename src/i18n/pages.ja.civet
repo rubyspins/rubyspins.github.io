@@ -185,7 +185,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "オプトインの型付きモデル"
-          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、スキーマ差分チェックにも対応。"
+          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、ActiveRecord 風の joins・関連（belongs_to / has_many / dependent: :destroy）・コミット後フック・再利用できる ModelQuery・スキーマ差分チェックに対応。"
         }
         {
           title: "必要なときに PostgreSQL"
@@ -244,8 +244,8 @@ export PAGES_JA: PagesCopy :=
           title: "スキーマ・モデル・クエリ"
           items: [
             { docKey: "spinoff-migrations", title: "マイグレーション", summary: "リテラル定義、実行前バックアップ、ロールバック、Sequel schema_info 互換。" }
-            { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のリテラルカラム定義とスキーマ差分検出。" }
-            { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うクエリを一度だけ組み立て、値や任意の長さのリストを渡して、どの接続でも実行できます。結果をデータベースが書く JSON として受け取ることもできます。" }
+            { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のカラム定義、ActiveRecord 風の joins と関連、コミット後フック、dependent: :destroy、スキーマ差分検出。" }
+            { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うデータセットやモデルのクエリを一度だけ組み立て、値や任意の長さのリストを渡してどの接続でも実行できます。結果をデータベースが書く JSON として受け取ることもできます。" }
           ]
         }
         {
