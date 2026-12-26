@@ -1,0 +1,31 @@
+# Marks the link of the section being read, in the list of sections beside a post.
+export followSections = (root: HTMLElement): (=> void) | undefined =>
+  links = [...root.querySelectorAll<HTMLAnchorElement> ".blog__contents a"]
+  return unless links.length
+  heads = links.map (link) => document.getElementById decodeURIComponent link.hash.slice 1
+  frame = 0
+
+  mark = =>
+    frame = 0
+    # A section counts as reached when its heading is in the top third of the window.
+    line = window.innerHeight / 3
+    current = heads.findLastIndex (head) => head? and head.getBoundingClientRect().top <= line
+    links.forEach (link, i) =>
+      if i is current
+        link.setAttribute "aria-current", "true"
+      else
+        link.removeAttribute "aria-current"
+    return
+
+  onScroll = =>
+    frame ||= requestAnimationFrame mark
+    return
+
+  mark()
+  window.addEventListener "scroll", onScroll, { passive: yes }
+  window.addEventListener "resize", onScroll
+  =>
+    cancelAnimationFrame frame
+    window.removeEventListener "scroll", onScroll
+    window.removeEventListener "resize", onScroll
+    return

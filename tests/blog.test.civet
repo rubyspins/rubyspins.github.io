@@ -1,5 +1,5 @@
 { describe, expect, it } from vitest
-{ render } from @solidjs/testing-library
+{ render, waitFor } from @solidjs/testing-library
 { ProjectApp } from ../src/app/ProjectApp.civet
 { blogPath, parseBlogPath } from ../src/domain/routes.civet
 { giscusAttributes } from ../src/features/blog/Comments.civet
@@ -38,6 +38,25 @@ describe "blog", =>
     for link of ["https://youtu.be/vDjW_dRyKXY?si=x", "https://www.youtube.com/shorts/vDjW_dRyKXY", "vDjW_dRyKXY"]
       expect(youtubeId link).toBe "vDjW_dRyKXY"
     expect(=> youtubeId "https://rubyspins.org").toThrow "Not a YouTube video"
+
+  it "lists the sections of a long post, and only of that", =>
+    long = parsePost "2026-12-25-hi", "ja", SOURCE.replace("title:", "contents: true\ntitle:").replace("## One", "## One `two`")
+    expect(postHtml long).toContain '<nav class="blog__contents" aria-label="このページの内容"><ol role="list"><li><a href="#one-two">One two</a></li></ol></nav>'
+    expect(postHtml parsePost "2026-12-25-hi", "en", SOURCE).not.toContain "blog__contents"
+
+  it "marks the section being read", =>
+    html = '<nav class="blog__contents"><a href="#a">A</a><a href="#b">B</a></nav><h2 id="a">A</h2><h2 id="b">B</h2>'
+    { getByRole } = render => <ProjectApp locale="en" page="blog" blog={{ slug: "hi", html }}>
+    top = (name: string, value: number) =>
+      getByRole("heading", { name }).getBoundingClientRect = => { top: value } as DOMRect
+    top "A", -500
+    top "B", 100
+    window.dispatchEvent new Event "scroll"
+    await waitFor => expect(getByRole "link", { name: "B" }).toHaveAttribute "aria-current", "true"
+    expect(getByRole "link", { name: "A" }).not.toHaveAttribute "aria-current"
+    top "B", 5000
+    window.dispatchEvent new Event "scroll"
+    await waitFor => expect(getByRole "link", { name: "A" }).toHaveAttribute "aria-current", "true"
 
   it "links from the feed with full addresses", =>
     xml = feedXml [parsePost "2026-12-25-hi", "en", SOURCE], "en", "https://rubyspins.org"

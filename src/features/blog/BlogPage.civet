@@ -1,9 +1,10 @@
 # A post, or the list of posts. src/prerender/blog.civet builds the HTML from content/blog.
-{ createSignal, Show } from solid-js
+{ createEffect, createSignal, Show } from solid-js
 { GISCUS } from ../../data/blog.civet
 type { Locale } from ../../i18n/index.civet
 { copyDocCode } from ../../ui/guideCodeCopy.civet
 { Comments } from ./Comments.civet
+{ followSections } from ./followSections.civet
 { Subscribe } from ./Subscribe.civet
 
 export interface BlogPageProps
@@ -13,9 +14,11 @@ export interface BlogPageProps
 
 export BlogPage = (props: BlogPageProps) =>
   [copyStatus, setCopyStatus] = createSignal ""
+  body = null as HTMLDivElement | null
+  createEffect (=> props.html), => body? ? followSections(body) : undefined
 
   <div #main-content .container .blog>
-    <div data-blog-body innerHTML=props.html onClick={(ev) => void copyDocCode ev, setCopyStatus}>
+    <div data-blog-body ref={(el: HTMLDivElement) => body = el} innerHTML=props.html onClick={(ev) => void copyDocCode ev, setCopyStatus}>
     <span .visually-hidden aria-live="polite" aria-atomic="true">{copyStatus()}
     <Subscribe locale=props.locale>
     <Show when={GISCUS.categoryId ? props.slug : null}>

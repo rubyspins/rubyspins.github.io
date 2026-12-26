@@ -3,6 +3,7 @@ title: Beautiful SQL without the ORM tax
 description: DHH showed a beautiful query, and what it costs. We kept the query and dropped the cost.
 author: Hiro
 unlisted: true
+contents: true
 ---
 
 In his [Kaigi on Rails keynote](https://www.youtube.com/watch?v=ayVzHr75gls), DHH put this on the screen:
@@ -30,7 +31,7 @@ I didn't want to choose.
 
 This is [Spinoff](/spinoff/), our small database gem:
 
-```ruby
+```ruby line=3
 Order
   .joins(:customer, line_items: :product)
   .where(status: "paid", placed_at: about(90).days.ago..)
@@ -41,7 +42,7 @@ Order
   .limit(10)
 ```
 
-One word is new. `about(90).days.ago` comes from [spin-span](https://github.com/rubyspins/spin-span), and we didn't have to change `Integer` for it.
+One word is new. `about(90).days.ago` comes from [spin-span](https://github.com/rubyspins/spin-span), and we didn't have to monkey-patch `Integer` for it.
 
 ## Without the tax
 
@@ -92,12 +93,12 @@ A language that is kind to people, and programs that are fast and small. Write R
 
 We are really close. Spinel now merges almost 300 pull requests a day, and some of them are ours. Our own list of [spin gems](/gems/) keeps growing.
 
-## No lucky prompt
+## Long live Ruby
 
-### Just work, every day.
+### Matz has his reasons.
 
-It may look like it all came out of one prompt. It didn't. Road and Spinoff ran our own apps in private before we showed them to anybody, and I still work on them every day, usually for more than eight hours. Agents type fast. Deciding what is worth keeping takes time.
+Matz ended that keynote with a promise. Ruby has to live on, he said, because his living depends on it. He will do whatever it takes to protect it, and ours too.
 
-So keep the beautiful Ruby. You can have both.
+We'd like to help. So keep writing beautiful Ruby. You can have both.
 
 Hiro

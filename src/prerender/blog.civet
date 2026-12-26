@@ -20,11 +20,13 @@ export interface Post
   coverAlt: string
   # Built, but left out of the menu, list, feed and sitemap, and hidden from search engines.
   unlisted: boolean
+  # Lists its sections beside the text, where the window is wide enough.
+  contents: boolean
   html: string
 
-export BLOG_COPY: Record<Locale, { title: string, description: string }> :=
-  en: { title: "Blog", description: "News and stories from Ruby Spins." }
-  ja: { title: "ブログ", description: "Ruby Spins のお知らせと読みもの。" }
+export BLOG_COPY: Record<Locale, { title: string, description: string, contents: string }> :=
+  en: { title: "Blog", description: "News and stories from Ruby Spins.", contents: "On this page" }
+  ja: { title: "ブログ", description: "Ruby Spins のお知らせと読みもの。", contents: "このページの内容" }
 
 # The id in a YouTube address, or an id on its own.
 export youtubeId = (value: string): string =>
@@ -54,6 +56,7 @@ export parsePost = (dir: string, locale: Locale, source: string): Post =>
     cover: meta.get("cover") ?? null
     coverAlt: meta.get("coverAlt") ?? ""
     unlisted: meta.get("unlisted") is "true"
+    contents: meta.get("contents") is "true"
     html: renderMarkdown parts[2]!
   }
 
@@ -84,9 +87,15 @@ openingHtml = (post: Post): string =>
   else
     ""
 
+contentsHtml = (post: Post): string =>
+  return "" unless post.contents
+  items = [...post.html.matchAll /<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g].map ([, id, text]) =>
+    `<li><a href="#${id}">${text!.replace /<[^>]+>/g, ""}</a></li>`
+  `<nav class="blog__contents" aria-label="${BLOG_COPY[post.locale].contents}"><ol role="list">${items.join ""}</ol></nav>`
+
 export postHtml = (post: Post): string =>
   back = post.unlisted ? "" : `<p class="blog__back"><a href="${blogPath post.locale}">${BLOG_COPY[post.locale].title}</a></p>`
-  `${back}<article class="guide blog__post"><header class="blog__head"><h1>${escapeHtml post.title}</h1><p class="blog__date">${dateTag post} · ${escapeHtml post.author}</p></header>${openingHtml post}${post.html}</article>`
+  `${back}${contentsHtml post}<article class="guide blog__post${post.contents ? " blog__post--long" : ""}"><header class="blog__head"><h1>${escapeHtml post.title}</h1><p class="blog__date">${dateTag post} · ${escapeHtml post.author}</p></header>${openingHtml post}${post.html}</article>`
 
 export listHtml = (posts: Post[], locale: Locale): string =>
   items = posts.map (post) =>

@@ -3,6 +3,7 @@ title: ORM のコストを払わずに、美しい SQL を書く
 description: DHH は美しいクエリと、その代償を見せてくれました。私たちはクエリを残し、代償のほうをなくしました。
 author: ヒロ
 unlisted: true
+contents: true
 ---
 
 DHH は [Kaigi on Rails の基調講演](https://www.youtube.com/watch?v=ayVzHr75gls)で、このコードを映しました。
@@ -30,7 +31,7 @@ Order
 
 私たちの小さなデータベース gem、[Spinoff](/ja/spinoff/) ではこう書きます。
 
-```ruby
+```ruby line=3
 Order
   .joins(:customer, line_items: :product)
   .where(status: "paid", placed_at: about(90).days.ago..)
@@ -41,7 +42,7 @@ Order
   .limit(10)
 ```
 
-違うのは一か所だけです。`about(90).days.ago` は [spin-span](https://github.com/rubyspins/spin-span) のもので、そのために `Integer` を書き換える必要はありませんでした。
+違うのは一か所だけです。`about(90).days.ago` は [spin-span](https://github.com/rubyspins/spin-span) のもので、`Integer` にモンキーパッチを当てる必要はありませんでした。
 
 ## 代償はなし
 
@@ -92,12 +93,12 @@ Rails から来ると、ずるをしている気分になります。
 
 もう、すぐそこまで来ています。Spinel には今、一日に 300 件近いプルリクエストがマージされていて、その中には私たちのものもあります。[spin gem](/ja/gems/) も増え続けています。
 
-## 魔法のプロンプトはない
+## Ruby よ、永遠に
 
-### 毎日の仕事があるだけです。
+### Matz には、生活がかかっています。
 
-プロンプト一つで出てきたように見えるかもしれません。違います。Road と Spinoff は、誰かに見せる前から、非公開のまま私たちのアプリを動かしていました。今も毎日、たいてい八時間以上は向き合っています。エージェントは書くのが速い。でも、何を残すかを決めるには、時間がかかります。
+基調講演の終わりに、Matz は約束をしました。Ruby は生き延びなければならない。自分の生活がかかっているから。その生活と、私たちみんなの生活を守るためなら、何でもする、と。
 
-だから、美しい Ruby はそのままでいい。両方、手に入ります。
+私たちも力になりたいと思っています。だから、美しい Ruby を書き続けてください。両方、手に入ります。
 
 ヒロ
