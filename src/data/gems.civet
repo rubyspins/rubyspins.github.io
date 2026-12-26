@@ -177,8 +177,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-kick"
         repo: repo "spin-kick"
         text:
-          en: "Enqueue jobs in bulk with Redis. Workers lease one job at a time and recover interrupted jobs."
-          ja: "Redis にジョブを一括登録。ワーカーは一度に 1 件ずつジョブを取得し、中断されたジョブを回収します。"
+          en: "Enqueue jobs in bulk with exact deduplication. Redis 8 stores dedupe keys more compactly. Workers recover interrupted jobs."
+          ja: "重複を防ぎながらジョブを一括登録。Redis 8 では重複防止キーを省メモリで保持し、ワーカーは中断されたジョブを回収します。"
         needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
