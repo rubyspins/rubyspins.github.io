@@ -5,7 +5,6 @@ image: /assets/blog/beautiful-sql/og.jpg
 cover: /assets/blog/beautiful-sql/new-year.webp
 coverAlt: 雪の踏切のそばで、スピン・ロードのボンネットに座り、マグカップで手を温めるルビー
 author: ヒロ
-unlisted: true
 contents: true
 ---
 

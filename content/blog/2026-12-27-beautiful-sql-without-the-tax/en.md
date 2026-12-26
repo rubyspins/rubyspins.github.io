@@ -5,7 +5,6 @@ image: /assets/blog/beautiful-sql/og.jpg
 cover: /assets/blog/beautiful-sql/new-year.webp
 coverAlt: Ruby warms her hands on a mug, on the hood of Spin Road, by a snowy railway crossing
 author: Hiro
-unlisted: true
 contents: true
 ---
 
