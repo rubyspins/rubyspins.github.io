@@ -229,10 +229,15 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         language: "ruby"
         code: """
           # Commits on normal exit, rolls back on any raised exception
-          DB.transaction(immediate: true) do
+          item_id = DB.transaction(immediate: true) do
             id = items.insert(name: "Notebook", price: 350)
             items.where(id: id).update(price: 380)
+            # Optional, after SpinJobs.install(DB) in a migration
+            # SpinJobs::Queue.new(DB).enqueue("item-#{id}", "index", id.to_s)
+            id
           end
+          # After commit, a configured SpinKick queue can deduplicate by item ID
+          # queue.enqueue_many("index", ["item-#{item_id}"], [item_id.to_s])
         """
       }
       {
