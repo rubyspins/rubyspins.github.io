@@ -46,9 +46,9 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.13.0",
-    "tag": "v0.13.0",
-    "spinel": "7783a8c658624987a17529aa9d43abe7e44e7f15"
+    "version": "0.14.0",
+    "tag": "v0.14.0",
+    "spinel": "f2b03e82c3dee7b9f02543b5b9d7d8f4e7e1b47c"
   },
   "spin-shogi": {
     "repo": "spin-shogi",
