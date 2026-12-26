@@ -215,7 +215,7 @@ export PAGES_EN :=
         {
           id: "transactions"
           title: "Write inside transactions"
-          body: "Wrap multi-step writes in DB.transaction(immediate: true) so concurrent readers never cause mid-transaction lock upgrades."
+          body: "Wrap multi-step writes in DB.transaction(immediate: true) to avoid lock upgrades. With spin-jobs on the same connection, a rollback also cancels the queued job."
         }
         {
           id: "models"

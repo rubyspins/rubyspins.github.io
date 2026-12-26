@@ -168,8 +168,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-jobs"
         repo: repo "spin-jobs"
         text:
-          en: "Background jobs in SQLite or PostgreSQL that commit in the same transaction as your data, with PostgreSQL LISTEN/NOTIFY wakeup, adaptive SQLite polling, and bounded worker pools."
-          ja: "SQLite または PostgreSQL でデータと同じトランザクションにコミットされるバックグラウンドジョブ。PostgreSQL の LISTEN/NOTIFY 起床、SQLite の適応ポーリング、上限付きワーカープールに対応。"
+          en: "Commit jobs with your SQLite or PostgreSQL data. Run a worker pool with adaptive SQLite polling or PostgreSQL notifications."
+          ja: "SQLite や PostgreSQL でデータとジョブをまとめてコミット。ワーカープールは SQLite ではポーリング間隔を自動調整し、PostgreSQL では通知を受け取ります。"
         needs: NEEDS_SPINOFF
       }
       {
@@ -177,9 +177,9 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-kick"
         repo: repo "spin-kick"
         text:
-          en: "Reliable at-least-once Redis background jobs with atomic Lua leases, fencing claim tokens, bounded retries, and zero dependency on spin-off."
-          ja: "原子的 Lua リース、フェンシングトークン、上限付きリトライを備えた Redis バックグラウンドジョブ。spin-off に依存せず単体で動作。"
-        needs: null
+          en: "Run jobs in Redis. Workers recover interrupted jobs and reject stale acknowledgements."
+          ja: "Redis でジョブを実行。処理が中断されたジョブを回収し、古い実行からの完了通知を拒否します。"
+        needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
         gem: "spin-profiler"
