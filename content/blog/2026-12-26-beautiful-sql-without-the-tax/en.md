@@ -45,25 +45,30 @@ Order
   .limit(10)
 ```
 
-One word is new. `about(90).days.ago` comes from [spin-span](https://github.com/rubyspins/spin-span), and we didn't have to monkey-patch `Integer` for it.
+One word is new. `about(90).days.ago` comes from [spin-span](https://github.com/rubyspins/spin-span), and we didn't have to monkey-patch `Integer` for it. Add `.all` at the end, and it runs.
 
 ## Without the tax
 
-### Next to Rust, not five times behind.
+### Close to Rust, not five times behind.
 
 ```bars
 The same query, 5,000 times. Shorter is better.
-Rails: 1.14 s
-* Spinoff: 0.42 s
-* Spinoff, prepared: 0.33 s
-Rust: 0.32 s
+Rails: 0.82 s
+* Spinoff: 0.26 s
+* Spinoff, prepared: 0.20 s
+Rust: 0.19 s
+Rust, prepared: 0.14 s
 ```
 
-Written just like on the slide, it leaves Rails far behind. Prepare it once with `.query`, and it runs next to Rust. And you still get real `Order` objects back.
+This is normal Ruby 4.0 with YJIT, nothing compiled, and the same SQLite 3.55.0 for everybody, on an Apple M1 Max. [Run it yourself](https://github.com/rubyspins/benchmarks/tree/main/keynote-query).
+
+The five times is from DHH's slide. On our data, Rails was four to six times behind Rust. Spinoff, written just like on the slide, takes a third of Rails' time. Prepare it once with `.query`, and it keeps up with Rust, until Rust prepares its query too. And you still get real `Order` objects back.
+
+The harder SQLite has to search, the closer they all get.
 
 There is no trick. Spinoff remembers the SQL it has already built, and doesn't make objects only to throw them away.
 
-> Ruby was never the slow part.
+> Here, Ruby wasn't the slow part.
 
 ## One file
 
@@ -75,11 +80,11 @@ We run a riichi mahjong server, a shogi server, a shop, a dictionary and a few m
 
 Today each app is one file. No Ruby on the server. No gems. You copy it, and it runs.
 
-Porting the last four servers from Nim took us less than three days.
+Porting the last four servers from Nim took us less than three days. Nim still does more with less: with 1,000 mahjong tables open, Ruby used 57% of the processor and Nim 20%, and a typical move was answered in 4 ms and 2 ms. We chose the code we want to read.
 
 ```big
 104 MB → 12 MB
-The memory our language school takes, before on Roda and now.
+The memory our language school takes at a quiet moment: before, on normal Ruby with Puma, and now, as a native binary. Another 3 MB is in swap.
 ```
 
 If you come from Rails, that feels like cheating.
@@ -104,6 +109,14 @@ We are really close. Spinel now merges almost 300 pull requests a day, and some 
 
 Matz ended that keynote with a promise. Ruby has to live on, he said, because his living depends on it. He will do whatever it takes to protect it, and ours too.
 
-We'd like to help. So keep writing beautiful Ruby. You can have both.
+We'd like to help. If you want to try the query from this post:
+
+```sh
+gem install spin-off spin-span
+```
+
+The [Spinoff guide](/spinoff/start/) gets you going, and [Coming from ActiveRecord](https://github.com/rubyspins/spinoff/blob/main/docs/coming-from-activerecord.md) shows what is the same and what isn't.
+
+So keep writing beautiful Ruby. You can have both.
 
 Hiro
