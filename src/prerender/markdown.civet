@@ -46,6 +46,12 @@ highlight = (code: string, lang: string): string =>
       tok.kind is "plain" ? escapeHtml(tok.text) : `<span class="tok-${tok.kind}">${escapeHtml tok.text}</span>`
     .join ""
 
+# ```ruby line=3 marks the third line. A string or comment that spans lines can't be marked.
+markLine = (html: string, info: string): string =>
+  marked = Number info.match(/\bline=(\d+)/)?[1] ?? 0
+  return html unless marked
+  html.split("\n").map((line, i) => i + 1 is marked ? `<mark>${line}</mark>` : line).join "\n"
+
 # A ```bars block: a caption, then one "Label: 1.2 s" per line. A line that starts with * stands out.
 export renderBars = (text: string): string =>
   lines = text.trim().split "\n"
@@ -79,7 +85,7 @@ export renderMarkdown = (markdown: string, resolveLink: (href: string) => string
     language = (token.lang ?? "").split(" ")[0]!
     return `${renderBars token.text}\n` if language is "bars"
     return `${renderBig token.text}\n` if language is "big"
-    `${wrapDocCode highlight(token.text, language), language}\n`
+    `${wrapDocCode markLine(highlight(token.text, language), token.lang ?? ""), language}\n`
 
   renderer.link = (token: Tokens.Link): string =>
     url = resolveLink token.href

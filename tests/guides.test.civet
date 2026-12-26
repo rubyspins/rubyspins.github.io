@@ -1,6 +1,6 @@
 { describe, expect, it, vi } from vitest
 { guideHref, guidePath, parseGuidePath } from ../src/data/guides.civet
-{ headingId, renderBars, renderBig, renderGuide, resolveGuideLink } from ../src/prerender/markdown.civet
+{ headingId, renderBars, renderBig, renderGuide, renderMarkdown, resolveGuideLink } from ../src/prerender/markdown.civet
 { copyDocCode } from ../src/ui/guideCodeCopy.civet
 
 describe "guides", =>
@@ -45,6 +45,12 @@ describe "guides", =>
     expect(btn?.dataset.copied).toBe "true"
     expect(btn?.querySelector(".guide-code__label")?.textContent).toBe "Copied"
     expect(announced).toEqual ["Copied code to clipboard."]
+
+describe "marked line", =>
+  it "marks one line of a code block, and none without being asked", =>
+    marked = renderMarkdown "```ruby line=2\none\ntwo\nthree\n```"
+    expect(marked).toContain "one\n<mark>two</mark>\nthree"
+    expect(renderMarkdown "```ruby\none\n```").not.toContain "<mark>"
 
 describe "bars block", =>
   it "draws each value against the longest and marks the starred line", =>
