@@ -1,4 +1,4 @@
-# Reads blog posts from content/blog/DATE-SLUG/{en,ja}.md and builds their pages, list and feed.
+# Reads blog posts from content/blog/DATE-SLUG/{en,ja}.md and builds their pages, list and feeds.
 { existsSync, readdirSync, readFileSync } from node:fs
 { join } from node:path
 { blogPath } from ../domain/routes.civet
@@ -102,11 +102,15 @@ export listHtml = (posts: Post[], locale: Locale): string =>
     `<li class="blog__item"><p class="blog__date">${dateTag post}</p><h2><a href="${blogPath locale, post.slug}">${escapeHtml post.title}</a></h2><p>${escapeHtml post.description}</p></li>`
   `<h1 class="blog__title">${BLOG_COPY[locale].title}</h1><ul class="blog__list" role="list">${items.join ""}</ul>`
 
+# A post's HTML with full addresses, which feed readers need.
+feedHtml = (post: Post, origin: string): string =>
+  escapeHtml post.html.replace /(src|href)="\//g, (_, attr) => `${attr}="${origin}/`
+
+# Atom, at feed.xml.
 export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
   home = `${origin}${blogPath locale}`
   entries = posts.map (post) =>
     url = `${origin}${blogPath locale, post.slug}`
-    html = post.html.replace /(src|href)="\//g, (_, attr) => `${attr}="${origin}/`
     [
       "  <entry>"
       `    <title>${escapeHtml post.title}</title>`
@@ -115,7 +119,7 @@ export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
       `    <updated>${post.date}T00:00:00Z</updated>`
       `    <author><name>${escapeHtml post.author}</name></author>`
       `    <summary>${escapeHtml post.description}</summary>`
-      `    <content type="html">${escapeHtml html}</content>`
+      `    <content type="html">${feedHtml post, origin}</content>`
       "  </entry>"
     ].join "\n"
   [
@@ -129,5 +133,38 @@ export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
     "  <author><name>Ruby Spins</name></author>"
     ...entries
     "</feed>"
+    ""
+  ].join "\n"
+
+# The same posts as RSS 2.0, at rss.xml.
+export rssXml = (posts: Post[], locale: Locale, origin: string): string =>
+  home = `${origin}${blogPath locale}`
+  rssDate = (date: string): string => new Date(date).toUTCString()
+  items = posts.map (post) =>
+    url = `${origin}${blogPath locale, post.slug}`
+    [
+      "    <item>"
+      `      <title>${escapeHtml post.title}</title>`
+      `      <link>${url}</link>`
+      `      <guid>${url}</guid>`
+      `      <pubDate>${rssDate post.date}</pubDate>`
+      `      <dc:creator>${escapeHtml post.author}</dc:creator>`
+      `      <description>${escapeHtml post.description}</description>`
+      `      <content:encoded>${feedHtml post, origin}</content:encoded>`
+      "    </item>"
+    ].join "\n"
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>'
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+    "  <channel>"
+    `    <title>Ruby Spins: ${BLOG_COPY[locale].title}</title>`
+    `    <link>${home}</link>`
+    `    <description>${escapeHtml BLOG_COPY[locale].description}</description>`
+    `    <language>${locale}</language>`
+    `    <lastBuildDate>${rssDate posts[0]!.date}</lastBuildDate>`
+    `    <atom:link rel="self" type="application/rss+xml" href="${home}rss.xml" />`
+    ...items
+    "  </channel>"
+    "</rss>"
     ""
   ].join "\n"
