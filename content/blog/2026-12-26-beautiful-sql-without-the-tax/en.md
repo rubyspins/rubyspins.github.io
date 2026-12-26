@@ -75,6 +75,8 @@ We run a riichi mahjong server, a shogi server, a shop, a dictionary and a few m
 
 Today each app is one file. No Ruby on the server. No gems. You copy it, and it runs.
 
+Porting the last four servers from Nim took us less than three days.
+
 ```big
 104 MB → 12 MB
 The memory our language school takes, before on Roda and now.
