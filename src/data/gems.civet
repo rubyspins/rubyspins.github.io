@@ -168,9 +168,18 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-jobs"
         repo: repo "spin-jobs"
         text:
-          en: "Background jobs in SQLite or PostgreSQL that commit in the same transaction as your data, with bounded worker drain passes."
-          ja: "SQLite または PostgreSQL で、データと同じトランザクションでコミットされるバックグラウンドジョブ。上限付きのワーカー定期実行にも対応。"
+          en: "Background jobs in SQLite or PostgreSQL that commit in the same transaction as your data, with PostgreSQL LISTEN/NOTIFY wakeup, adaptive SQLite polling, and bounded worker pools."
+          ja: "SQLite または PostgreSQL でデータと同じトランザクションにコミットされるバックグラウンドジョブ。PostgreSQL の LISTEN/NOTIFY 起床、SQLite の適応ポーリング、上限付きワーカープールに対応。"
         needs: NEEDS_SPINOFF
+      }
+      {
+        gem: "spin-kick"
+        name: "spin-kick"
+        repo: repo "spin-kick"
+        text:
+          en: "Reliable at-least-once Redis background jobs with atomic Lua leases, fencing claim tokens, bounded retries, and zero dependency on spin-off."
+          ja: "原子的 Lua リース、フェンシングトークン、上限付きリトライを備えた Redis バックグラウンドジョブ。spin-off に依存せず単体で動作。"
+        needs: null
       }
       {
         gem: "spin-profiler"
