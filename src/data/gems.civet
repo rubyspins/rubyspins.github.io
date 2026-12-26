@@ -183,7 +183,7 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
       {
         gem: "spin-kick"
-        name: "spin-kick"
+        name: "Spin Kick"
         repo: repo "spin-kick"
         text:
           en: "Run Redis jobs with keyed deduplication and lease recovery. Native Spinel worker pools claim one job per worker."
