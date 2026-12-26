@@ -19,6 +19,54 @@
     .guide-table
       max-inline-size: 28rem
 
+  // A section with a subtitle: ### right under ##.
+  &__post
+    h2:has(+ h3)
+      margin-block: 4.5rem 0.4rem
+      font-size: clamp(1.9rem, 1.4rem + 2vw, 2.6rem)
+      font-weight: 800
+    // Breaks Japanese headings between phrases, not inside a word.
+    h2:lang(ja), h3:lang(ja)
+      word-break: auto-phrase
+    h2 + h3
+      margin-block: 0 1.5rem
+      color: var(--text-muted)
+      font-size: 1.2rem
+      font-weight: 500
+      line-height: 1.45
+      letter-spacing: 0
+
+  // A pull quote. A second paragraph says whose words they are.
+  &__post blockquote
+    margin: 2.75rem 0
+    padding-inline-start: 1.5rem
+    border-inline-start: 4px solid var(--accent)
+    p
+      margin: 0
+      font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.1rem)
+      font-weight: 700
+      line-height: 1.3
+    p + p
+      margin-block-start: 0.6rem
+      color: var(--text-subtle)
+      font-size: 0.95rem
+      font-weight: 500
+
+  // A few words shown large: a ```big block in the post.
+  .big
+    display: grid
+    gap: 0.4rem
+    margin: 2.75rem 0
+    strong
+      color: var(--accent-text)
+      font-size: clamp(2.3rem, 1.3rem + 5vw, 4rem)
+      font-weight: 800
+      line-height: 1.1
+      letter-spacing: -0.02em
+    span
+      color: var(--text-muted)
+      font-size: 0.95rem
+
   // A small graph in the look of the home page's: a ```bars block in the post.
   .bars
     margin: 2rem 0

@@ -26,6 +26,8 @@ I didn't want to choose.
 
 ## The same query
 
+### In Ruby you would want to keep.
+
 This is [Spinoff](/spinoff/), our small database gem:
 
 ```ruby
@@ -43,6 +45,8 @@ One word is new. `about(90).days.ago` comes from [spin-span](https://github.com/
 
 ## Without the tax
 
+### Next to Rust, not five times behind.
+
 ```bars
 The same query, 5,000 times. Shorter is better.
 Rails: 1.14 s
@@ -55,9 +59,11 @@ Written just like on the slide, it leaves Rails far behind. Prepare it once with
 
 There is no trick. Spinoff remembers the SQL it has already built, and doesn't make objects only to throw them away.
 
-**Ruby was never the slow part.**
+> Ruby was never the slow part.
 
 ## One file
+
+### That is the whole deployment.
 
 A fast query is nice. A whole app is better.
 
@@ -65,17 +71,32 @@ We run a riichi mahjong server, a shogi server, a shop, a dictionary and a few m
 
 Today each app is one file. No Ruby on the server. No gems. You copy it, and it runs.
 
-Our language school went from 104 MB to 12.
+```big
+104 MB → 12 MB
+The memory our language school takes, before on Roda and now.
+```
 
 If you come from Rails, that feels like cheating.
 
-## Matz wants both
+## Matz wants both, and so do we
 
-At the same conference, Matz called his keynote [*"I Want Both"*](https://www.youtube.com/watch?v=7SwNQw-rWZE). A language that is kind to people, and programs that are fast and small. Write Ruby as always, and compile it with [Spinel](https://github.com/matz/spinel) when you ship.
+### Kind to people. Fast on the server.
+
+At the same conference, Matz called his keynote [*"I Want Both"*](https://www.youtube.com/watch?v=7SwNQw-rWZE).
+
+> 両方欲しい — I want both.
+>
+> Yukihiro "Matz" Matsumoto
+
+A language that is kind to people, and programs that are fast and small. Write Ruby as always, and compile it with [Spinel](https://github.com/matz/spinel) when you ship. That is the whole idea behind Ruby Spins.
 
 We are really close. Spinel now merges almost 300 pull requests a day, and some of them are ours. Our own list of [spin gems](/gems/) keeps growing.
 
-It may look like it all came out of one lucky prompt. It didn't. Road and Spinoff ran our own apps in private before we showed them to anybody, and I still work on them every day, usually for more than eight hours. Agents type fast. Deciding what is worth keeping takes time.
+## No lucky prompt
+
+### Just work, every day.
+
+It may look like it all came out of one prompt. It didn't. Road and Spinoff ran our own apps in private before we showed them to anybody, and I still work on them every day, usually for more than eight hours. Agents type fast. Deciding what is worth keeping takes time.
 
 So keep the beautiful Ruby. You can have both.
 
