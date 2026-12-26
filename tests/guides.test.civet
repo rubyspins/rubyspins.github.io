@@ -1,6 +1,6 @@
 { describe, expect, it, vi } from vitest
 { guideHref, guidePath, parseGuidePath } from ../src/data/guides.civet
-{ headingId, renderGuide, resolveGuideLink } from ../src/prerender/markdown.civet
+{ headingId, renderBars, renderBig, renderGuide, resolveGuideLink } from ../src/prerender/markdown.civet
 { copyDocCode } from ../src/ui/guideCodeCopy.civet
 
 describe "guides", =>
@@ -45,3 +45,19 @@ describe "guides", =>
     expect(btn?.dataset.copied).toBe "true"
     expect(btn?.querySelector(".guide-code__label")?.textContent).toBe "Copied"
     expect(announced).toEqual ["Copied code to clipboard."]
+
+describe "bars block", =>
+  it "draws each value against the longest and marks the starred line", =>
+    root = document.createElement "div"
+    root.innerHTML = renderBars "Shorter is better\nRails: 2 s\n* Ours: 0.5 s"
+    expect(root.querySelector("figcaption")?.textContent).toBe "Shorter is better"
+    bars = Array.from root.querySelectorAll<HTMLElement>(".bars__bar"), &.getAttribute("style")
+    expect(bars).toEqual ["inline-size: 100.0%", "inline-size: 25.0%"]
+    expect(root.querySelector(".is-main .bars__label")?.textContent).toBe "Ours"
+
+  it "refuses a line without a number", =>
+    expect(=> renderBars "Caption\nRails").toThrow "Not a bar: Rails"
+
+describe "big block", =>
+  it "shows the first line large and the rest as its explanation", =>
+    expect(renderBig "104 MB → 12 MB\nOne app").toBe '<p class="big"><strong>104 MB → 12 MB</strong><span>One app</span></p>'

@@ -46,6 +46,23 @@ highlight = (code: string, lang: string): string =>
       tok.kind is "plain" ? escapeHtml(tok.text) : `<span class="tok-${tok.kind}">${escapeHtml tok.text}</span>`
     .join ""
 
+# A ```bars block: a caption, then one "Label: 1.2 s" per line. A line that starts with * stands out.
+export renderBars = (text: string): string =>
+  lines = text.trim().split "\n"
+  rows = lines.slice(1).map (line) =>
+    [, star, label, value] = line.match(/^(\* )?(.+): (\d.*)$/) ?? throw new Error `Not a bar: ${line}`
+    { main: star?, label: label!, value: value!, size: parseFloat value! }
+  longest = Math.max ...rows.map .size
+  items = rows.map (row) =>
+    width = (row.size / longest * 100).toFixed 1
+    `<li${row.main ? ' class="is-main"' : ""}><span class="bars__label">${escapeHtml row.label}</span><span class="bars__track"><span class="bars__bar" style="inline-size: ${width}%"></span><span class="bars__value">${escapeHtml row.value}</span></span></li>`
+  `<figure class="bars"><figcaption>${escapeHtml lines[0]!}</figcaption><ul role="list">${items.join ""}</ul></figure>`
+
+# A ```big block: a few words to show large, then a line that explains them.
+export renderBig = (text: string): string =>
+  lines = text.trim().split "\n"
+  `<p class="big"><strong>${escapeHtml lines[0]!}</strong><span>${escapeHtml lines.slice(1).join " "}</span></p>`
+
 export renderMarkdown = (markdown: string, resolveLink: (href: string) => string = (href) => href): string =>
   seen = new Map<string, number>()
   renderer = new Renderer()
@@ -60,6 +77,8 @@ export renderMarkdown = (markdown: string, resolveLink: (href: string) => string
 
   renderer.code = (token: Tokens.Code): string =>
     language = (token.lang ?? "").split(" ")[0]!
+    return `${renderBars token.text}\n` if language is "bars"
+    return `${renderBig token.text}\n` if language is "big"
     `${wrapDocCode highlight(token.text, language), language}\n`
 
   renderer.link = (token: Tokens.Link): string =>
