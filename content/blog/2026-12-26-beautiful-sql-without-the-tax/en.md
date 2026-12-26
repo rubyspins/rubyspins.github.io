@@ -1,7 +1,7 @@
 ---
 title: Beautiful SQL without the ORM tax
 description: DHH showed ActiveRecord's nicest query next to raw SQLite and Rust, and argued we might have to give up the nice Ruby for speed. We taught Spinoff to write the exact same query — and timed it against ActiveRecord 8 and Rust.
-author: Ihor
+author: Hiro
 unlisted: true
 ---
 
@@ -124,4 +124,4 @@ You don't need to drop into raw SQL strings or move to Rust to get that 5× back
 
 All of this is on its way into the next release of `spin-off` — and it makes moving models from Rails 8 to [Spin Road](/spin-road/) a lot closer to copy-and-paste.
 
-Ihor
+Hiro
