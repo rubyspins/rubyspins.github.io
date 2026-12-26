@@ -51,11 +51,11 @@ export PAGES_EN :=
         }
         {
           title: "Typed routes & structured APIs"
-          body: "Segment-tree routing with :id(int) params, on/mount scopes, filters, per-request memos, JSON returns, and optional formats."
+          body: "Segment-tree routing with :id(int) params, on/mount scopes, named routes with generated Paths helpers, filters, per-request memos, JSON returns, and optional formats."
         }
         {
           title: "Opt-in web batteries"
-          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, JWTs, same-origin CSRF, CORS, Content-Security-Policy, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that reuses rendered fragments and empties when the data changes."
+          body: "Signed cookies or SQLite sessions, purpose-scoped signed tokens, JWTs, same-origin CSRF, CORS, Content-Security-Policy, per-process rate limiting, Argon2id passwords, user-agent parsing, forms that can PUT, PATCH and DELETE, flash, i18n, precompiled ERB, and a gzipped page cache that reuses rendered fragments and empties when the data changes."
         }
         {
           title: "Streaming, SSE & thread pools"

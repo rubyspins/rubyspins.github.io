@@ -14,6 +14,8 @@ repo = (name: string): string => `https://github.com/${REPO_ORG}/${name}`
 export API_GEMS: readonly ApiGem[] := [
   { gem: "spin-road", repo: repo("spin-road"), tag: RELEASES["spin-road"].tag, envVar: "ROAD_DOCS" }
   { gem: "spin-off", repo: repo("spinoff"), tag: RELEASES["spin-off"].tag, envVar: "SPINOFF_DOCS" }
+  { gem: "spin-turbo", repo: repo("spin-turbo"), tag: RELEASES["spin-turbo"].tag, envVar: "SPIN_TURBO_DOCS" }
+  { gem: "spin-cast", repo: repo("spin-cast"), tag: RELEASES["spin-cast"].tag, envVar: "SPIN_CAST_DOCS" }
   { gem: "spin-jobs", repo: repo("spin-jobs"), tag: RELEASES["spin-jobs"].tag, envVar: "SPIN_JOBS_DOCS" }
   { gem: "spin-cache", repo: repo("spin-cache"), tag: RELEASES["spin-cache"].tag, envVar: "SPIN_CACHE_DOCS" }
   { gem: "spin-storage", repo: repo("spin-storage"), tag: RELEASES["spin-storage"].tag, envVar: "SPIN_STORAGE_DOCS" }
