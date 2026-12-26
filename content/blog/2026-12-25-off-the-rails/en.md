@@ -148,7 +148,7 @@ Here is everything we run, at a quiet moment:
 
 | App | Lines of Ruby | In memory | In swap |
 | --- | ---: | ---: | ---: |
-| Mahjong | 48,700 | 67 MB | 80 MB |
+| Riichi mahjong | 48,700 | 67 MB | 80 MB |
 | Club site | 11,600 | 57 MB | 54 MB |
 | Shogi | 10,600 | 33 MB | 25 MB |
 | Account | 3,000 | 27 MB | 17 MB |
@@ -161,9 +161,9 @@ Here is everything we run, at a quiet moment:
 
 Lines are without tests, comments and blank lines. Code that two apps share counts for both, but only once in the total. Memory includes files that Linux keeps cached, and most of the swap is compressed and stays in memory too.
 
-Two more servers are test copies of shogi and mahjong. With them it is eleven processes and 424 MB, on two machines. The next step is to move them all to one.
+Two more servers are test copies of shogi and riichi mahjong. With them it is eleven processes and 424 MB, on two machines. The next step is to move them all to one.
 
-Quiet moments flatter, so here are two loud ones. Every hour the mahjong server goes through everybody's achievements, and right after that it took 163 MB instead of 67. And this is what 1,000 mahjong tables at once do to a server of that size:
+Quiet moments flatter, so here are two loud ones. Every hour the riichi mahjong server goes through everybody's achievements, and right after that it took 163 MB instead of 67. And this is what 1,000 riichi mahjong tables at once do to a server of that size:
 
 | 1,000 tables | Ruby, native | Nim |
 | --- | ---: | ---: |
