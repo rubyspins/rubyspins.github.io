@@ -1,5 +1,7 @@
 // Blog pages. Plain class names: src/prerender/blog.civet builds the HTML.
 
+@use "abstracts/breakpoints" as *
+
 .blog
   max-inline-size: 50rem
   padding-block: clamp(2rem, 5vw, 3.5rem)
@@ -16,6 +18,56 @@
       line-height: 1.9
     .guide-table
       max-inline-size: 28rem
+
+  // A small graph in the look of the home page's: a ```bars block in the post.
+  .bars
+    margin: 2rem 0
+    figcaption
+      margin-block-end: 1rem
+      color: var(--text-muted)
+      font-size: 0.9rem
+      font-weight: 600
+    ul
+      display: grid
+      gap: 0.8rem
+      margin: 0
+      padding: 0
+      list-style: none
+    li
+      display: grid
+      gap: 0.25rem
+      margin: 0
+      color: var(--text-muted)
+      font-size: 0.95rem
+      line-height: 1.4
+      +tablet
+        grid-template-columns: 11rem minmax(0, 1fr)
+        align-items: center
+        gap: 1rem
+    &__track
+      display: flex
+      align-items: center
+      gap: 0.65rem
+      padding-inline-end: 4.25rem
+    &__bar
+      flex: none
+      block-size: 0.85rem
+      border-radius: 0 4px 4px 0
+      background: var(--text-subtle)
+      opacity: 0.48
+    &__value
+      flex: none
+      font-size: 0.86rem
+      font-variant-numeric: tabular-nums
+    .is-main
+      color: var(--text)
+      font-weight: 700
+      .bars__bar
+        background: var(--accent)
+        opacity: 1
+    @media (forced-colors: active)
+      &__bar
+        border: 1px solid CanvasText
 
   &__video
     display: block

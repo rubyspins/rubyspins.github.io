@@ -33,6 +33,7 @@ pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 - `unlisted: true` in both files builds the post at `/blog/my-slug/` but keeps it out of the menu, list, feed and sitemap, and asks search engines not to index it. The text is still public in this repository. Remove the line to publish.
 - `/blog/`, its Atom feed and the menu link appear once a post is listed.
 - Likes and comments use [giscus](https://giscus.app), which keeps them in this repository's Discussions (`src/data/blog.civet`).
+- A `bars` code block draws a small graph: a caption, then lines like `Rust: 0.32 s`. Start a line with `* ` to make it stand out.
 - Posts are built by `bin/build`; see them with `bin/preview`, not `pnpm run dev`.
 
 ## Regenerating the 3D Cut Ruby & Stills (Blender)
