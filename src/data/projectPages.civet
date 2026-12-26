@@ -238,6 +238,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           end
           # After commit, enqueue Redis jobs in bulk and deduplicate by item ID
           # queue.enqueue_many("index", ["item-#{item_id}"], [item_id.to_s])
+          # Run a SpinKick pool separately to process one leased job per worker.
         """
       }
       {
