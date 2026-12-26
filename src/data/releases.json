@@ -9,6 +9,11 @@
     "version": "0.1.2",
     "tag": "v0.1.2"
   },
+  "spin-cast": {
+    "repo": "spin-cast",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-frontend": {
     "repo": "spin-frontend",
     "version": "0.1.0",
@@ -72,8 +77,8 @@
   },
   "spin-turbo": {
     "repo": "spin-turbo",
-    "version": "0.1.0",
-    "tag": "v0.1.0"
+    "version": "0.2.0",
+    "tag": "v0.2.0"
   },
   "spin-unfurl": {
     "repo": "spin-unfurl",

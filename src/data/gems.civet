@@ -53,6 +53,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs spin-road", ja: "spin-road が必要" }
       }
       {
+        gem: "spin-cast"
+        name: "spin-cast"
+        repo: repo "spin-cast"
+        text:
+          en: "Broadcasts from job workers and other servers to every open page, through SQLite or PostgreSQL. No Redis."
+          ja: "ジョブワーカーや別のサーバーから、開いているすべてのページへ配信。SQLite または PostgreSQL を使い、Redis は不要です。"
+        needs: { en: "Needs spin-road and spin-off", ja: "spin-road と spin-off が必要" }
+      }
+      {
         gem: "spin-solid"
         name: "spin-solid"
         repo: repo "spin-solid"
