@@ -215,7 +215,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "transactions"
           title: "トランザクション内で書き込む"
-          body: "複数ステップの更新は DB.transaction(immediate: true) で囲み、読み取りからのロック昇格競合を防ぎます。"
+          body: "複数ステップの更新は DB.transaction(immediate: true) で囲み、読み取りからのロック昇格競合を防ぎます。 Spin Kick の Redis ジョブはデータベースのコミット後に登録します。"
         }
         {
           id: "models"
