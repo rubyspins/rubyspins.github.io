@@ -1,6 +1,9 @@
 ---
 title: Beautiful SQL without the ORM tax
 description: DHH showed a beautiful query, and what it costs. We kept the query and dropped the cost.
+image: /assets/blog/beautiful-sql/og.jpg
+cover: /assets/blog/beautiful-sql/new-year.webp
+coverAlt: Ruby warms her hands on a mug, on the hood of Spin Road, by a snowy railway crossing
 author: Hiro
 unlisted: true
 contents: true
