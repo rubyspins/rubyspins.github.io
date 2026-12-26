@@ -70,6 +70,11 @@
     "version": "0.3.1",
     "tag": "v0.3.1"
   },
+  "spin-turbo": {
+    "repo": "spin-turbo",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-unfurl": {
     "repo": "spin-unfurl",
     "version": "0.1.1",
