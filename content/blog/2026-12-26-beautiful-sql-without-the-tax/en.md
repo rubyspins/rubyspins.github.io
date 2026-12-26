@@ -160,6 +160,18 @@ DHH was right about one big thing: the 5× gap on his slide wasn't Ruby. It was 
 
 You don't need to drop into raw SQL strings or move to Rust to get that 5× back. Keep the readable query, drop the metaprogramming and `Arel` machinery, cache prepared statements by default, avoid allocating a Hash per row, and let the hot paths precompile their SQL with `.query`.
 
-All of this is on its way into the next release of `spin-off` — and it makes moving models from Rails 8 to [Spin Road](/spin-road/) a lot closer to copy-and-paste.
+All of this is out in `spin-off` 0.14.0 — and it makes moving models from Rails 8 to [Spin Road](/spin-road/) a lot closer to copy-and-paste.
+
+## Matz wants both
+
+At the same Kaigi on Rails, Matz gave a keynote called [*"I Want Both"*](https://www.youtube.com/watch?v=7SwNQw-rWZE). He wants a language that is kind to the person writing it, and a program that runs fast and needs little memory. His plan: develop on the interpreter as always, and compile with Spinel when you ship.
+
+That is the whole idea behind Ruby Spins, and it feels very close now.
+
+Spinel moves at a speed I have never seen. I counted: 4,714 pull requests were merged in the 30 days up to Christmas, about 290 a day in the last week, and 527 on Christmas Eve alone. We do a much smaller part, but a regular one: 89 of our pull requests have been merged there since 10 December.
+
+Our own list grows too. The first gems came out on 15 December, and today there are 18 [spin gems](/gems/) on RubyGems. Background jobs, caching, file storage, web push, React pages: you can already build something nice with them.
+
+So, Matz, we want both too. See you on the road.
 
 Hiro
