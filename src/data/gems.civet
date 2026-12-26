@@ -108,8 +108,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "Spinoff"
         repo: repo "spinoff"
         text:
-          en: "Sequel-like datasets, models and migrations, on SQLite and PostgreSQL."
-          ja: "Sequel 風のデータセット、モデル、マイグレーション。SQLite と PostgreSQL に対応。"
+          en: "Sequel-like datasets, ActiveRecord-friendly models, reusable queries and migrations, on SQLite and PostgreSQL."
+          ja: "Sequel 風のデータセット、ActiveRecord 風に書けるモデル、再利用クエリ、マイグレーション。SQLite と PostgreSQL に対応。"
         needs: null
       }
       {
