@@ -1,6 +1,9 @@
 ---
 title: ORM のコストを払わずに、美しい SQL を書く
 description: DHH は美しいクエリと、その代償を見せてくれました。私たちはクエリを残し、代償のほうをなくしました。
+image: /assets/blog/beautiful-sql/og.jpg
+cover: /assets/blog/beautiful-sql/new-year.webp
+coverAlt: 雪の踏切のそばで、スピン・ロードのボンネットに座り、マグカップで手を温めるルビー
 author: ヒロ
 unlisted: true
 contents: true
