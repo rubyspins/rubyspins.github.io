@@ -116,6 +116,44 @@ SQLite versions matter, so we also compared Rust `rusqlite` and Spinoff's Spinel
 
 With flat value-array models, Spinel native `ModelQuery` (`0.480 s`) beats DHH's Rust `rusqlite` keynote code (`0.547 s`) by 12%, adds just **0.4 microseconds per query** of model hydration over raw Hash rows (`0.477 s`), and lands within **7% (6.7 µs/query)** of tuned `prepare_cached` Rust (`0.446 s`).
 
+## How many apps fit on a small server?
+
+One fast query is nice, but what does it add up to in real apps? Ours all run on Spin Road and Spinoff now, compiled with Spinel, each with its own SQLite file. Speed is fun, but memory is what I pay for: our servers have one processor and 1 GB each.
+
+In October that was a problem. The club's site and the language school were two Roda apps on normal Ruby, each with its own Puma. Roda is about as light as Ruby frameworks get, and still they took 37 and 104 MB. So we made one app a guest of the other: shared gems, one Ruby process, two apps inside, about 67 MB. It worked. It also meant one Gemfile for everybody, a prefix on every setting so they wouldn't mix, and one restart for all.
+
+Now each app is one file. No Ruby on the server, no gems, no roommates. If you come from Rails, copying a single file to a server and starting it feels like cheating. The language school that took 104 MB takes 12.
+
+Here is everything we run, at a quiet moment on 26 December 2026:
+
+| App | Lines of Ruby | In memory | In swap |
+| --- | ---: | ---: | ---: |
+| Riichi mahjong | 48,700 | 67 MB | 80 MB |
+| Club site | 11,600 | 57 MB | 54 MB |
+| Shogi | 10,600 | 33 MB | 25 MB |
+| Account | 3,000 | 27 MB | 17 MB |
+| Dictionary | 4,900 | 26 MB | 57 MB |
+| Go, not open yet | 3,800 | 18 MB | 7 MB |
+| Shop | 2,300 | 17 MB | 36 MB |
+| Language school | 3,300 | 12 MB | 3 MB |
+| Practice diary | 1,900 | 10 MB | 6 MB |
+| **Together** | **about 87,000** | **267 MB** | **285 MB** |
+
+Lines are without tests, comments and blank lines. Code that two apps share counts for both, but only once in the total. Memory includes files that Linux keeps cached, and most of the swap is compressed and stays in memory too.
+
+Two more servers are test copies of shogi and riichi mahjong. With them it is eleven processes and 424 MB, on two machines. The next step is to move them all to one.
+
+Quiet moments flatter, so here are two loud ones. Every hour the riichi mahjong server goes through everybody's achievements, and right after that it took 163 MB instead of 67. And this is what 1,000 riichi mahjong tables at once do to a server of that size, next to the Nim version it replaced:
+
+| 1,000 tables | Ruby, native | Nim |
+| --- | ---: | ---: |
+| Processor | 57% | 20% |
+| Highest memory | 278 MB | 243 MB |
+| Answer to a move, median | 4 ms | 2 ms |
+| Answer to a move, 95th percentile | 68 ms | 10 ms |
+
+Nim wins that one. We don't have 1,000 tables, though, and I'd rather read the Ruby.
+
 ## You don't have to give up the nice Ruby
 
 DHH was right about one big thing: the 5× gap on his slide wasn't Ruby. It was the weight of an ORM built for a different era of Ruby.
