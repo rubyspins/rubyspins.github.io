@@ -44,6 +44,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-turbo"
+        name: "spin-turbo"
+        repo: repo "spin-turbo"
+        text:
+          en: "Live page updates with Turbo Streams: change the data and every open page follows."
+          ja: "Turbo Streams によるライブ更新。データを変更すると、開いているすべてのページに反映されます。"
+        needs: { en: "Needs spin-road", ja: "spin-road が必要" }
+      }
+      {
         gem: "spin-solid"
         name: "spin-solid"
         repo: repo "spin-solid"
@@ -233,7 +242,7 @@ export ALL_GEMS: readonly GemEntry[] := GEM_GROUPS.flatMap &.gems
 export GEMS_COPY :=
   en:
     metaTitle: "Ruby Spins gems — Ruby building blocks"
-    metaDesc: "Every Ruby Spins gem: web, database, caches, time spans, file storage, background jobs, link previews, push notifications, profiling, testing, frontend and shogi rules. Use one or combine them."
+    metaDesc: "Every Ruby Spins gem: web, live updates, database, caches, time spans, file storage, background jobs, link previews, push notifications, profiling, testing, frontend and shogi rules. Use one or combine them."
     title: "Ruby building blocks"
     lead: "Small gems that fit together. Use one, or combine the ones you need. They work with CRuby and Spinel."
     kitsTitle: "Start with a set"
@@ -244,7 +253,7 @@ export GEMS_COPY :=
     newGemLink: "Open the template"
   ja:
     metaTitle: "Ruby Spins の gem 一覧 — Ruby の部品"
-    metaDesc: "Ruby Spins のすべての gem：Web、データベース、キャッシュ、時間の計算、ファイル保存、バックグラウンドジョブ、リンクプレビュー、プッシュ通知、計測、テスト、フロントエンド、将棋のルール。単体でも組み合わせても使えます。"
+    metaDesc: "Ruby Spins のすべての gem：Web、ライブ更新、データベース、キャッシュ、時間の計算、ファイル保存、バックグラウンドジョブ、リンクプレビュー、プッシュ通知、計測、テスト、フロントエンド、将棋のルール。単体でも組み合わせても使えます。"
     title: "組み合わせて使う Ruby の部品"
     lead: "ぴったり組み合わさる小さな gem。1 つだけでも、必要なものを組み合わせても使えます。CRuby と Spinel に対応しています。"
     kitsTitle: "組み合わせの例"
