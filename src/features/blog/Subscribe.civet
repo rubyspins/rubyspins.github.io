@@ -7,6 +7,7 @@ type { Locale } from ../../i18n/index.civet
 interface Copy
   heading: string
   lead: string
+  feedLead: string
   placeholder: string
   button: string
   sending: string
@@ -20,6 +21,7 @@ COPY: Record<Locale, Copy> :=
   en:
     heading: "Follow new posts"
     lead: "Get new Ruby Spins blog posts by email (double opt-in, one-click unsubscribe) or via Atom feed."
+    feedLead: "Get new Ruby Spins blog posts in your feed reader."
     placeholder: "you@example.com"
     button: "Subscribe"
     sending: "Sending..."
@@ -31,6 +33,7 @@ COPY: Record<Locale, Copy> :=
   ja:
     heading: "新しい記事を受け取る"
     lead: "Ruby Spins の新着記事をメール（確認メール付き・ワンクリック解除）または Atom フィードで受け取れます。"
+    feedLead: "Ruby Spins の新着記事をフィードリーダーで受け取れます。"
     placeholder: "you@example.com"
     button: "購読する"
     sending: "送信中..."
@@ -83,7 +86,7 @@ export Subscribe = (props: SubscribeProps) =>
 
   <section .blog__subscribe aria-label={copy().heading}>
     <h2 .blog__subscribe-title>{copy().heading}
-    <p .blog__subscribe-lead>{copy().lead}
+    <p .blog__subscribe-lead>{SUBSCRIBE_URL ? copy().lead : copy().feedLead}
     <Show when={Boolean SUBSCRIBE_URL}>
       <form .blog__subscribe-form method="post" action=SUBSCRIBE_URL onSubmit=onSubmit>
         <input type="hidden" name="locale" value=props.locale>
