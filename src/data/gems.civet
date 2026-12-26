@@ -183,11 +183,11 @@ export GEM_GROUPS: readonly GemGroup[] := [
       }
       {
         gem: "spin-kick"
-        name: "spin-kick"
+        name: "Spin Kick"
         repo: repo "spin-kick"
         text:
-          en: "Enqueue jobs in bulk with exact deduplication. Redis 8 stores dedupe keys more compactly. Workers recover interrupted jobs."
-          ja: "重複を防ぎながらジョブを一括登録。Redis 8 では重複防止キーを省メモリで保持し、ワーカーは中断されたジョブを回収します。"
+          en: "Run Redis jobs with keyed deduplication and lease recovery. Native Spinel worker pools claim one job per worker."
+          ja: "Redis のジョブをキーで重複排除し、リース切れのジョブを回収します。Spinel のネイティブワーカープールは各ワーカーが一度に 1 件ずつ取得します。"
         needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
