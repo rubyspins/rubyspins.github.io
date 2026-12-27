@@ -6,6 +6,7 @@ cover: /assets/blog/off-the-rails/crossing.webp
 coverAlt: 夕暮れの古い踏切へ歩いていくルビー
 author: ヒロ
 video: https://youtu.be/dU9HqV19LUY
+contents: true
 ---
 
 [MINASWAN](https://en.wiktionary.org/wiki/MINASWAN) の皆さん、こんにちは！
