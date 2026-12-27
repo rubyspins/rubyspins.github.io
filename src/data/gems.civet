@@ -209,6 +209,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-esp32"
+        name: "spin-esp32"
+        repo: repo "spin-esp32"
+        text:
+          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Early work: tested in Espressif's emulator, not yet on a board."
+          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。開発初期で、Espressif のエミュレータで確認済み、実機では未確認です。"
+        needs: null
+      }
+      {
         gem: "spin-profiler"
         name: "spin-profiler"
         repo: repo "spin-profiler"
