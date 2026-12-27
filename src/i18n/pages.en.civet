@@ -129,7 +129,7 @@ export PAGES_EN :=
           title: "Web Framework Core"
           items: [
             { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
-            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
+            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
         }
