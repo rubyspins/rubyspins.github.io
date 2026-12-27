@@ -191,6 +191,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
+        gem: "spin-mail"
+        name: "spin-mail"
+        repo: repo "spin-mail"
+        text:
+          en: "Builds text and HTML email and sends it through an SMTP relay over verified TLS, with files for development and optional DKIM."
+          ja: "テキストと HTML のメールを作成し、証明書を検証した TLS で SMTP リレーから送信。開発用のファイル出力と、任意の DKIM 署名にも対応。"
+        needs: null
+      }
+      {
         gem: "spin-profiler"
         name: "spin-profiler"
         repo: repo "spin-profiler"
