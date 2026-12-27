@@ -185,7 +185,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "オプトインの型付きモデル"
-          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、ActiveRecord 風の joins・関連（belongs_to / has_many / dependent: :destroy）・コミット後フック・再利用できる ModelQuery・スキーマ差分チェックに対応。"
+          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、ActiveRecord 風の joins・関連（belongs_to / has_many / dependent: :destroy）・Rails 互換メッセージのバリデーションヘルパー・コミット後フック・再利用できる ModelQuery・スキーマ差分チェックに対応。"
         }
         {
           title: "必要なときに PostgreSQL"
@@ -244,14 +244,14 @@ export PAGES_JA: PagesCopy :=
           title: "スキーマ・モデル・クエリ"
           items: [
             { docKey: "spinoff-migrations", title: "マイグレーション", summary: "リテラル定義、実行前バックアップ、ロールバック、Sequel schema_info 互換。" }
-            { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のカラム定義、ActiveRecord 風の joins と関連、コミット後フック、dependent: :destroy、スキーマ差分検出。" }
+            { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のカラム定義、ActiveRecord 風の joins と関連、バリデーションヘルパー、コミット後フック、dependent: :destroy、スキーマ差分検出。" }
             { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うデータセットやモデルのクエリを一度だけ組み立て、値や任意の長さのリストを渡してどの接続でも実行できます。結果をデータベースが書く JSON として受け取ることもできます。" }
           ]
         }
         {
           title: "接続・並行制御・復旧"
           items: [
-            { docKey: "spinoff-connections", title: "接続設定と fork 安全性", summary: "WAL モード、busy タイムアウト、外部キー制約、fork 時の注意点。" }
+            { docKey: "spinoff-connections", title: "接続設定と fork 安全性", summary: "WAL モード、busy タイムアウト、外部キー制約、fork 時の注意点、コミットで空になる読み取りキャッシュ。" }
             { docKey: "spinoff-concurrency", title: "複数プロセスからの SQLite 利用", summary: "busy エラーの扱い、上限付き待機、カーソル管理、リトライ設計。" }
             { docKey: "spinoff-postgres", title: "PostgreSQL", summary: "配列、jsonb、行ロック、スキーマ、通知、SQLite からの移行時の注意点。" }
             { docKey: "spinoff-recovery", title: "アップグレードとリストア手順", summary: "書き込み凍結、失敗時のバックアップ復旧、安全なバイナリロールバック手順。" }
