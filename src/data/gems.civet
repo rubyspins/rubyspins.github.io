@@ -153,8 +153,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-storage"
         repo: repo "spin-storage"
         text:
-          en: "Streamed file storage on disk or S3, plus MIME sniffing, size helpers, and opt-in libvips media and video/PDF previews."
-          ja: "ローカルディスクまたは S3 互換ストレージへのストリーミング保存に加え、MIME 判定、サイズ変換、オプトインの libvips 画像処理・動画／PDF プレビューを提供。"
+          en: "Streamed file storage on disk or S3, Rails' Active Storage tables and files, plus MIME sniffing, size helpers, and opt-in libvips media and video/PDF previews."
+          ja: "ローカルディスクまたは S3 互換ストレージへのストリーミング保存、Rails の Active Storage のテーブルとファイルの読み書きに加え、MIME 判定、サイズ変換、オプトインの libvips 画像処理・動画／PDF プレビューを提供。"
         needs: null
       }
       {
