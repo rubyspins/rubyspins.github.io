@@ -107,6 +107,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-sanitize"
+        name: "spin-sanitize"
+        repo: repo "spin-sanitize"
+        text:
+          en: "Makes HTML from users safe to show: keeps only the tags, attributes and links you allow, with Rails' lists as the default."
+          ja: "ユーザーが書いた HTML を安全に表示。許可したタグ、属性、リンクだけを残し、既定では Rails と同じリストを使います。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"
@@ -189,6 +198,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           en: "Run Redis jobs with keyed deduplication and lease recovery. Native Spinel worker pools claim one job per worker."
           ja: "Redis のジョブをキーで重複排除し、リース切れのジョブを回収します。Spinel のネイティブワーカープールは各ワーカーが一度に 1 件ずつ取得します。"
         needs: { en: "Needs Redis", ja: "Redis が必要" }
+      }
+      {
+        gem: "spin-mail"
+        name: "spin-mail"
+        repo: repo "spin-mail"
+        text:
+          en: "Builds text and HTML email and sends it through an SMTP relay over verified TLS, with files for development and optional DKIM."
+          ja: "テキストと HTML のメールを作成し、証明書を検証した TLS で SMTP リレーから送信。開発用のファイル出力と、任意の DKIM 署名にも対応。"
+        needs: null
       }
       {
         gem: "spin-profiler"
