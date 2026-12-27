@@ -94,12 +94,12 @@ export PAGES_JA: PagesCopy :=
         {
           id: "views"
           title: "HTML ページを追加する"
-          body: "--html を付けると、フォームとページも生成します。road views が ERB テンプレートを素の Ruby に変換するので、ネイティブビルドでもそのまま描画できます。"
+          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
         }
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。初回だけ Spinel も自動でインストールされるため、数分かかります。"
+          body: "road test で CRuby とネイティブの一致を確認し、road build で単一実行ファイルを生成します。初回は Spinel もインストールされます。bcrypt などの C 拡張を含む gem を使うアプリは、spin.toml を用意して spin build でビルドします。"
         }
         {
           id: "session-renewal"
