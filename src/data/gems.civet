@@ -107,6 +107,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-sanitize"
+        name: "spin-sanitize"
+        repo: repo "spin-sanitize"
+        text:
+          en: "Makes HTML from users safe to show: keeps only the tags, attributes and links you allow, with Rails' lists as the default."
+          ja: "ユーザーが書いた HTML を安全に表示。許可したタグ、属性、リンクだけを残し、既定では Rails と同じリストを使います。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"
