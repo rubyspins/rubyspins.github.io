@@ -8,7 +8,9 @@ author: ヒロ
 contents: true
 ---
 
-DHH は [Kaigi on Rails の基調講演](https://www.youtube.com/watch?v=ayVzHr75gls)で、このコードを映しました。
+クリスマスイブの夜、[Spin Road](/ja/spin-road/) の[最初の公開アナウンス](/ja/blog/off-the-rails/)に向けた開発詰めの長い一週間を終え、少し一息つきたくなりました。YouTube のおすすめに出てきた動画を何気なく開いて、Kaigi on Rails の [DHH](https://www.youtube.com/watch?v=ayVzHr75gls) と [Matz](https://www.youtube.com/watch?v=7SwNQw-rWZE) の基調講演を立て続けに見ました。
+
+どちらの話も、自分の取り組みと重なるところばかりでした。DHH は講演の中で、このコードを映しました。
 
 ```ruby
 Order
@@ -21,11 +23,11 @@ Order
   .limit(10)
 ```
 
-大好きなコードです。一年後にこのファイルを開いても、ちゃんと読めます。
+大好きなコードです。Ruby の DSL と構文の柔軟さが生み出す美しさがあります。一年後にこのファイルを開いても、ちゃんと読めます。
 
 ところが、次のスライドが来ます。同じクエリを、Rust は約五倍の速さで実行しました。これからはエージェントが SQL を直接書いて、こういう美しいものは減っていくのかもしれない。DHH はそう言いました。
 
-私は、どちらかを選びたくありませんでした。
+私は、どちらかを選びたくありませんでした。Ruby の動的な内部処理や重い ORM を持ち込まなくても、この美しい書き味自体は残せます。表面は美しい Ruby のまま、裏側は [Spinel](https://github.com/matz/spinel) による高速な C のバックエンドにして、その間にあるものをできるだけ削ぎ落とすのです。
 
 ## 同じクエリ
 

@@ -8,7 +8,9 @@ author: Hiro
 contents: true
 ---
 
-In his [Kaigi on Rails keynote](https://www.youtube.com/watch?v=ayVzHr75gls), DHH put this on the screen:
+On Christmas Eve, after a tough development week getting [Spin Road](/spin-road/) ready for its [first public announcement](/blog/off-the-rails/), I just wanted to unwind. A YouTube recommendation caught my eye, so I clicked and ended up watching both [DHH's](https://www.youtube.com/watch?v=ayVzHr75gls) and [Matz's](https://www.youtube.com/watch?v=7SwNQw-rWZE) Kaigi on Rails keynotes.
+
+Both talks hit close to home. In his keynote, DHH put this on the screen:
 
 ```ruby
 Order
@@ -21,11 +23,11 @@ Order
   .limit(10)
 ```
 
-I love it. You open this file a year later, and you still understand it.
+I love it. That is the power of Ruby's DSL and syntax flexibility: you open this file a year later, and you still understand it.
 
 Then came the next slide. Rust ran the same query about five times faster. Maybe, he said, agents will write our SQL by hand, and we will need fewer beautiful things like this one.
 
-I didn't want to choose.
+I didn't want to choose. You can keep that beautiful Ruby surface without dragging in dynamic Ruby internals or a heavy ORM: clean Ruby up front, a fast C backend with [Spinel](https://github.com/matz/spinel) underneath, and as little as possible in between.
 
 ## The same query
 
