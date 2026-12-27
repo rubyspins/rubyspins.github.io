@@ -94,12 +94,17 @@ export PAGES_EN :=
         {
           id: "views"
           title: "Add HTML pages"
-          body: "With --html, a resource gets forms and pages. road views compiles the ERB templates into plain Ruby, so a native build renders them too."
+          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds. Use static with a / prefix to serve public files at the root URL."
         }
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable. The first run also installs Spinel, once per machine, which takes several minutes."
+          body: "Run road test to verify CRuby and native parity, then use road build to compile one executable. The first run installs Spinel. For apps with gem C extensions such as bcrypt, use spin build with a spin.toml manifest."
+        }
+        {
+          id: "session-renewal"
+          title: "Add sliding expiry to signed cookies"
+          body: "For an HTTPS app that uses signed cookie sessions, set a 30-day lifetime and allow renewal once a day on requests that use the session."
         }
         {
           id: "react"
@@ -124,7 +129,7 @@ export PAGES_EN :=
           title: "Web Framework Core"
           items: [
             { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
-            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
+            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
         }

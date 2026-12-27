@@ -39,8 +39,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "Spin Road"
         repo: repo "spin-road"
         text:
-          en: "Web framework: routes, typed params, sessions and precompiled ERB."
-          ja: "Web フレームワーク：ルーティング、型付きパラメータ、セッション、事前コンパイル ERB。"
+          en: "Web framework: routes, typed params, renewable cookie sessions and precompiled ERB."
+          ja: "Web フレームワーク：ルーティング、型付きパラメータ、更新できるクッキーセッション、事前コンパイル ERB。"
         needs: null
       }
       {
