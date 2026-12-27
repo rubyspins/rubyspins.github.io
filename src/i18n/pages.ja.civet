@@ -102,6 +102,11 @@ export PAGES_JA: PagesCopy :=
           body: "road test で CRuby とネイティブの一致を確認し、road build でデプロイ可能な単一実行ファイルを生成します。初回だけ Spinel も自動でインストールされるため、数分かかります。"
         }
         {
+          id: "session-renewal"
+          title: "署名付きクッキーの有効期限を延長する"
+          body: "署名付きクッキーセッションを使う HTTPS アプリでは、有効期間を 30 日に設定し、セッションを使うリクエストで 1 日に 1 回まで有効期限を延長できます。"
+        }
+        {
           id: "react"
           title: "React フロントエンドを生成する"
           body: "spin-react で Road API と React + Civet のフロントエンドを生成できます。既存の Vite React プロジェクトには spin-react init で接続できます。"
@@ -124,7 +129,7 @@ export PAGES_JA: PagesCopy :=
           title: "Web フレームワーク基礎"
           items: [
             { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、イベントループでのルート実行と、アクセス権を確認して返すページキャッシュ、Sinatra/Roda 比較。" }
-            { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名クッキーと SQLite セッションの選択、ログイン時ローテーション、失効、CSRF 対策。" }
+            { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名付きクッキーの更新、固定有効期限付きの SQLite セッション、ログイン時のローテーション、失効、CSRF 対策。" }
             { docKey: "road-examples", title: "サンプルアプリ集", summary: "スターター、installed ペア、掲示板 PoC、トランザクション Outbox の実装例。" }
           ]
         }

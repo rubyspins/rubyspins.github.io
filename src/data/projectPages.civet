@@ -143,6 +143,18 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           build/bookstore migrate && PORT=8080 build/bookstore serve
         """
       }
+      {
+        caption: "app.rb"
+        language: "ruby"
+        code: """
+          require "road/session"
+
+          class BookstoreApp < Road
+            sessions secret: ENV.fetch("SESSION_SECRET"), secure: true,
+                     max_age: 30 * 86_400, renew: 86_400
+          end
+        """
+      }
       ...(if gemReleased("spin-react") then [REACT_TUTORIAL] else [])
     ]
   spinoff:

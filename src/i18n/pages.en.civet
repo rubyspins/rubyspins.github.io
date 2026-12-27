@@ -102,6 +102,11 @@ export PAGES_EN :=
           body: "Run road test to verify CRuby and native parity, then compile with road build into one deployable executable. The first run also installs Spinel, once per machine, which takes several minutes."
         }
         {
+          id: "session-renewal"
+          title: "Add sliding expiry to signed cookies"
+          body: "For an HTTPS app that uses signed cookie sessions, set a 30-day lifetime and allow renewal once a day on requests that use the session."
+        }
+        {
           id: "react"
           title: "Generate a React frontend"
           body: "Install spin-react to scaffold a Road API with a React + Civet frontend. Use spin-react init to connect an existing Vite React project."
@@ -124,7 +129,7 @@ export PAGES_EN :=
           title: "Web Framework Core"
           items: [
             { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
-            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookies vs. SQLite server sessions, login rotation, revocation, CSRF, and expiry." }
+            { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
         }
