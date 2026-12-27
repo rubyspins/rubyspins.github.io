@@ -185,7 +185,7 @@ export PAGES_EN :=
         }
         {
           title: "Optional typed models"
-          body: "Literal Spinoff::Model columns with typed integers, booleans, dates, ActiveRecord-style joins and associations (belongs_to, has_many, dependent: :destroy), commit hooks, reusable ModelQuery, and optional schema-drift checking."
+          body: "Literal Spinoff::Model columns with typed integers, booleans, dates, ActiveRecord-style joins and associations (belongs_to, has_many, dependent: :destroy), validation helpers with Rails messages, commit hooks, reusable ModelQuery, and optional schema-drift checking."
         }
         {
           title: "PostgreSQL when you need it"

@@ -185,7 +185,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "オプトインの型付きモデル"
-          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、ActiveRecord 風の joins・関連（belongs_to / has_many / dependent: :destroy）・コミット後フック・再利用できる ModelQuery・スキーマ差分チェックに対応。"
+          body: "リテラル定義の Spinoff::Model で整数・真偽値・日付を扱い、ActiveRecord 風の joins・関連（belongs_to / has_many / dependent: :destroy）・Rails 互換メッセージのバリデーションヘルパー・コミット後フック・再利用できる ModelQuery・スキーマ差分チェックに対応。"
         }
         {
           title: "必要なときに PostgreSQL"
