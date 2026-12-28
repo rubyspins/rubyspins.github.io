@@ -99,7 +99,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認し、road build で単一実行ファイルを生成します。初回は Spinel もインストールされます。bcrypt などの C 拡張を含む gem を使うアプリは、spin.toml を用意して spin build でビルドします。"
+          body: "road test で CRuby とネイティブの一致を確認し、road build で単一実行ファイルを生成します。初回は Spinel もインストールされます。bcrypt のような C コードを含む gem も、spin.toml に書けば一緒にビルドされます。"
         }
         {
           id: "session-renewal"

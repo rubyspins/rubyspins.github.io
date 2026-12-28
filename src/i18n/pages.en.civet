@@ -99,7 +99,7 @@ export PAGES_EN :=
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, then use road build to compile one executable. The first run installs Spinel. For apps with gem C extensions such as bcrypt, use spin build with a spin.toml manifest."
+          body: "Run road test to verify CRuby and native parity, then use road build to compile one executable. The first run installs Spinel. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
         }
         {
           id: "session-renewal"
