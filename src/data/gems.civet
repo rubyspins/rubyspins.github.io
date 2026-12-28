@@ -140,6 +140,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-move"
+        name: "spin-move"
+        repo: repo "spin-move"
+        text:
+          en: "Write business operations with explicit success and failure results, with optional Spinoff transaction rollback."
+          ja: "成功と失敗を明示した結果を返す業務処理を書けます。オプションで Spinoff のトランザクションをロールバックできます。"
+        needs: null
+      }
+      {
         gem: "spin-cache"
         name: "spin-cache"
         repo: repo "spin-cache"
@@ -200,6 +209,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
+        gem: "spin-dash"
+        name: "spin-dash"
+        repo: repo "spin-dash"
+        text:
+          en: "Mount a job dashboard for SpinJobs or Spin Kick behind your Road app’s login. Inspect queues and retry or dismiss failed jobs."
+          ja: "Road アプリのログインで保護された SpinJobs・Spin Kick 用ダッシュボード。キューを確認し、失敗したジョブを再試行または終了できます。"
+        needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
+      }
+      {
         gem: "spin-mail"
         name: "spin-mail"
         repo: repo "spin-mail"
@@ -213,8 +231,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-esp32"
         repo: repo "spin-esp32"
         text:
-          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Wi-Fi, HTTPS and saved settings included. Early work: tried on one board and in Espressif's emulator."
-          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。Wi-Fi、HTTPS、設定の保存に対応。開発初期で、動作確認は実機 1 台と Espressif のエミュレータです。"
+          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Includes Wi-Fi, HTTPS and saved settings. HTTPS was tested on a physical board."
+          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。Wi-Fi、HTTPS、設定の保存に対応。HTTPS は実機で動作確認済みです。"
         needs: null
       }
       {

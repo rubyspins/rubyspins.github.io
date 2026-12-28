@@ -139,6 +139,7 @@ export PAGES_EN :=
             { docKey: "road-deploy-many", title: "Deploying Many Apps", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
             { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, open-file limits, nio4r on CRuby, nginx SSE buffering, and jobs." }
             { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
+            ...(if gemReleased("spin-dash") then [{ docKey: "road-spin-dash", title: "SpinDash job dashboard", summary: "Use your Road app’s login to let operators inspect jobs and retry or dismiss failures." }] else [])
           ]
         }
         {
