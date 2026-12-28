@@ -25,6 +25,7 @@ describe "gems page", =>
       ["spin-off", "Spinoff"]
       ["spin-kick", "Spin Kick"]
       ["spin-top", "SpinTop"]
+      ["spin-move", "Spin Move"]
     ]
     for entry of ALL_GEMS
       expect(entry.name).toBe productNames.get(entry.gem) ?? entry.gem
