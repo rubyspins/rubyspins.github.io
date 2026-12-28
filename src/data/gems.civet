@@ -236,6 +236,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-out"
+        name: "spin-out"
+        repo: repo "spin-out"
+        text:
+          en: "Reports your Road app's errors to a server that speaks Sentry's protocol, without slowing a request or sending private data."
+          ja: "Road アプリのエラーを Sentry プロトコル対応のサーバーへ報告。リクエストを遅らせず、個人情報も送りません。"
+        needs: null
+      }
+      {
         gem: "spin-profiler"
         name: "spin-profiler"
         repo: repo "spin-profiler"
