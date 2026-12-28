@@ -250,6 +250,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           ja: "RSpec 風の describe / it で書くテスト。ネイティブバイナリとしても実行できます。"
         needs: null
       }
+      {
+        gem: "spin-lint"
+        name: "spin-lint"
+        repo: repo "spin-lint"
+        text:
+          en: "One set of lint rules and one command: RuboCop, reek, shellcheck, actionlint and herb. Development only, on CRuby."
+          ja: "共通のリントルールを 1 つのコマンドで。RuboCop、reek、shellcheck、actionlint、herb を実行します。開発用で、CRuby で動きます。"
+        needs: null
+      }
     ]
   }
   {
