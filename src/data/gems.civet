@@ -200,6 +200,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
+        gem: "spin-dash"
+        name: "spin-dash"
+        repo: repo "spin-dash"
+        text:
+          en: "Mount a job dashboard for SpinJobs or Spin Kick behind your Road app’s login. Inspect queues and retry or dismiss failed jobs."
+          ja: "Road アプリのログインで保護された SpinJobs・Spin Kick 用ダッシュボード。キューを確認し、失敗したジョブを再試行または終了できます。"
+        needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
+      }
+      {
         gem: "spin-mail"
         name: "spin-mail"
         repo: repo "spin-mail"

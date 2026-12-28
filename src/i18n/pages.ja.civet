@@ -139,6 +139,7 @@ export PAGES_JA: PagesCopy :=
             { docKey: "road-deploy-many", title: "複数アプリのデプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
             { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、オープンファイル数の上限、CRuby での nio4r、nginx の SSE バッファ設定。" }
             { docKey: "road-outbox", title: "トランザクション Outbox", summary: "データ更新と同じ SQLite トランザクションに非同期ジョブを記録し、リトライ付きで配送。" }
+            ...(if gemReleased("spin-dash") then [{ docKey: "road-spin-dash", title: "SpinDash ジョブダッシュボード", summary: "Road アプリのログインで保護し、運用担当者がジョブを確認して失敗したジョブを再試行または終了できるようにします。" }] else [])
           ]
         }
         {
