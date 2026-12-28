@@ -126,14 +126,14 @@ export PAGES_EN :=
           title: "Start Here"
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "Install the gems, run on Rack, compile natively, and structure migrate/serve entry points." }
-            { docKey: "road-guide", title: "End-to-End Guide", summary: "Walk through one complete booking app from road new through migrations, views, guards, and restart." }
+            { docKey: "road-guide", title: "End-to-End Guide", summary: "Walk through one complete booking app from road new through migrations, views, guards, a spin-move operation that undoes both writes when it fails, and restart." }
             { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road test, and road build." }
           ]
         }
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, the matched route for logs (req.route_pattern), routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
             { docKey: "road-authentication", title: "Accounts & Sign-in", summary: "Generate sign-up, sign-in and password pages, close your own pages, and check what matters before deploying." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
