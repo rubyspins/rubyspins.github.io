@@ -41,8 +41,8 @@
   },
   "spin-lint": {
     "repo": "spin-lint",
-    "version": "0.1.0",
-    "tag": "v0.1.0"
+    "version": "0.2.0",
+    "tag": "v0.2.0"
   },
   "spin-mail": {
     "repo": "spin-mail",
@@ -81,8 +81,8 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.16.1",
-    "tag": "v0.16.1",
+    "version": "0.16.2",
+    "tag": "v0.16.2",
     "spinel": "1a2e31e8db510b9ea27320a6d1367771047131a5"
   },
   "spin-sanitize": {
