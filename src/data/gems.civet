@@ -140,6 +140,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-move"
+        name: "spin-move"
+        repo: repo "spin-move"
+        text:
+          en: "Write business operations with explicit success and failure results, with optional Spinoff transaction rollback."
+          ja: "成功と失敗を明示した結果を返す業務処理を書けます。オプションで Spinoff のトランザクションをロールバックできます。"
+        needs: null
+      }
+      {
         gem: "spin-cache"
         name: "spin-cache"
         repo: repo "spin-cache"
@@ -200,6 +209,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs Redis", ja: "Redis が必要" }
       }
       {
+        gem: "spin-dash"
+        name: "spin-dash"
+        repo: repo "spin-dash"
+        text:
+          en: "Mount a job dashboard for SpinJobs or Spin Kick behind your Road app’s login. Inspect queues and retry or dismiss failed jobs."
+          ja: "Road アプリのログインで保護された SpinJobs・Spin Kick 用ダッシュボード。キューを確認し、失敗したジョブを再試行または終了できます。"
+        needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
+      }
+      {
         gem: "spin-mail"
         name: "spin-mail"
         repo: repo "spin-mail"
@@ -213,8 +231,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-esp32"
         repo: repo "spin-esp32"
         text:
-          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Early work: tested in Espressif's emulator, not yet on a board."
-          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。開発初期で、Espressif のエミュレータで確認済み、実機では未確認です。"
+          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Includes Wi-Fi, HTTPS and saved settings. HTTPS was tested on a physical board."
+          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。Wi-Fi、HTTPS、設定の保存に対応。HTTPS は実機で動作確認済みです。"
         needs: null
       }
       {
@@ -239,6 +257,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         text:
           en: "RSpec-style describe and it specs that also run as a native binary."
           ja: "RSpec 風の describe / it で書くテスト。ネイティブバイナリとしても実行できます。"
+        needs: null
+      }
+      {
+        gem: "spin-lint"
+        name: "spin-lint"
+        repo: repo "spin-lint"
+        text:
+          en: "One set of lint rules and one command: RuboCop, reek, shellcheck, actionlint and herb. Development only, on CRuby."
+          ja: "共通のリントルールを 1 つのコマンドで。RuboCop、reek、shellcheck、actionlint、herb を実行します。開発用で、CRuby で動きます。"
         needs: null
       }
     ]

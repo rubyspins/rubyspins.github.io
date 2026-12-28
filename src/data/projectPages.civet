@@ -1,5 +1,5 @@
 # Shared visual assets, code snippets, and doc link targets for Spin Road and Spinoff pages.
-{ LINKS } from ./links.civet
+{ LINKS, REPO_ORG } from ./links.civet
 { VERSIONS, gemReleased } from ./versions.civet
 type { ProjectSlug } from ../domain/routes.civet
 
@@ -282,3 +282,4 @@ export DOC_URLS: Record<string, string> :=
   "road-developing": LINKS.road.developing
   "road-examples": LINKS.road.examples
   "spinoff-developing": LINKS.spinoff.developing
+  "road-spin-dash": `https://github.com/${REPO_ORG}/spin-dash/blob/main/README.md`
