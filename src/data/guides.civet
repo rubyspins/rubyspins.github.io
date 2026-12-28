@@ -20,6 +20,7 @@ export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
     { docKey: "road-cli", slug: "cli", file: "docs/road-cli.md" }
     { docKey: "road-api", slug: "app-api", file: "docs/road-api.md" }
     { docKey: "road-sessions", slug: "sessions", file: "docs/sessions.md" }
+    { docKey: "road-authentication", slug: "authentication", file: "docs/authentication.md" }
     { docKey: "road-deploy-many", slug: "deploy", file: "docs/deploy-many-apps.md" }
     { docKey: "road-operations", slug: "operations", file: "docs/operations.md" }
     { docKey: "road-outbox", slug: "outbox", file: "examples/outbox/README.md" }
