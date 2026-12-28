@@ -213,8 +213,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-esp32"
         repo: repo "spin-esp32"
         text:
-          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Early work: tested in Espressif's emulator, not yet on a board."
-          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。開発初期で、Espressif のエミュレータで確認済み、実機では未確認です。"
+          en: "Ruby programs as firmware for the ESP32-S3, compiled with Spinel. Wi-Fi, HTTPS and saved settings included. Early work: tried on one board and in Espressif's emulator."
+          ja: "Ruby プログラムを Spinel でコンパイルし、ESP32-S3 のファームウェアに。Wi-Fi、HTTPS、設定の保存に対応。開発初期で、動作確認は実機 1 台と Espressif のエミュレータです。"
         needs: null
       }
       {
