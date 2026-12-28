@@ -56,13 +56,18 @@
   },
   "spin-move": {
     "repo": "spin-move",
-    "version": "0.1.0",
-    "tag": "v0.1.0"
+    "version": "0.1.1",
+    "tag": "v0.1.1"
   },
   "spin-off": {
     "repo": "spinoff",
     "version": "0.16.1",
     "tag": "v0.16.1"
+  },
+  "spin-out": {
+    "repo": "spin-out",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
   },
   "spin-profiler": {
     "repo": "spin-profiler",
