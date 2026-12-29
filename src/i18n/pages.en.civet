@@ -74,7 +74,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install and generate an app"
-          body: "Install the spin-road gem on Ruby 3.3+, and create a new app with road new."
+          body: "Install the spin-road gem on Ruby 3.4+, and create a new app with road new."
         }
         {
           id: "dev-server"
@@ -219,7 +219,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install the spin-off gem"
-          body: "Add spin-off to your Gemfile (Ruby 3.3+)."
+          body: "Add spin-off to your Gemfile (Ruby 3.4+)."
         }
         {
           id: "migrations"

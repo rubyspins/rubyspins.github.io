@@ -22,5 +22,5 @@ export VERSIONS :=
     tag: RELEASES["spin-off"].tag
     version: RELEASES["spin-off"].version
     status: "0.x on RubyGems"
-  cruby: ["3.3", "3.4", "4.0"]
+  cruby: ["3.4", "4.0", "4.1"]
   nativePlatforms: ["macOS arm64", "Linux amd64"]
