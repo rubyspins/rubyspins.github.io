@@ -304,6 +304,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           ja: "共通のリントルールを 1 つのコマンドで。RuboCop、reek、shellcheck、actionlint、herb を実行します。# strict: true と書いたファイルでは、Spinel が動的にしか実行できないコードを、宣言がない限り spin-strict が拒否します。開発用で、CRuby で動きます。"
         needs: null
       }
+      {
+        gem: "spin-doctor"
+        name: "spin-doctor"
+        repo: repo "spin-doctor"
+        text:
+          en: "Says why a gem or a Spin Road app can't build on this machine, and what to do about it: the compiler, the C compiler, loader files, versions and missing gems. It runs none of your code. Development only, on CRuby."
+          ja: "gem や Spin Road アプリがこのマシンでビルドできない理由と、その対処方法を示します。Spinel と C コンパイラ、ローダーファイル、バージョン、不足している gem を確認し、プロジェクトのコードは実行しません。開発用で、CRuby で動きます。"
+        needs: null
+      }
     ]
   }
   {
