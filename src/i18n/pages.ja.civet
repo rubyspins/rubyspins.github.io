@@ -74,7 +74,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "install"
           title: "インストールしてアプリを生成する"
-          body: "Ruby 3.3+ 環境に spin-road を入れ、road new で新しいアプリを作ります。"
+          body: "Ruby 3.4+ 環境に spin-road を入れ、road new で新しいアプリを作ります。"
         }
         {
           id: "dev-server"
@@ -219,7 +219,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "install"
           title: "spin-off gem をインストールする"
-          body: "Gemfile に spin-off を追加します（Ruby 3.3+）。"
+          body: "Gemfile に spin-off を追加します（Ruby 3.4+）。"
         }
         {
           id: "migrations"
