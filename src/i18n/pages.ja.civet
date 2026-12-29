@@ -99,7 +99,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "accounts"
           title: "アカウントとログインを追加する"
-          body: "road generate authentication で、登録・ログイン・パスワード変更のページをアプリに生成します。ほかのページは、app.rb でログインを必須にするまで公開されたままです。クッキーには HTTPS（または localhost）が必要です。"
+          body: "road generate authentication で、登録・ログイン・パスワード変更のページをアプリに生成します。ほかのページは、app.rb でログインを必須にするまで公開されたままです。クッキーには HTTPS（または localhost）が必要です。Rails から移行する場合は、road/bcrypt で従来のパスワードのままログインできます。"
         }
         {
           id: "native-build"

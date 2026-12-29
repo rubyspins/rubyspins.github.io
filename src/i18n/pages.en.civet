@@ -99,7 +99,7 @@ export PAGES_EN :=
         {
           id: "accounts"
           title: "Add accounts and sign-in"
-          body: "road generate authentication writes sign-up, sign-in and password pages into your app. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost."
+          body: "road generate authentication writes sign-up, sign-in and password pages into your app. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
         }
         {
           id: "native-build"
