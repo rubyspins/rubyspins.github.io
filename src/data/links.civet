@@ -19,6 +19,13 @@ export LINKS :=
     gettingStarted: `${ROAD_REPO}/blob/main/docs/getting-started.md`
     guide: `${ROAD_REPO}/blob/main/docs/guide.md`
     cli: `${ROAD_REPO}/blob/main/docs/road-cli.md`
+    routing: `${ROAD_REPO}/blob/main/docs/routing.md`
+    requestsAndResponses: `${ROAD_REPO}/blob/main/docs/requests-and-responses.md`
+    caching: `${ROAD_REPO}/blob/main/docs/caching.md`
+    livePages: `${ROAD_REPO}/blob/main/docs/live-pages.md`
+    workersAndCommands: `${ROAD_REPO}/blob/main/docs/workers-and-commands.md`
+    testing: `${ROAD_REPO}/blob/main/docs/testing.md`
+    comingFromSinatraOrRoda: `${ROAD_REPO}/blob/main/docs/coming-from-sinatra-or-roda.md`
     api: `${ROAD_REPO}/blob/main/docs/road-api.md`
     sessions: `${ROAD_REPO}/blob/main/docs/sessions.md`
     deployMany: `${ROAD_REPO}/blob/main/docs/deploy-many-apps.md`
@@ -69,6 +76,13 @@ export function allExternalUrls(): string[]
     LINKS.road.gettingStarted
     LINKS.road.guide
     LINKS.road.cli
+    LINKS.road.routing
+    LINKS.road.requestsAndResponses
+    LINKS.road.caching
+    LINKS.road.livePages
+    LINKS.road.workersAndCommands
+    LINKS.road.testing
+    LINKS.road.comingFromSinatraOrRoda
     LINKS.road.api
     LINKS.road.sessions
     LINKS.road.deployMany

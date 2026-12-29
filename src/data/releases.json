@@ -51,13 +51,13 @@
   },
   "spin-jobs": {
     "repo": "spin-jobs",
-    "version": "0.3.4",
-    "tag": "v0.3.4"
+    "version": "0.4.1",
+    "tag": "v0.4.1"
   },
   "spin-kick": {
     "repo": "spin-kick",
-    "version": "0.1.2",
-    "tag": "v0.1.2"
+    "version": "0.2.0",
+    "tag": "v0.2.0"
   },
   "spin-line": {
     "repo": "spin-line",
@@ -86,8 +86,8 @@
   },
   "spin-off": {
     "repo": "spinoff",
-    "version": "0.16.1",
-    "tag": "v0.16.1"
+    "version": "0.17.0",
+    "tag": "v0.17.0"
   },
   "spin-out": {
     "repo": "spin-out",
@@ -106,8 +106,8 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.17.1",
-    "tag": "v0.17.1",
+    "version": "0.18.0",
+    "tag": "v0.18.0",
     "spinel": "d0ddee02acedd7c8eaea8c92972eb08f9f7025d0"
   },
   "spin-sanitize": {
