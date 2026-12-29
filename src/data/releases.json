@@ -86,8 +86,8 @@
   },
   "spin-off": {
     "repo": "spinoff",
-    "version": "0.16.1",
-    "tag": "v0.16.1"
+    "version": "0.17.0",
+    "tag": "v0.17.0"
   },
   "spin-out": {
     "repo": "spin-out",
