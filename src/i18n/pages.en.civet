@@ -97,6 +97,11 @@ export PAGES_EN :=
           body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds. Use static with a / prefix to serve public files at the root URL."
         }
         {
+          id: "accounts"
+          title: "Add accounts and sign-in"
+          body: "road generate authentication writes sign-up, sign-in and password pages into your app. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
+        }
+        {
           id: "native-build"
           title: "Test and ship a single native binary"
           body: "Run road test to verify CRuby and native parity, then use road build to compile one executable. The first run installs Spinel. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
@@ -120,23 +125,24 @@ export PAGES_EN :=
         {
           title: "Start Here"
           items: [
-            { docKey: "road-getting-started", title: "Getting Started", summary: "Install the gems, run on Rack, compile natively, and structure migrate/serve entry points." }
-            { docKey: "road-guide", title: "End-to-End Guide", summary: "Walk through one complete booking app from road new through migrations, views, guards, and restart." }
+            { docKey: "road-getting-started", title: "Getting Started", summary: "Make a small bookstore: a route, a page of books, tests, and a native program you can copy to a server." }
+            { docKey: "road-guide", title: "Build a Booking App", summary: "Tables, pages, access rules, and what to do when two people want the last seat." }
             { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road test, and road build." }
           ]
         }
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
+            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, the matched route for logs (req.route_pattern), routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
+            { docKey: "road-authentication", title: "Accounts & Sign-in", summary: "Generate sign-up, sign-in and password pages, close your own pages, and check what matters before deploying." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
         }
         {
           title: "Production & Operations"
           items: [
-            { docKey: "road-deploy-many", title: "Deploying Many Apps", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
+            { docKey: "road-deploy-many", title: "Deploying", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
             { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, open-file limits, nio4r on CRuby, nginx SSE buffering, and jobs." }
             { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
             ...(if gemReleased("spin-dash") then [{ docKey: "road-spin-dash", title: "SpinDash job dashboard", summary: "Use your Road app’s login to let operators inspect jobs and retry or dismiss failures." }] else [])
@@ -152,7 +158,7 @@ export PAGES_EN :=
       ]
       howTos: [
         { docKey: "road-cli", title: "Scaffold a CRUD resource", summary: "Use road generate resource with typed columns, migrations, routes, and tests." }
-        { docKey: "road-sessions", title: "Add login sessions & CSRF", summary: "Switch between signed cookie sessions and revocable SQLite sessions." }
+        { docKey: "road-authentication", title: "Add accounts and sign-in", summary: "Use road generate authentication, then require sign-in for the pages you choose." }
         { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "One small binary per service, each with only a few MB of memory." }
         { docKey: "road-api", title: "Answer cached pages from the event loop", summary: "Skip routing and the thread pool with cached_get and serve_cached, and check access in the lookup." }
         { docKey: "road-operations", title: "Stream SSE behind nginx", summary: "Configure X-Accel-Buffering and graceful disconnects for Server-Sent Events." }
