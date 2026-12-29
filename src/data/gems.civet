@@ -116,6 +116,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-cord"
+        name: "spin-cord"
+        repo: repo "spin-cord"
+        text:
+          en: "Send Discord messages, polls and webhooks, handle slash commands and sign in with OAuth2 on CRuby and Spinel."
+          ja: "CRuby と Spinel で Discord のメッセージ、投票、Webhook を送信。スラッシュコマンドと OAuth2 ログインにも対応。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"
