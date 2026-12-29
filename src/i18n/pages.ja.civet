@@ -125,8 +125,8 @@ export PAGES_JA: PagesCopy :=
         {
           title: "まずここから"
           items: [
-            { docKey: "road-getting-started", title: "Getting Started", summary: "gem の導入、Rack での実行、ネイティブビルド、migrate/serve エントリ構成。" }
-            { docKey: "road-guide", title: "実践ガイド（1 本通し）", summary: "road new からマイグレーション、ビュー、認証ガード、失敗時に両方の書き込みを取り消す spin-move の処理、再起動耐性まで予約アプリを 1 本構築。" }
+            { docKey: "road-getting-started", title: "Getting Started", summary: "小さな書店アプリを作ります。ルート、本の一覧ページ、テスト、そしてサーバーにコピーするだけのネイティブプログラムまで。" }
+            { docKey: "road-guide", title: "予約アプリを作る", summary: "テーブル、ページ、アクセス制限、そして最後の 1 席を 2 人が同時に予約しようとしたときの対処。" }
             { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / test / build の使い方。" }
           ]
         }
@@ -142,7 +142,7 @@ export PAGES_JA: PagesCopy :=
         {
           title: "本番デプロイと運用"
           items: [
-            { docKey: "road-deploy-many", title: "複数アプリのデプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
+            { docKey: "road-deploy-many", title: "デプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
             { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、オープンファイル数の上限、CRuby での nio4r、nginx の SSE バッファ設定。" }
             { docKey: "road-outbox", title: "トランザクション Outbox", summary: "データ更新と同じ SQLite トランザクションに非同期ジョブを記録し、リトライ付きで配送。" }
             ...(if gemReleased("spin-dash") then [{ docKey: "road-spin-dash", title: "SpinDash ジョブダッシュボード", summary: "Road アプリのログインで保護し、運用担当者がジョブを確認して失敗したジョブを再試行または終了できるようにします。" }] else [])
