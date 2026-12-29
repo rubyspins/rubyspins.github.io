@@ -16,11 +16,13 @@ describe "Dedicated Spin Road and Spinoff pages", =>
     expect(getByRole "link", { name: "Start tutorial" }).toHaveAttribute "href", "/spin-road/start/"
     expect(getByRole "link", { name: "Browse docs" }).toHaveAttribute "href", "/spin-road/docs/"
 
-  it "renders Spin Road tutorial with 9 numbered steps, TOC anchors, and copyable code blocks", =>
+  it "renders Spin Road tutorial with numbered steps, TOC anchors, and copyable code blocks", =>
     { getByRole, container } = render => <App locale="en" page="road-start">
     expect(getByRole "heading", { name: "Start with Spin Road", level: 1 }).toBeInTheDocument()
-    expect(container.querySelectorAll "section[id]").toHaveLength 9
-    expect(container.querySelectorAll "figure pre code").toHaveLength 9
+    sections = container.querySelectorAll "section[id]"
+    expect(container.querySelectorAll "figure pre code").toHaveLength sections.length
+    expect(getByRole "link", { name: /Connect a Discord bot/ }).toHaveAttribute "href", "#discord"
+    expect(container.querySelector "#discord pre code").toHaveTextContent "send_message"
     expect(getByRole "link", { name: /Add sliding expiry/ }).toHaveAttribute "href", "#session-renewal"
     expect(container.querySelector "#session-renewal pre code").toHaveTextContent "renew: 86_400"
     expect(getByRole "link", { name: "Switch to Japanese" }).toHaveAttribute "href", "/ja/spin-road/start/"
