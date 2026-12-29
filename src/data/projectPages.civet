@@ -34,6 +34,14 @@ REACT_TUTORIAL: CodeSnippetSpec :=
     road spin-up
   """
 
+DISCORD_TUTORIAL: CodeSnippetSpec :=
+  caption: "Terminal"
+  language: "shell"
+  code: """
+    bundle add spin-cord
+    bundle exec ruby -rspin_cord -e 'SpinCord::Client.new(ENV.fetch("BOT_TOKEN")).send_message(ENV.fetch("CHANNEL_ID"), "Hello!")'
+  """
+
 export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
   road:
     slug: "road"
@@ -165,6 +173,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         """
       }
       ...(if gemReleased("spin-react") then [REACT_TUTORIAL] else [])
+      ...(if gemReleased("spin-cord") then [DISCORD_TUTORIAL] else [])
     ]
   spinoff:
     slug: "spinoff"

@@ -116,7 +116,14 @@ export PAGES_JA: PagesCopy :=
           title: "React フロントエンドを生成する"
           body: "spin-react で Road API と React + Civet のフロントエンドを生成できます。既存の Vite React プロジェクトには spin-react init で接続できます。"
         }
-      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
+        {
+          id: "discord"
+          title: "Discord ボットと連携する"
+          body: "BOT_TOKEN と CHANNEL_ID を設定してメッセージを送信します。spin-cord は埋め込みや投票の送信、Webhook の実行、署名の検証、スラッシュコマンドへの応答、OAuth2 ログインにも対応しています。"
+        }
+      ].filter (step) =>
+        if step.id is "discord" then gemReleased("spin-cord")
+        else step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · ドキュメント"
       title: "Spin Road ドキュメント"

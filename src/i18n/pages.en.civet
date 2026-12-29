@@ -116,7 +116,14 @@ export PAGES_EN :=
           title: "Generate a React frontend"
           body: "Install spin-react to scaffold a Road API with a React + Civet frontend. Use spin-react init to connect an existing Vite React project."
         }
-      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
+        {
+          id: "discord"
+          title: "Connect a Discord bot"
+          body: "Set BOT_TOKEN and CHANNEL_ID to send a message. Use spin-cord to send embeds and polls, execute webhooks, verify interactions, reply to slash commands and handle OAuth2 sign-in."
+        }
+      ].filter (step) =>
+        if step.id is "discord" then gemReleased("spin-cord")
+        else step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · Documentation"
       title: "Spin Road Docs"
