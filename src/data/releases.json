@@ -86,9 +86,9 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.17.0",
-    "tag": "v0.17.0",
-    "spinel": "1a2e31e8db510b9ea27320a6d1367771047131a5"
+    "version": "0.17.1",
+    "tag": "v0.17.1",
+    "spinel": "d0ddee02acedd7c8eaea8c92972eb08f9f7025d0"
   },
   "spin-sanitize": {
     "repo": "spin-sanitize",
