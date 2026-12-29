@@ -74,7 +74,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install and generate an app"
-          body: "Install the spin-road gem on Ruby 3.3+, and create a new app with road new."
+          body: "Install the spin-road gem on Ruby 3.4+, and create a new app with road new."
         }
         {
           id: "dev-server"
@@ -116,7 +116,14 @@ export PAGES_EN :=
           title: "Generate a React frontend"
           body: "Install spin-react to scaffold a Road API with a React + Civet frontend. Use spin-react init to connect an existing Vite React project."
         }
-      ].filter (step) => step.id is not "react" or gemReleased("spin-react")
+        {
+          id: "discord"
+          title: "Connect a Discord bot"
+          body: "Set BOT_TOKEN and CHANNEL_ID to send a message. Use spin-cord to send embeds and polls, execute webhooks, verify interactions, reply to slash commands and handle OAuth2 sign-in."
+        }
+      ].filter (step) =>
+        if step.id is "discord" then gemReleased("spin-cord")
+        else step.id is not "react" or gemReleased("spin-react")
     docs:
       eyebrow: "Spin Road · Documentation"
       title: "Spin Road Docs"
@@ -219,7 +226,7 @@ export PAGES_EN :=
         {
           id: "install"
           title: "Install the spin-off gem"
-          body: "Add spin-off to your Gemfile (Ruby 3.3+)."
+          body: "Add spin-off to your Gemfile (Ruby 3.4+)."
         }
         {
           id: "migrations"

@@ -116,6 +116,24 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-cord"
+        name: "spin-cord"
+        repo: repo "spin-cord"
+        text:
+          en: "Send Discord messages, polls and webhooks, handle slash commands and sign in with OAuth2 on CRuby and Spinel."
+          ja: "CRuby と Spinel で Discord のメッセージ、投票、Webhook を送信。スラッシュコマンドと OAuth2 ログインにも対応。"
+        needs: null
+      }
+      {
+        gem: "spin-line"
+        name: "spin-line"
+        repo: repo "spin-line"
+        text:
+          en: "Sign people in with LINE, send messages and check webhook signatures on CRuby and Spinel. Unofficial."
+          ja: "CRuby と Spinel で LINE ログイン、メッセージの送信、Webhook の署名検証に対応する非公式 gem。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"
@@ -200,6 +218,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: NEEDS_SPINOFF
       }
       {
+        gem: "spin-cycle"
+        name: "spin-cycle"
+        repo: repo "spin-cycle"
+        text:
+          en: "Recurring jobs for SpinJobs: one job per interval from any number of processes, across restarts, races and downtime. No leader to elect."
+          ja: "SpinJobs の定期ジョブ。プロセスがいくつあっても、再起動や競合、停止を挟んでも、間隔ごとに登録されるジョブは 1 件だけ。リーダーの選出は不要です。"
+        needs: { en: "Needs spin-jobs", ja: "spin-jobs が必要" }
+      }
+      {
         gem: "spin-kick"
         name: "Spin Kick"
         repo: repo "spin-kick"
@@ -216,6 +243,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           en: "Mount a job dashboard for SpinJobs or Spin Kick behind your Road app’s login. Inspect queues and retry or dismiss failed jobs."
           ja: "Road アプリのログインで保護された SpinJobs・Spin Kick 用ダッシュボード。キューを確認し、失敗したジョブを再試行または終了できます。"
         needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
+      }
+      {
+        gem: "spin-dle"
+        name: "spin-dle"
+        repo: repo "spin-dle"
+        text:
+          en: "The spindle command: runs every process in a Procfile and stops them cleanly, on a laptop or as process 1 in a container."
+          ja: "spindle コマンド。Procfile のプロセスをまとめて起動し、安全に停止。手元でも、コンテナの PID 1 としても動きます。"
+        needs: null
       }
       {
         gem: "spin-mail"
@@ -273,8 +309,17 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-lint"
         repo: repo "spin-lint"
         text:
-          en: "One set of lint rules and one command: RuboCop, reek, shellcheck, actionlint and herb. Development only, on CRuby."
-          ja: "共通のリントルールを 1 つのコマンドで。RuboCop、reek、shellcheck、actionlint、herb を実行します。開発用で、CRuby で動きます。"
+          en: "One set of lint rules and one command: RuboCop, reek, shellcheck, actionlint and herb. In files that say # strict: true, spin-strict refuses code that Spinel could only run dynamically, unless you declare it. Development only, on CRuby."
+          ja: "共通のリントルールを 1 つのコマンドで。RuboCop、reek、shellcheck、actionlint、herb を実行します。# strict: true と書いたファイルでは、Spinel が動的にしか実行できないコードを、宣言がない限り spin-strict が拒否します。開発用で、CRuby で動きます。"
+        needs: null
+      }
+      {
+        gem: "spin-doctor"
+        name: "spin-doctor"
+        repo: repo "spin-doctor"
+        text:
+          en: "Says why a gem or a Spin Road app can't build on this machine, and what to do about it: the compiler, the C compiler, loader files, versions and missing gems. It runs none of your code. Development only, on CRuby."
+          ja: "gem や Spin Road アプリがこのマシンでビルドできない理由と、その対処方法を示します。Spinel と C コンパイラ、ローダーファイル、バージョン、不足している gem を確認し、プロジェクトのコードは実行しません。開発用で、CRuby で動きます。"
         needs: null
       }
     ]

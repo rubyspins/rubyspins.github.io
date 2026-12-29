@@ -34,6 +34,14 @@ REACT_TUTORIAL: CodeSnippetSpec :=
     road spin-up
   """
 
+DISCORD_TUTORIAL: CodeSnippetSpec :=
+  caption: "Terminal"
+  language: "shell"
+  code: """
+    bundle add spin-cord
+    bundle exec ruby -rspin_cord -e 'SpinCord::Client.new(ENV.fetch("BOT_TOKEN")).send_message(ENV.fetch("CHANNEL_ID"), "Hello!")'
+  """
+
 export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
   road:
     slug: "road"
@@ -81,7 +89,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          # Requires Ruby 3.3+
+          # Requires Ruby 3.4+
           gem install spin-road
           road new bookstore
           cd bookstore
@@ -165,6 +173,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         """
       }
       ...(if gemReleased("spin-react") then [REACT_TUTORIAL] else [])
+      ...(if gemReleased("spin-cord") then [DISCORD_TUTORIAL] else [])
     ]
   spinoff:
     slug: "spinoff"
@@ -206,7 +215,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          # Ruby 3.3+ (the gem is spin-off; require "spinoff")
+          # Ruby 3.4+ (the gem is spin-off; require "spinoff")
           bundle add spin-off
         """
       }
