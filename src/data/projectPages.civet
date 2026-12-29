@@ -39,6 +39,7 @@ DISCORD_TUTORIAL: CodeSnippetSpec :=
   language: "shell"
   code: """
     bundle add spin-cord
+    bundle exec ruby -rspin_cord -e 'SpinCord::Client.new(ENV.fetch("BOT_TOKEN")).send_message(ENV.fetch("CHANNEL_ID"), "Hello!")'
   """
 
 export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=

@@ -114,7 +114,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "discord"
           title: "Discord ボットと連携する"
-          body: "spin-cord を追加して、ボットの API リクエストやインタラクションの署名検証を行います。Discord の OAuth2 ログインにも対応しています。"
+          body: "BOT_TOKEN と CHANNEL_ID を設定してメッセージを送信します。spin-cord は埋め込みや投票の送信、Webhook の実行、署名の検証、スラッシュコマンドへの応答、OAuth2 ログインにも対応しています。"
         }
       ].filter (step) =>
         if step.id is "discord" then gemReleased("spin-cord")

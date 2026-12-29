@@ -114,7 +114,7 @@ export PAGES_EN :=
         {
           id: "discord"
           title: "Connect a Discord bot"
-          body: "Add spin-cord for bot requests and interaction signature verification. It also handles Discord OAuth2 sign-in."
+          body: "Set BOT_TOKEN and CHANNEL_ID to send a message. Use spin-cord to send embeds and polls, execute webhooks, verify interactions, reply to slash commands and handle OAuth2 sign-in."
         }
       ].filter (step) =>
         if step.id is "discord" then gemReleased("spin-cord")
