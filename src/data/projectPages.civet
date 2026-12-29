@@ -89,7 +89,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          # Requires Ruby 3.3+
+          # Requires Ruby 3.4+
           gem install spin-road
           road new bookstore
           cd bookstore
@@ -215,7 +215,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          # Ruby 3.3+ (the gem is spin-off; require "spinoff")
+          # Ruby 3.4+ (the gem is spin-off; require "spinoff")
           bundle add spin-off
         """
       }

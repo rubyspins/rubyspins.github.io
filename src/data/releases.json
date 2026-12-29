@@ -19,13 +19,23 @@
     "version": "0.1.0",
     "tag": "v0.1.0"
   },
-  "spin-dash": {
-    "repo": "spin-dash",
+  "spin-cycle": {
+    "repo": "spin-cycle",
     "version": "0.1.0",
     "tag": "v0.1.0"
   },
+  "spin-dash": {
+    "repo": "spin-dash",
+    "version": "0.1.1",
+    "tag": "v0.1.1"
+  },
   "spin-dle": {
     "repo": "spin-dle",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
+  "spin-doctor": {
+    "repo": "spin-doctor",
     "version": "0.1.0",
     "tag": "v0.1.0"
   },
@@ -41,8 +51,8 @@
   },
   "spin-jobs": {
     "repo": "spin-jobs",
-    "version": "0.3.4",
-    "tag": "v0.3.4"
+    "version": "0.4.0",
+    "tag": "v0.4.0"
   },
   "spin-kick": {
     "repo": "spin-kick",
@@ -96,8 +106,8 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.17.1",
-    "tag": "v0.17.1",
+    "version": "0.18.0",
+    "tag": "v0.18.0",
     "spinel": "d0ddee02acedd7c8eaea8c92972eb08f9f7025d0"
   },
   "spin-sanitize": {
