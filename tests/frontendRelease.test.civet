@@ -24,7 +24,7 @@ vi.mock "../src/data/releases.json", async (importOriginal) =>
 
 describe "gem tutorials after release sync", =>
   it "exposes the gem cards, React kit, API pages and paired tutorial", =>
-    for name of ["spin-react", "spin-frontend", "spin-shogi", "spin-cord"]
+    for name of ["spin-react", "spin-frontend", "spin-shogi", "spin-cord", "spin-dle"]
       expect(ALL_GEMS.find(&.gem is name)?.text.en).toBeTruthy()
       expect(ALL_GEMS.find(&.gem is name)?.text.ja).toBeTruthy()
       expect(API_GEMS.find(&.gem is name)?.tag).toBeTruthy()

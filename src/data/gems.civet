@@ -227,6 +227,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
       }
       {
+        gem: "spin-dle"
+        name: "spin-dle"
+        repo: repo "spin-dle"
+        text:
+          en: "The spindle command: runs every process in a Procfile and stops them cleanly, on a laptop or as process 1 in a container."
+          ja: "spindle コマンド。Procfile のプロセスをまとめて起動し、安全に停止。手元でも、コンテナの PID 1 としても動きます。"
+        needs: null
+      }
+      {
         gem: "spin-mail"
         name: "spin-mail"
         repo: repo "spin-mail"

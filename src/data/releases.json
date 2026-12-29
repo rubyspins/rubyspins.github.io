@@ -24,6 +24,11 @@
     "version": "0.1.0",
     "tag": "v0.1.0"
   },
+  "spin-dle": {
+    "repo": "spin-dle",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-esp32": {
     "repo": "spin-esp32",
     "version": "0.2.1",
@@ -36,13 +41,13 @@
   },
   "spin-jobs": {
     "repo": "spin-jobs",
-    "version": "0.3.3",
-    "tag": "v0.3.3"
+    "version": "0.3.4",
+    "tag": "v0.3.4"
   },
   "spin-kick": {
     "repo": "spin-kick",
-    "version": "0.1.1",
-    "tag": "v0.1.1"
+    "version": "0.1.2",
+    "tag": "v0.1.2"
   },
   "spin-lint": {
     "repo": "spin-lint",
