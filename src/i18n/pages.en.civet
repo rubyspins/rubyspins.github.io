@@ -135,14 +135,19 @@ export PAGES_EN :=
             { docKey: "road-getting-started", title: "Getting Started", summary: "Make a small bookstore: a route, a page of books, tests, and a native program you can copy to a server." }
             { docKey: "road-guide", title: "Build a Booking App", summary: "Tables, pages, access rules, and what to do when two people want the last seat." }
             { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road test, and road build." }
+            { docKey: "road-coming-from-sinatra-or-roda", title: "Coming from Sinatra or Roda", summary: "What works the same, what is different by design, and what to use instead of Rack middleware." }
           ]
         }
         {
           title: "Web Framework Core"
           items: [
-            { docKey: "road-api", title: "App API & Routing", summary: "Routes, typed segments, filters, JSON/HTML/form helpers, uploads, CORS, page cache and gzip, the matched route for logs (req.route_pattern), routes and cached pages on the event loop with explicit access checks, and Sinatra/Roda comparison." }
+            { docKey: "road-routing", title: "Routing", summary: "Verbs, :id(int) segments, on/mount scopes, filters, errors, CORS, request IDs, rate limits, on: :loop, and body limits." }
+            { docKey: "road-requests-and-responses", title: "Requests & Responses", summary: "Params, JSON, typed and nested fields, uploads, cookies, files with byte ranges, streaming, forms, flash, and i18n." }
+            { docKey: "road-caching", title: "Caching", summary: "Conditional 304 responses with etag, in-memory static files, gzipped HTML page cache with fragments, and event-loop cached_get." }
+            { docKey: "road-live-pages", title: "Live Pages", summary: "Server-Sent Events, WebSockets, cross-worker broadcasts, and Action Cable." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
             { docKey: "road-authentication", title: "Accounts & Sign-in", summary: "Generate sign-up, sign-in and password pages, close your own pages, and check what matters before deploying." }
+            { docKey: "road-testing", title: "Testing", summary: "Test routes in process on CRuby and Spinel with Road::Testing::Client." }
             { docKey: "road-examples", title: "Example Apps", summary: "Runnable starter, installed-pair, board, and transactional outbox apps." }
           ]
         }
@@ -151,6 +156,7 @@ export PAGES_EN :=
           items: [
             { docKey: "road-deploy-many", title: "Deploying", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
             { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, open-file limits, nio4r on CRuby, nginx SSE buffering, and jobs." }
+            { docKey: "road-workers-and-commands", title: "Workers & Commands", summary: "Periodic jobs with Server#every, standalone Road::Worker loops, and a CLI for your compiled binary." }
             { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
             ...(if gemReleased("spin-dash") then [{ docKey: "road-spin-dash", title: "SpinDash job dashboard", summary: "Use your Road app’s login to let operators inspect jobs and retry or dismiss failures." }] else [])
           ]
@@ -158,6 +164,7 @@ export PAGES_EN :=
         {
           title: "Reference & Internals"
           items: [
+            { docKey: "road-api", title: "App API Reference", summary: "One-line-per-helper quick lookup linking straight to each topic guide." }
             { docKey: "road-contract", title: "The 1.x Runtime Contract", summary: "Exact parity matrix: what is guaranteed on CRuby and native Spinel, checked by which probe." }
             { docKey: "road-benchmarks", title: "Benchmarks", summary: "Measured throughput and memory comparisons against Rails, Sinatra, Hanami, and Roda." }
           ]
@@ -167,7 +174,7 @@ export PAGES_EN :=
         { docKey: "road-cli", title: "Scaffold a CRUD resource", summary: "Use road generate resource with typed columns, migrations, routes, and tests." }
         { docKey: "road-authentication", title: "Add accounts and sign-in", summary: "Use road generate authentication, then require sign-in for the pages you choose." }
         { docKey: "road-deploy-many", title: "Host 10+ native apps on one VPS", summary: "One small binary per service, each with only a few MB of memory." }
-        { docKey: "road-api", title: "Answer cached pages from the event loop", summary: "Skip routing and the thread pool with cached_get and serve_cached, and check access in the lookup." }
+        { docKey: "road-caching", title: "Answer cached pages from the event loop", summary: "Skip routing and the thread pool with cached_get and serve_cached, and check access in the lookup." }
         { docKey: "road-operations", title: "Stream SSE behind nginx", summary: "Configure X-Accel-Buffering and graceful disconnects for Server-Sent Events." }
       ]
   spinoff:
