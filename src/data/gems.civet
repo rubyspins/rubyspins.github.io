@@ -125,6 +125,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-line"
+        name: "spin-line"
+        repo: repo "spin-line"
+        text:
+          en: "Sign people in with LINE, send messages and check webhook signatures on CRuby and Spinel. Unofficial."
+          ja: "CRuby と Spinel で LINE ログイン、メッセージの送信、Webhook の署名検証に対応する非公式 gem。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"
