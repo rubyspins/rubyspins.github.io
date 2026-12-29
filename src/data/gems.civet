@@ -116,6 +116,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-cord"
+        name: "spin-cord"
+        repo: repo "spin-cord"
+        text:
+          en: "Discord bot requests, interaction signatures, OAuth2 sign-in and message splitting on CRuby and Spinel."
+          ja: "Discord ボットの API リクエスト、インタラクションの署名検証、OAuth2 ログイン、長文の分割を CRuby と Spinel で。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"

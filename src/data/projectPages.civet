@@ -34,6 +34,13 @@ REACT_TUTORIAL: CodeSnippetSpec :=
     road spin-up
   """
 
+DISCORD_TUTORIAL: CodeSnippetSpec :=
+  caption: "Terminal"
+  language: "shell"
+  code: """
+    bundle add spin-cord
+  """
+
 export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
   road:
     slug: "road"
@@ -156,6 +163,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         """
       }
       ...(if gemReleased("spin-react") then [REACT_TUTORIAL] else [])
+      ...(if gemReleased("spin-cord") then [DISCORD_TUTORIAL] else [])
     ]
   spinoff:
     slug: "spinoff"
