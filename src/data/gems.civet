@@ -125,6 +125,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-line"
+        name: "spin-line"
+        repo: repo "spin-line"
+        text:
+          en: "Sign people in with LINE, send messages and check webhook signatures on CRuby and Spinel. Unofficial."
+          ja: "CRuby と Spinel で LINE ログイン、メッセージの送信、Webhook の署名検証に対応する非公式 gem。"
+        needs: null
+      }
+      {
         gem: "spin-webpush"
         name: "spin-webpush"
         repo: repo "spin-webpush"
@@ -225,6 +234,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           en: "Mount a job dashboard for SpinJobs or Spin Kick behind your Road app’s login. Inspect queues and retry or dismiss failed jobs."
           ja: "Road アプリのログインで保護された SpinJobs・Spin Kick 用ダッシュボード。キューを確認し、失敗したジョブを再試行または終了できます。"
         needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
+      }
+      {
+        gem: "spin-dle"
+        name: "spin-dle"
+        repo: repo "spin-dle"
+        text:
+          en: "The spindle command: runs every process in a Procfile and stops them cleanly, on a laptop or as process 1 in a container."
+          ja: "spindle コマンド。Procfile のプロセスをまとめて起動し、安全に停止。手元でも、コンテナの PID 1 としても動きます。"
+        needs: null
       }
       {
         gem: "spin-mail"
