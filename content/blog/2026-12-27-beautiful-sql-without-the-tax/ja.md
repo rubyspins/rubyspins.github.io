@@ -54,18 +54,29 @@ Order
 
 ```bars
 同じクエリを 5,000 回。短いほど速い。
-Rails: 0.82 秒
-* Spinoff: 0.26 秒
-* Spinoff（準備済み）: 0.20 秒
+Rails: 0.59 秒
+* Spinoff: 0.23 秒
+* Spinoff（準備済み）: 0.19 秒
 Rust: 0.19 秒
-Rust（準備済み）: 0.14 秒
+Rust（準備済み）: 0.13 秒
 ```
 
-どれも Apple M1 Max で、同じ SQLite 3.55.0 を使っています。Ruby は YJIT を有効にした普通の Ruby 4.0 で、コンパイルはしていません。[ベンチマークはこちら](https://github.com/rubyspins/benchmarks/tree/main/keynote-query)。
+どれも Apple M1 Max で、同じ SQLite 3.55.0 を使っています。Ruby は ZJIT を有効にした普通の Ruby 4.1 で、コンパイルはしていません。[ベンチマークはこちら](https://github.com/rubyspins/benchmarks/tree/main/keynote-query)。
 
-五倍というのは、DHH のスライドの数字です。私たちのデータでは、Rails は Rust の四倍から六倍の時間がかかりました。Spinoff なら、スライドと同じ書き方のままで、Rails の三分の一の時間で済みます。`.query` で一度準備しておけば、Rust と並びます。ただし、Rust もクエリを準備しておくと、まだ Rust のほうが速いです。返ってくるのは、ちゃんとした `Order` オブジェクトです。
+五倍というのは、DHH のスライドの数字です。私たちのデータでは、Rails は Rust の三倍から四倍半の時間がかかりました。Spinoff なら、スライドと同じ書き方のままで、Rails の四割以下の時間で済みます。`.query` で一度準備しておけば、Rust と並びます。ただし、Rust もクエリを準備しておくと、まだ Rust のほうが速いです。返ってくるのは、ちゃんとした `Order` オブジェクトです。
 
 SQLite が探す量が増えるほど、差は縮まります。
+
+クリスマスに Ruby 4.1 が出たので、12 月 29 日にすべて計測し直しました。いちばん速くなったのは Rails です。
+
+```bars
+Rails で同じクエリを 5,000 回。
+Ruby 4.0、YJIT: 0.74 秒
+Ruby 4.1、YJIT: 0.63 秒
+* Ruby 4.1、ZJIT: 0.59 秒
+```
+
+コードを一行も変えずに、時間が二割減りました。Spinoff は 0.25 秒から 0.23 秒で、ほとんど変わりません。速くできる Ruby の処理が、もうあまり残っていなかったからです。
 
 種も仕掛けもありません。Spinoff は一度組み立てた SQL を覚えていて、すぐに捨てるだけのオブジェクトを作りません。
 
