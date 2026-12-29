@@ -49,6 +49,11 @@
     "version": "0.1.2",
     "tag": "v0.1.2"
   },
+  "spin-line": {
+    "repo": "spin-line",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-lint": {
     "repo": "spin-lint",
     "version": "0.2.0",
