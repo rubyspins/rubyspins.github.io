@@ -154,7 +154,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          # Runs the tests on CRuby and natively, then builds one binary
+          # Test both runtimes, then build with gem signatures when available
           bundle exec road test
           bundle exec road build server.rb -o build/bookstore
           build/bookstore migrate && PORT=8080 build/bookstore serve
