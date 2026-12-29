@@ -117,6 +117,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         code: """
           # Checks bundle, runs pending migrations, starts dev server with reload
           road spin-up
+          # Optional background native build checks: road spin-up --check-native
         """
       }
       {

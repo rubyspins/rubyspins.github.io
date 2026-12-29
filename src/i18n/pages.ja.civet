@@ -81,7 +81,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "dev-server"
           title: "開発サーバーを起動する"
-          body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。"
+          body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。--check-native を付けると、CRuby でリクエストを処理しながらバックグラウンドでネイティブビルドを確認できます。"
         }
         {
           id: "resource"

@@ -81,7 +81,7 @@ export PAGES_EN :=
         {
           id: "dev-server"
           title: "Boot the development server"
-          body: "road spin-up checks your bundle, runs pending development migrations, and launches the reloading CRuby dev server."
+          body: "road spin-up checks your bundle, runs pending development migrations, and launches the reloading CRuby dev server. Add --check-native to check native builds in the background while CRuby serves requests."
         }
         {
           id: "resource"
