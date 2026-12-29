@@ -54,18 +54,29 @@ One word is new. `about(90).days.ago` comes from [spin-span](https://github.com/
 
 ```bars
 The same query, 5,000 times. Shorter is better.
-Rails: 0.82 s
-* Spinoff: 0.26 s
-* Spinoff, prepared: 0.20 s
+Rails: 0.59 s
+* Spinoff: 0.23 s
+* Spinoff, prepared: 0.19 s
 Rust: 0.19 s
-Rust, prepared: 0.14 s
+Rust, prepared: 0.13 s
 ```
 
-This is normal Ruby 4.0 with YJIT, nothing compiled, and the same SQLite 3.55.0 for everybody, on an Apple M1 Max. [Run it yourself](https://github.com/rubyspins/benchmarks/tree/main/keynote-query).
+This is normal Ruby 4.1 with ZJIT, nothing compiled, and the same SQLite 3.55.0 for everybody, on an Apple M1 Max. [Run it yourself](https://github.com/rubyspins/benchmarks/tree/main/keynote-query).
 
-The five times is from DHH's slide. On our data, Rails was four to six times behind Rust. Spinoff, written just like on the slide, takes a third of Rails' time. Prepare it once with `.query`, and it keeps up with Rust, until Rust prepares its query too. And you still get real `Order` objects back.
+The five times is from DHH's slide. On our data, Rails was three to four and a half times behind Rust. Spinoff, written just like on the slide, takes less than 40% of Rails' time. Prepare it once with `.query`, and it keeps up with Rust, until Rust prepares its query too. And you still get real `Order` objects back.
 
 The harder SQLite has to search, the closer they all get.
+
+Ruby 4.1 came out on Christmas Day, so on 29 December I measured everything again. It helps Rails most:
+
+```bars
+The same query in Rails, 5,000 times.
+Ruby 4.0, YJIT: 0.74 s
+Ruby 4.1, YJIT: 0.63 s
+* Ruby 4.1, ZJIT: 0.59 s
+```
+
+A fifth less time, and nobody had to change a line. Spinoff hardly moved, from 0.25 to 0.23 s: there was less Ruby left to speed up.
 
 There is no trick. Spinoff remembers the SQL it has already built, and doesn't make objects only to throw them away.
 
