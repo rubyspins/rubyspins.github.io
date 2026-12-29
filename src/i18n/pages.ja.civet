@@ -128,14 +128,19 @@ export PAGES_JA: PagesCopy :=
             { docKey: "road-getting-started", title: "Getting Started", summary: "小さな書店アプリを作ります。ルート、本の一覧ページ、テスト、そしてサーバーにコピーするだけのネイティブプログラムまで。" }
             { docKey: "road-guide", title: "予約アプリを作る", summary: "テーブル、ページ、アクセス制限、そして最後の 1 席を 2 人が同時に予約しようとしたときの対処。" }
             { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / test / build の使い方。" }
+            { docKey: "road-coming-from-sinatra-or-roda", title: "Sinatra・Roda からの移行", summary: "同じように書ける点、設計上異なる点、Rack ミドルウェアの置き換え方。" }
           ]
         }
         {
           title: "Web フレームワーク基礎"
           items: [
-            { docKey: "road-api", title: "App API・ルーティング", summary: "ルート定義、型付きパラメータ、フィルタ、JSON/HTML/フォーム、アップロード、CORS、ページキャッシュと gzip、ログ用の一致ルート（req.route_pattern）、イベントループでのルート実行と、アクセス権を確認して返すページキャッシュ、Sinatra/Roda 比較。" }
+            { docKey: "road-routing", title: "ルーティング", summary: "HTTP メソッド、:id(int)、on/mount、フィルタ、エラー処理、CORS、リクエスト ID、レート制限、on: :loop、ボディ上限。" }
+            { docKey: "road-requests-and-responses", title: "リクエストとレスポンス", summary: "params、JSON、型付き・ネストパラメータ、アップロード、クッキー、バイト範囲付きファイル配信、ストリーミング、フォーム、フラッシュ、i18n。" }
+            { docKey: "road-caching", title: "キャッシュ", summary: "etag による 304 応答、メモリ上の静的ファイル配信、断片再利用つき gzip ページキャッシュ、イベントループ上の cached_get。" }
+            { docKey: "road-live-pages", title: "リアルタイム通信", summary: "Server-Sent Events、WebSocket、ワーカー間ブロードキャスト、Action Cable。" }
             { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名付きクッキーの更新と旧形式の受け入れ期限、固定有効期限付きの SQLite セッション、ログイン時のローテーション、失効、CSRF 対策。" }
             { docKey: "road-authentication", title: "アカウントとログイン", summary: "登録・ログイン・パスワード変更ページの生成、自分のページの保護、デプロイ前の確認事項。" }
+            { docKey: "road-testing", title: "テスト", summary: "Road::Testing::Client を使って CRuby と Spinel でインプロセスにルートをテストする方法。" }
             { docKey: "road-examples", title: "サンプルアプリ集", summary: "スターター、installed ペア、掲示板 PoC、トランザクション Outbox の実装例。" }
           ]
         }
@@ -144,6 +149,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-deploy-many", title: "デプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
             { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、オープンファイル数の上限、CRuby での nio4r、nginx の SSE バッファ設定。" }
+            { docKey: "road-workers-and-commands", title: "ワーカーとバイナリのコマンド", summary: "Server#every による定期ジョブ、独立した Road::Worker ループ、コンパイル済みバイナリ用の Road::CLI。" }
             { docKey: "road-outbox", title: "トランザクション Outbox", summary: "データ更新と同じ SQLite トランザクションに非同期ジョブを記録し、リトライ付きで配送。" }
             ...(if gemReleased("spin-dash") then [{ docKey: "road-spin-dash", title: "SpinDash ジョブダッシュボード", summary: "Road アプリのログインで保護し、運用担当者がジョブを確認して失敗したジョブを再試行または終了できるようにします。" }] else [])
           ]
@@ -151,6 +157,7 @@ export PAGES_JA: PagesCopy :=
         {
           title: "リファレンスと設計"
           items: [
+            { docKey: "road-api", title: "App API リファレンス", summary: "各ヘルパーを 1 行でまとめた早見表と、各トピックガイドへのリンク集。" }
             { docKey: "road-contract", title: "1.x ランタイム契約", summary: "CRuby とネイティブ Spinel で何が保証され、どのプローブが検証しているかの一覧。" }
             { docKey: "road-benchmarks", title: "ベンチマーク", summary: "Rails・Sinatra・Hanami・Roda とのスループットおよびメモリ計測比較。" }
           ]
@@ -160,7 +167,7 @@ export PAGES_JA: PagesCopy :=
         { docKey: "road-cli", title: "CRUD リソースを一括生成したい", summary: "road generate resource でマイグレーション・モデル・ルート・テストを同時生成。" }
         { docKey: "road-authentication", title: "アカウントとログインを追加したい", summary: "road generate authentication で生成し、ログインが必要なページを指定。" }
         { docKey: "road-deploy-many", title: "1 台の VPS で複数アプリを動かしたい", summary: "サービスごとに小さなバイナリを一つ。メモリはそれぞれ数 MB だけ。" }
-        { docKey: "road-api", title: "キャッシュ済みページをイベントループで返したい", summary: "cached_get と serve_cached でルーティングとスレッドプールを省き、アクセス権は lookup 内で確認する。" }
+        { docKey: "road-caching", title: "キャッシュ済みページをイベントループで返したい", summary: "cached_get と serve_cached でルーティングとスレッドプールを省き、アクセス権は lookup 内で確認する。" }
         { docKey: "road-operations", title: "nginx 配下で SSE を安定配信したい", summary: "X-Accel-Buffering と切断ハンドリングの設定ポイント。" }
       ]
   spinoff:
