@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# bin/merge-sync PR: merges the release sync PR, whose branch is checked out, once its checks pass.
+# A gem released while they run makes them fail, so then it syncs again and waits again, three
+# rounds at most. With nothing new on RubyGems the failure is real: the PR stays open.
+set -euo pipefail
+pr=$1
+rounds=3
+pause=${SYNC_PAUSE:-10}
+report=$(mktemp)
+trap 'rm -f "$report"' EXIT
+
+# Just after a push, GitHub can still show the last commit's checks, or none.
+wait_for_checks() {
+  local head
+  head=$(git rev-parse HEAD)
+  for _ in $(seq 30); do
+    if [ "$(gh pr view "$pr" --json headRefOid -q .headRefOid)" = "$head" ] &&
+      [ "$(gh pr checks "$pr" --json name -q length 2> /dev/null || echo 0)" -gt 0 ]; then
+      return
+    fi
+    sleep "$pause"
+  done
+  echo "No checks started for $head." >&2
+  exit 1
+}
+
+for round in $(seq "$rounds"); do
+  wait_for_checks
+  if gh pr checks "$pr" --watch --fail-fast; then
+    gh pr merge "$pr" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)" \
+      --subject "chore: Sync gem releases" --body ""
+    exit
+  fi
+  [ "$round" -lt "$rounds" ] || break
+  node scripts/sync_releases.mjs --report "$report"
+  if git diff --quiet; then
+    echo "The checks failed, and no gem was released since: the PR needs a fix." >&2
+    exit 1
+  fi
+  echo "A gem was released while the checks ran: syncing again."
+  git commit -am "chore: Sync gem releases"
+  git push origin HEAD
+  gh pr comment "$pr" --body-file "$report"
+done
+echo "The checks failed $rounds times: the next sync goes on from here." >&2
+exit 1
