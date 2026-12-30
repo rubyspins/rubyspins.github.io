@@ -116,6 +116,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-totp"
+        name: "spin-totp"
+        repo: repo "spin-totp"
+        text:
+          en: "Two-factor TOTP codes (RFC 6238) on CRuby and Spinel: secrets, constant-time verification that returns the matched step to prevent reuse, and otpauth:// URIs."
+          ja: "CRuby と Spinel 向けの二要素認証 TOTP（RFC 6238）。シークレット生成、再利用を防ぐため一致したステップを返す定数時間検証、otpauth:// URI の作成に対応。"
+        needs: null
+      }
+      {
         gem: "spin-cord"
         name: "spin-cord"
         repo: repo "spin-cord"
@@ -213,8 +222,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-jobs"
         repo: repo "spin-jobs"
         text:
-          en: "Background jobs in SQLite or PostgreSQL that commit in the same transaction as your data, with bounded worker drain passes."
-          ja: "SQLite または PostgreSQL で、データと同じトランザクションでコミットされるバックグラウンドジョブ。上限付きのワーカー定期実行にも対応。"
+          en: "Background jobs in SQLite or PostgreSQL that commit with your data. Workers use the queue index to find due jobs and can drain them in bounded passes."
+          ja: "SQLite または PostgreSQL で、データと同じトランザクションでコミットされるバックグラウンドジョブ。ワーカーはインデックスで実行時刻に達したジョブを探し、処理件数に上限を設けられます。"
         needs: NEEDS_SPINOFF
       }
       {
