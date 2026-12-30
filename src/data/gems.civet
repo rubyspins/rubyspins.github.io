@@ -314,6 +314,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-trap"
+        name: "spin-trap"
+        repo: repo "spin-trap"
+        text:
+          en: "Fake HTTP responses in tests, and block real requests. A CRuby and Spinel replacement for webmock over Net::HTTP."
+          ja: "テストで HTTP レスポンスを差し替え、実際の通信を遮断する gem。CRuby と Spinel で Net::HTTP に対応する webmock 代替。"
+        needs: null
+      }
+      {
         gem: "spin-lint"
         name: "spin-lint"
         repo: repo "spin-lint"
