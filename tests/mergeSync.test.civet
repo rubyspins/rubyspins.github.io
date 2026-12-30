@@ -1,0 +1,98 @@
+# bin/merge-sync on a real git repository, with stand-ins for gh and for the RubyGems sync.
+{ execFileSync, spawnSync } from node:child_process
+{ existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from node:fs
+{ tmpdir } from node:os
+{ join, resolve } from node:path
+{ afterEach, beforeEach, describe, expect, it } from vitest
+
+SCRIPT := resolve "bin/merge-sync"
+
+# `checks` holds one result per round. `stale` makes GitHub show the last commit once after a push.
+GH := """
+  #!/usr/bin/env bash
+  echo "$1 $2" >> "$STATE/calls"
+  case "$1 $2" in
+    "pr view")
+      if [ -e "$STATE/stale" ]; then rm "$STATE/stale"; echo old; else git ls-remote origin sync | cut -f1; fi ;;
+    "pr checks")
+      case "$*" in *--json*) echo 1; exit ;; esac
+      [ ! -e "$STATE/stale" ] || exit 1
+      result=$(head -1 "$STATE/checks")
+      sed 1d "$STATE/checks" > "$STATE/rest" && mv "$STATE/rest" "$STATE/checks"
+      [ "$result" = pass ] ;;
+    "pr merge") echo "$*" > "$STATE/merged" ;;
+  esac
+"""
+# Each line of `releases` is a version that RubyGems gets while a round of checks runs.
+SYNC := """
+  #!/usr/bin/env bash
+  echo "report" > "$3"
+  [ -s "$STATE/releases" ] || exit 0
+  head -1 "$STATE/releases" > releases.json
+  sed 1d "$STATE/releases" > "$STATE/rest" && mv "$STATE/rest" "$STATE/releases"
+"""
+
+describe "bin/merge-sync", =>
+  root = ""
+  state = ""
+  work = ""
+
+  git = (...args: string[]) =>
+    execFileSync("git", args, { cwd: work, encoding: "utf8", stdio: "pipe" }).trim()
+
+  lines = (name: string) =>
+    path = join state, name
+    if existsSync path then readFileSync(path, "utf8").split("\n").filter(Boolean) else []
+
+  sync = (checks: string[], releases: string[]) =>
+    writeFileSync join(state, "checks"), checks.map((c) => `${c}\n`).join ""
+    writeFileSync join(state, "releases"), releases.map((r) => `${r}\n`).join ""
+    env = { ...process.env, STATE: state, SYNC_PAUSE: "0", PATH: `${join root, "bin"}:${process.env.PATH}` }
+    spawnSync "bash", [SCRIPT, "7"], { cwd: work, env, encoding: "utf8" }
+
+  beforeEach =>
+    root = mkdtempSync join tmpdir(), "merge-sync-"
+    state = join root, "state"
+    work = join root, "work"
+    for dir of [state, work, join(root, "bin")]
+      mkdirSync dir
+    writeFileSync join(root, "bin/gh"), GH, { mode: 0o755 }
+    writeFileSync join(root, "bin/node"), SYNC, { mode: 0o755 }
+    git "init", "-q", "-b", "sync"
+    git "config", "user.name", "Test"
+    git "config", "user.email", "test@example.com"
+    git "config", "commit.gpgsign", "false"
+    git "init", "-q", "--bare", join(root, "origin.git")
+    git "remote", "add", "origin", join(root, "origin.git")
+    writeFileSync join(work, "releases.json"), "1.0.0\n"
+    git "add", "."
+    git "commit", "-qm", "first"
+    git "push", "-q", "origin", "sync"
+
+  afterEach =>
+    rmSync root, { recursive: yes, force: yes }
+
+  it "merges the commit whose checks passed", =>
+    expect(sync(["pass"], []).status).toBe 0
+    expect(lines("merged")[0]).toContain `--match-head-commit ${git "rev-parse", "HEAD"}`
+    expect(git "rev-list", "--count", "HEAD").toBe "1"
+
+  it "adds a gem released while the checks ran, then merges", =>
+    writeFileSync join(state, "stale"), ""
+    expect(sync(["fail", "pass"], ["1.1.0"]).status).toBe 0
+    expect(git "show", "origin/sync:releases.json").toBe "1.1.0"
+    expect(lines("merged")[0]).toContain git "rev-parse", "origin/sync"
+    expect(lines("calls")).toContain "pr comment"
+
+  it "leaves the PR open when the checks fail with nothing new released", =>
+    result = sync ["fail", "pass"], []
+    expect(result.status).toBe 1
+    expect(result.stderr).toContain "the PR needs a fix"
+    expect(lines "merged").toEqual []
+
+  it "stops after three rounds", =>
+    result = sync ["fail", "fail", "fail", "pass"], ["1.1.0", "1.2.0", "1.3.0"]
+    expect(result.status).toBe 1
+    expect(result.stderr).toContain "failed 3 times"
+    expect(lines "merged").toEqual []
+    expect(git "show", "origin/sync:releases.json").toBe "1.2.0"
