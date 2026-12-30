@@ -61,6 +61,10 @@ export EN :=
   performance:
     title: "Strength in numbers."
     lead: "One chat app. Ten versions. Ruby, Rust and C."
+    suitesLabel: "Choose benchmark"
+    suites:
+      campfire: "Campfire (web)"
+      clockwork: "Clockwork Bloom (game loop)"
     metricsLabel: "What to compare"
     metrics:
       room:
@@ -96,6 +100,20 @@ export EN :=
     methodologyTitle: "How we measured"
     methodologyBody: "Campfire is the open-source chat app from 37signals. We ran their own test harness, with small additions, on a Vultr server with 8 vCPUs: four for the app, four for the load. Medians of six rounds in two passes, with every response checked. Rust and C are 37signals' ports. The other Ruby ports are by the community, and we tuned our own for this app. These are whole apps, not languages. Measured on 23 December 2026 with Road 0.12."
     link: "Code and full results"
+    clockwork:
+      lead: "One Ruby bullet hell replay. Five runtimes. CRuby, YJIT, ZJIT and Spinel."
+      caption: "Headless frames per second"
+      unit: "FPS"
+      better: "higher is better"
+      note: "Same 4,196-frame victory replay on every runtime: Spinel runs 29.4×–29.6× faster than CRuby, 4.4× faster than YJIT and 2.6× faster than Ruby 4.1 ZJIT."
+      methodologyBody: "Clockwork Bloom is a SpinTop bullet hell boss fight driven through SpinTop::Loop with integer subpixel math. Each frame runs gameplay updates and builds the draw command list without windowing, GPU rendering or audio. Replay checksums are verified separately before timing. Median FPS across five full replays after one in-process warmup on an Apple M1 Max (macOS 15, Ruby 4.1, rubyspins/spinel d0ddee02ac and matz/spinel 3789bc7b0d) on 30 December 2026."
+      link: "Benchmark code and replay"
+      runtimes:
+        upstream: "matz/spinel"
+        fork: "rubyspins/spinel"
+        zjit: "Ruby 4.1 ZJIT"
+        yjit: "Ruby 4.1 YJIT"
+        off: "Ruby 4.1 JIT off"
     languages:
       ruby: "Ruby"
       rust: "Rust"
