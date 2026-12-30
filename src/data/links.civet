@@ -55,6 +55,7 @@ export LINKS :=
     security: `${SPINOFF_REPO}/security`
     ci: `${SPINOFF_REPO}/actions`
   benchmarks: `https://github.com/${REPO_ORG}/benchmarks`
+  spinTopBenchmarks: `https://github.com/${REPO_ORG}/spin-top/blob/main/bench/README.md`
   ecosystem:
     gemTemplate: "https://github.com/rubyspins/spin-gem-template"
     spinel: "https://github.com/matz/spinel"
@@ -109,6 +110,7 @@ export function allExternalUrls(): string[]
     LINKS.spinoff.issues
     LINKS.spinoff.security
     LINKS.benchmarks
+    LINKS.spinTopBenchmarks
     LINKS.ecosystem.spinel
     LINKS.ecosystem.gemTemplate
     LINKS.ecosystem.spinelLibraryGuide

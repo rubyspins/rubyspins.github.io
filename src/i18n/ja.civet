@@ -62,6 +62,10 @@ export JA: SiteCopy :=
   performance:
     title: "数字が語る強さ。"
     lead: "1 つのチャットアプリ。10 通りの実装。Ruby、Rust、C。"
+    suitesLabel: "ベンチマークを選ぶ"
+    suites:
+      campfire: "Campfire（Web）"
+      clockwork: "Clockwork Bloom（ゲームループ）"
     metricsLabel: "比較する項目"
     metrics:
       room:
@@ -97,6 +101,20 @@ export JA: SiteCopy :=
     methodologyTitle: "計測方法"
     methodologyBody: "Campfire は 37signals のオープンソースのチャットアプリです。8 vCPU の Vultr サーバーで、同社のテストハーネスに小さな追加をして計測しました。アプリと負荷生成に 4 vCPU ずつ割り当てています。2 回に分けた計 6 ラウンドの中央値で、すべての応答を検証しています。Rust 版と C 版は 37signals による移植です。他の Ruby 版はコミュニティによる移植で、Road 版は私たちがこのアプリ向けに調整しました。言語ではなくアプリ全体の比較です。2026 年 12 月 23 日、Road 0.12 で計測しました。"
     link: "コードと全結果"
+    clockwork:
+      lead: "1 本の Ruby 弾幕リプレイ。5 つのランタイム。CRuby、YJIT、ZJIT、Spinel。"
+      caption: "ヘッドレス FPS（フレーム/秒）"
+      unit: "FPS"
+      better: "高いほど高速"
+      note: "全ランタイムで同一の 4,196 フレーム勝利リプレイを再生。Spinel は CRuby の 29.4〜29.6 倍、YJIT の 4.4 倍、Ruby 4.1 ZJIT の 2.6 倍の速度です。"
+      methodologyBody: "Clockwork Bloom は整数サブピクセル演算で動く SpinTop の弾幕ボス戦です。SpinTop::Loop で各フレームのゲーム更新と描画コマンド生成を行い、ウィンドウ表示・GPU 描画・音声出力は除いています。リプレイのチェックサム検証は計測とは別に実行し、同一プロセスで 1 回ウォームアップした後に 5 回完走した中央値を記録しました。2026 年 12 月 30 日、Apple M1 Max（macOS 15、Ruby 4.1、rubyspins/spinel d0ddee02ac、matz/spinel 3789bc7b0d）で計測しました。"
+      link: "ベンチマークのコードとリプレイ"
+      runtimes:
+        upstream: "matz/spinel"
+        fork: "rubyspins/spinel"
+        zjit: "Ruby 4.1 ZJIT"
+        yjit: "Ruby 4.1 YJIT"
+        off: "Ruby 4.1 JIT なし"
     languages:
       ruby: "Ruby"
       rust: "Rust"
