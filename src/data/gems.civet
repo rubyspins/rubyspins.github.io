@@ -332,6 +332,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-fake"
+        name: "spin-fake"
+        repo: repo "spin-fake"
+        text:
+          en: "Generate deterministic synthetic test data (names, emails, URLs, text, UUIDs, numbers, and dates) — a CRuby and Spinel replacement for faker."
+          ja: "名前・メール・URL・文章・UUID・数値・日付の決定的なテストデータを生成。CRuby と Spinel で動く faker 代替。"
+        needs: null
+      }
+      {
         gem: "spin-lint"
         name: "spin-lint"
         repo: repo "spin-lint"
