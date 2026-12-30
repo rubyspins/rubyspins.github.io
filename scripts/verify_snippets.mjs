@@ -100,6 +100,7 @@ const spinoffTag = spinoffTagMatch[1]
 
 console.log(`Extracted identical EN/JA hero snippets (Spin Road ${roadTag}, Spinoff ${spinoffTag}).`)
 
+const projectSnippets = {}
 const projectRubySnippets = [
   { enFile: "spin-road/index.html", jaFile: "ja/spin-road/index.html", id: "road-quickstart" },
   { enFile: "spin-road/start/index.html", jaFile: "ja/spin-road/start/index.html", id: "road-routes" },
@@ -120,6 +121,7 @@ for (const item of projectRubySnippets) {
     input: `${enSnip.code}\n`,
     stdio: ["pipe", "ignore", "pipe"],
   })
+  projectSnippets[item.id] = enSnip.code
 }
 console.log(`Verified EN/JA parity and Ruby syntax (ruby -c) for ${projectRubySnippets.length} project page snippets.`)
 
@@ -230,6 +232,26 @@ require "road/server"
 Road::Server.from_env(App.handler).run
 `
 
+const CHAT_SERVER_RB = `require_relative "road_quickstart"
+require "road/server"
+
+Road::Server.from_env(Chat.handler).run
+`
+
+// Both queries of the Quick Start must find the book it creates, and its rule must refuse a free one.
+const CHECK_SPINOFF_QUICKSTART_RB = `rows = eval(File.read("spinoff_quickstart.rb"), TOPLEVEL_BINDING, "spinoff_quickstart.rb")
+expected = [{"id" => 1, "title" => "Botchan", "price" => 120}]
+raise "Dataset query answered #{rows.inspect}" unless rows == expected
+models = Book.where(price: 100..).order(price: :desc).limit(10).all.map { |book| book.to_h.transform_keys(&:to_s) }
+raise "Model query answered #{models.inspect}" unless models == expected
+begin
+  Book.create(title: "Free", price: 0)
+  raise "A price of 0 was accepted"
+rescue Spinoff::ValidationFailed
+  puts "Spinoff Quick Start OK: model query, dataset query, validation"
+end
+`
+
 // Reads the event stream until it holds the text, or fails after 5 seconds.
 async function readUntil(reader, text) {
   const decoder = new TextDecoder()
@@ -282,12 +304,33 @@ async function checkApp(name, base) {
   console.log(`${name} homepage app.rb + db.rb OK: queries, payment, live event, 404, rate limit`)
 }
 
+async function checkChat(name, base) {
+  const say = (message) =>
+    fetch(`${base}/rooms/7/messages`, { method: "POST", body: new URLSearchParams({ message }) })
+
+  const abort = new AbortController()
+  const live = await fetch(`${base}/rooms/7/live`, { signal: abort.signal })
+  const sent = await say("Hi")
+  const body = await sent.text()
+  assert(sent.status === 201 && body === '{"room":7,"message":"Hi"}', `${name} message: ${sent.status} ${body}`)
+  const events = await readUntil(live.body.getReader(), "data: Hi")
+  assert(events.includes("event: message"), `${name} live message: ${events}`)
+  abort.abort()
+  const empty = await say(" ")
+  assert(empty.status === 422, `${name} empty message: ${empty.status}`)
+
+  console.log(`${name} Road Quick Start OK: message, live event, empty message refused`)
+}
+
 const workDir = mkdtempSync(join(tmpdir(), "rubyspins-snippets-"))
 let server = null
 
-// Serves the snippets from a fresh database, checks them and stops the server.
-async function serveAndCheck(name, command, args) {
-  execFileSync("bundle", ["exec", "ruby", "prepare_db.rb"], { cwd: workDir, stdio: "inherit" })
+function runRuby(file) {
+  execFileSync("bundle", ["exec", "ruby", file], { cwd: workDir, stdio: "inherit" })
+}
+
+// Starts a server, waits until it answers, checks it and stops it.
+async function serveAndCheck(name, command, args, check) {
   const port = await findFreePort()
   const base = `http://127.0.0.1:${port}`
   server = spawn(command, args, {
@@ -300,8 +343,8 @@ async function serveAndCheck(name, command, args) {
     stderr += chunk.toString()
   })
   try {
-    await waitForHttp(`${base}/top-countries`)
-    await checkApp(name, base)
+    await waitForHttp(`${base}/`)
+    await check(name, base)
   } catch (error) {
     throw new Error(`${error.message}\n${stderr}`, { cause: error })
   } finally {
@@ -333,7 +376,17 @@ try {
   writeFileSync(join(workDir, "prepare_db.rb"), PREPARE_DB_RB)
   writeFileSync(join(workDir, "server.rb"), SERVER_RB)
 
-  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"])
+  runRuby("prepare_db.rb")
+  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"], checkApp)
+
+  writeFileSync(join(workDir, "road_quickstart.rb"), `${projectSnippets["road-quickstart"]}\n`)
+  writeFileSync(join(workDir, "chat_server.rb"), CHAT_SERVER_RB)
+  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "chat_server.rb"], checkChat)
+
+  rmSync(join(workDir, "app.sqlite3"))
+  writeFileSync(join(workDir, "spinoff_quickstart.rb"), `${projectSnippets["spinoff-quickstart"]}\n`)
+  writeFileSync(join(workDir, "check_spinoff_quickstart.rb"), CHECK_SPINOFF_QUICKSTART_RB)
+  runRuby("check_spinoff_quickstart.rb")
 
   // The same server.rb, compiled with the Spinel that Road pins
   let spinelRoot = process.env.SPINEL_ROOT || ""
@@ -355,7 +408,8 @@ try {
       stdio: "inherit",
     })
 
-    await serveAndCheck("Spinel native", join(workDir, "build/snippet_app"), [])
+    runRuby("prepare_db.rb")
+    await serveAndCheck("Spinel native", join(workDir, "build/snippet_app"), [], checkApp)
   } else {
     if (process.env.REQUIRE_SPINEL === "1") {
       throw new Error("REQUIRE_SPINEL=1 was set, but SPINEL_ROOT was not found.")
