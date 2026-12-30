@@ -314,7 +314,7 @@ async function checkChat(name, base) {
   const body = await sent.text()
   assert(sent.status === 201 && body === '{"room":7,"message":"Hi"}', `${name} message: ${sent.status} ${body}`)
   const events = await readUntil(live.body.getReader(), "data: Hi")
-  assert(events.includes("event: message"), `${name} live message: ${events}`)
+  assert(events.includes("event: chat"), `${name} live message: ${events}`)
   abort.abort()
   const empty = await say(" ")
   assert(empty.status === 422, `${name} empty message: ${empty.status}`)

@@ -83,9 +83,9 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
             post "messages" do |id|
               rate_limit "chat", to: 10, within: 60
               message = params["message"].to_s.strip
-              halt 422, { error: "Say something" } if message.empty?
+              halt 422, { error: "Say hello" } if message.empty?
 
-              Road.broadcast "room:#{id}", message, event: "message"
+              Road.broadcast "room:#{id}", message, event: "chat"
               status 201
               { room: id, message: message }
             end

@@ -14,7 +14,7 @@ export ROAD_HERO_EXAMPLE := """
       end
 
       get "live" do
-        events { |stream| stream.subscribe "orders" }
+        events { |stream| stream.subscribe "sales" }
       end
 
       post ":id(int)/pay" do |id|
@@ -22,7 +22,7 @@ export ROAD_HERO_EXAMPLE := """
         order = Order[id] or not_found!
         order.update(status: "paid")
 
-        Road.broadcast "orders", id.to_s, event: "paid"
+        Road.broadcast "sales", id.to_s, event: "paid"
         { id: id, status: order.status }
       end
     end
