@@ -323,6 +323,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-mill"
+        name: "spin-mill"
+        repo: repo "spin-mill"
+        text:
+          en: "Build test records with explicit factories, sequences, traits, and associations — a CRuby and Spinel replacement for factory_bot."
+          ja: "明示的なファクトリ、シーケンス、トレイト、関連でテスト用レコードを生成。CRuby と Spinel で動く factory_bot 代替。"
+        needs: null
+      }
+      {
         gem: "spin-lint"
         name: "spin-lint"
         repo: repo "spin-lint"
