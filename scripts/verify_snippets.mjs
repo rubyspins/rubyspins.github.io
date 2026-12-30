@@ -103,8 +103,10 @@ console.log(`Extracted identical EN/JA hero snippets (Spin Road ${roadTag}, Spin
 const projectSnippets = {}
 const projectRubySnippets = [
   { enFile: "spin-road/index.html", jaFile: "ja/spin-road/index.html", id: "road-quickstart" },
+  { enFile: "spin-road/index.html", jaFile: "ja/spin-road/index.html", id: "road-example" },
   { enFile: "spin-road/start/index.html", jaFile: "ja/spin-road/start/index.html", id: "road-routes" },
   { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-quickstart" },
+  { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-example" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-migrations" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-datasets" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-transactions" },
@@ -150,7 +152,7 @@ if (!isRepoReachable(roadGitUrl) || !isRepoReachable(spinoffGitUrl)) {
 
 const spinSpan = JSON.parse(readFileSync(join(ROOT, "src/data/releases.json"), "utf8"))["spin-span"]
 
-// The homepage leaves this file out: db.rb loads it with require_relative "models".
+// The site leaves this file out: both db.rb files load it with require_relative "models".
 const MODELS_RB = `require "spinoff/model"
 
 DB = Spinoff.sqlite("app.sqlite3")
@@ -225,8 +227,8 @@ pen = Product.create(category: "Pens")
 end
 `
 
-const SERVER_RB = `require_relative "db"
-require_relative "app"
+const serverRb = (db, app) => `require_relative "${db}"
+require_relative "${app}"
 require "road/server"
 
 Road::Server.from_env(App.handler).run
@@ -267,41 +269,64 @@ async function readUntil(reader, text) {
   return seen
 }
 
-async function checkApp(name, base) {
-  const call = async (method, path) => {
-    const res = await fetch(`${base}${path}`, { method })
-    const body = await res.text()
-    return { status: res.status, body, json: body ? JSON.parse(body) : null }
-  }
+// Runs each half of the homepage's db.rb and compares the ids it finds.
+const CHECK_HERO_DB_RB = `setup, active_record, sequel = File.read("db.rb").split(/^# Like .*$/)
+eval(setup, TOPLEVEL_BINDING, File.expand_path("db.rb"))
+ids = eval(active_record, TOPLEVEL_BINDING).map(&:id)
+raise "ActiveRecord style found #{ids.inspect}" unless ids.sort == [1, 2, 4, 5] && ids.last == 4
+ids = eval(sequel, TOPLEVEL_BINDING).map { |row| row["id"] }
+raise "Sequel style found #{ids.inspect}" unless ids == [3, 1]
+puts "CRuby homepage db.rb OK: both queries"
+`
+
+async function call(base, method, path) {
+  const res = await fetch(`${base}${path}`, { method })
+  const body = await res.text()
+  return { status: res.status, body, json: body ? JSON.parse(body) : null }
+}
+
+// Pays for order 2 while listening to /orders/live, as both app.rb files allow.
+async function checkLivePayment(name, base) {
+  const abort = new AbortController()
+  const live = await fetch(`${base}/orders/live`, { signal: abort.signal })
+  assert(live.headers.get("content-type")?.startsWith("text/event-stream"), `${name} /orders/live is not an event stream`)
+  const paid = await call(base, "POST", "/orders/2/pay")
+  assert(paid.status === 200 && paid.body === '{"id":2,"status":"paid"}', `${name} pay: ${paid.status} ${paid.body}`)
+  const events = await readUntil(live.body.getReader(), "data: 2")
+  assert(events.includes("event: paid"), `${name} live event: ${events}`)
+  abort.abort()
+}
+
+async function checkHero(name, base) {
+  await checkLivePayment(name, base)
+  const missing = await fetch(`${base}/orders/999/pay`, { method: "POST" })
+  assert(missing.status === 404, `${name} missing order: ${missing.status}`)
+  console.log(`${name} homepage app.rb + db.rb OK: payment, live event, 404`)
+}
+
+async function checkShop(name, base) {
   const orderIds = async () => {
-    const res = await call("GET", "/orders")
+    const res = await call(base, "GET", "/orders")
     assert(res.status === 200, `${name} GET /orders: ${res.status} ${res.body}`)
     return res.json.map((order) => order.id).join()
   }
 
   assert((await orderIds()) === "1", `${name} GET /orders should list only order 1`)
 
-  const top = await call("GET", "/top-countries")
+  const top = await call(base, "GET", "/top-countries")
   const expectedTop = '[{"country":"JP","revenue":300},{"country":"DK","revenue":120}]'
   assert(top.status === 200 && top.body === expectedTop, `${name} GET /top-countries: ${top.status} ${top.body}`)
 
-  const abort = new AbortController()
-  const live = await fetch(`${base}/orders/live`, { signal: abort.signal })
-  assert(live.headers.get("content-type")?.startsWith("text/event-stream"), `${name} /orders/live is not an event stream`)
-  const paid = await call("POST", "/orders/2/pay")
-  assert(paid.status === 200 && paid.body === '{"id":2,"status":"paid"}', `${name} pay: ${paid.status} ${paid.body}`)
-  const events = await readUntil(live.body.getReader(), "data: 2")
-  assert(events.includes("event: paid"), `${name} live event: ${events}`)
-  abort.abort()
+  await checkLivePayment(name, base)
   assert((await orderIds()) === "2,1", `${name} GET /orders should list the newly paid order first`)
 
-  const missing = await call("POST", "/orders/999/pay")
+  const missing = await call(base, "POST", "/orders/999/pay")
   assert(missing.status === 404 && missing.json.error === "not_found", `${name} missing order: ${missing.status} ${missing.body}`)
-  for (let i = 0; i < 8; i++) assert((await call("POST", "/orders/2/pay")).status === 200, `${name} pay ${i + 3} of 10 was refused`)
+  for (let i = 0; i < 8; i++) assert((await call(base, "POST", "/orders/2/pay")).status === 200, `${name} pay ${i + 3} of 10 was refused`)
   const limited = await fetch(`${base}/orders/2/pay`, { method: "POST" })
   assert(limited.status === 429 && limited.headers.has("retry-after"), `${name} 11th pay: ${limited.status}`)
 
-  console.log(`${name} homepage app.rb + db.rb OK: queries, payment, live event, 404, rate limit`)
+  console.log(`${name} bookshop example OK: queries, payment, live event, 404, rate limit`)
 }
 
 async function checkChat(name, base) {
@@ -374,10 +399,17 @@ try {
 
   writeFileSync(join(workDir, "models.rb"), MODELS_RB)
   writeFileSync(join(workDir, "prepare_db.rb"), PREPARE_DB_RB)
-  writeFileSync(join(workDir, "server.rb"), SERVER_RB)
+  writeFileSync(join(workDir, "check_hero_db.rb"), CHECK_HERO_DB_RB)
+  writeFileSync(join(workDir, "shop_db.rb"), `${projectSnippets["spinoff-example"]}\n`)
+  writeFileSync(join(workDir, "shop_app.rb"), `${projectSnippets["road-example"]}\n`)
+  writeFileSync(join(workDir, "server.rb"), serverRb("db", "app"))
+  writeFileSync(join(workDir, "shop_server.rb"), serverRb("shop_db", "shop_app"))
 
   runRuby("prepare_db.rb")
-  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"], checkApp)
+  runRuby("check_hero_db.rb")
+  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"], checkHero)
+  runRuby("prepare_db.rb")
+  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "shop_server.rb"], checkShop)
 
   writeFileSync(join(workDir, "road_quickstart.rb"), `${projectSnippets["road-quickstart"]}\n`)
   writeFileSync(join(workDir, "chat_server.rb"), CHAT_SERVER_RB)
@@ -388,7 +420,7 @@ try {
   writeFileSync(join(workDir, "check_spinoff_quickstart.rb"), CHECK_SPINOFF_QUICKSTART_RB)
   runRuby("check_spinoff_quickstart.rb")
 
-  // The same server.rb, compiled with the Spinel that Road pins
+  // The same two servers, compiled with the Spinel that Road pins
   let spinelRoot = process.env.SPINEL_ROOT || ""
   if (!spinelRoot) {
     const roadSpinel = execFileSync("bundle", ["exec", "ruby", "-rroad", "-e", "print Road::SPINEL"], {
@@ -401,15 +433,16 @@ try {
   }
 
   if (spinelRoot && existsSync(spinelRoot)) {
-    console.log(`Building native Spinel binary using SPINEL_ROOT=${spinelRoot}...`)
-    execFileSync("bundle", ["exec", "road-build", "server.rb", "--gem", "spin-span", "-o", "build/snippet_app"], {
-      cwd: workDir,
-      env: { ...process.env, SPINEL_ROOT: spinelRoot },
-      stdio: "inherit",
-    })
-
-    runRuby("prepare_db.rb")
-    await serveAndCheck("Spinel native", join(workDir, "build/snippet_app"), [], checkApp)
+    for (const [entry, check] of [["server", checkHero], ["shop_server", checkShop]]) {
+      console.log(`Building ${entry}.rb natively using SPINEL_ROOT=${spinelRoot}...`)
+      execFileSync("bundle", ["exec", "road-build", `${entry}.rb`, "--gem", "spin-span", "-o", `build/${entry}`], {
+        cwd: workDir,
+        env: { ...process.env, SPINEL_ROOT: spinelRoot },
+        stdio: "inherit",
+      })
+      runRuby("prepare_db.rb")
+      await serveAndCheck("Spinel native", join(workDir, `build/${entry}`), [], check)
+    }
   } else {
     if (process.env.REQUIRE_SPINEL === "1") {
       throw new Error("REQUIRE_SPINEL=1 was set, but SPINEL_ROOT was not found.")

@@ -96,6 +96,19 @@ export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
             copy=props.copy
           >
 
+    <section #example .{s.band}>
+      <div .container>
+        <h2 .section-title>{project().overview.exampleTitle}
+        <p .section-lead>{project().overview.exampleLead}
+        <CodeBlock
+          code=spec().exampleCode.code
+          caption=spec().exampleCode.caption
+          language=spec().exampleCode.language
+          badge=project().name
+          snippetId=`${props.slug}-example`
+          copy=props.copy
+        >
+
     <section #features .{s.band}>
       <div .container>
         <h2 .section-title>{project().overview.featuresTitle}

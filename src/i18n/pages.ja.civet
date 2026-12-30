@@ -43,6 +43,8 @@ export PAGES_JA: PagesCopy :=
       originBody: "Roda で作ったアプリを Spinel でコンパイルしようとしたのが始まりです。Roda 自体はコンパイルできなかったので、気に入っていた部分を作り直しました。レール（Rails）を外れたら、そこは道（Road）です。その後、gem の名前を spin- で揃えたところ、1992 年の G1 トランスフォーマー「スピンロード（Spin Road）」と偶然同じ名前になりました。そのモットーは「まばたきするな、水平線の残像は俺だ（Don't blink, I was that blur on the horizon.）」。フレームワークに、ちょっと似合いすぎています。"
       quickstartTitle: "30 秒クイックスタート"
       quickstartLead: "1 ファイルで書けるライブチャット API。開発時は CRuby で自動リロード実行し、リリース時に単一ネイティブバイナリへコンパイルできます。"
+      exampleTitle: "小さな書店の例"
+      exampleLead: "注文を一覧し、支払いを受け付け、開いているすべてのページに知らせます。"
       featuresTitle: "主な機能"
       features: [
         {
@@ -195,6 +197,8 @@ export PAGES_JA: PagesCopy :=
       originBody: "Spin Road 開発中に Sequel 本体の Spinel 移植が現実的でないと分かり、Spinoff が生まれました。マイグレーターは Sequel の schema_info テーブルをそのまま引き継げるため、既存の SQLite データベースから無理なく移行できます。"
       quickstartTitle: "30 秒クイックスタート"
       quickstartLead: "同じテーブルに 2 通りの書き方。ActiveRecord 風のモデルはオブジェクトを、Sequel 風のデータセットは行を返します。値は必ずバインドされ、プリペアドステートメントは再利用されます。"
+      exampleTitle: "結合と集計"
+      exampleLead: "同じ書店のクエリを、それぞれのスタイルで 1 つずつ。"
       featuresTitle: "主な機能"
       features: [
         {

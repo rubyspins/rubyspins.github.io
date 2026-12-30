@@ -1,5 +1,6 @@
 # Shared visual assets, code snippets, and doc link targets for Spin Road and Spinoff pages.
 { LINKS, REPO_ORG } from ./links.civet
+{ ROAD_SHOP_EXAMPLE, SPINOFF_SHOP_EXAMPLE } from ./codeExamples.civet
 { VERSIONS, gemReleased } from ./versions.civet
 type { ProjectSlug } from ../domain/routes.civet
 
@@ -22,6 +23,7 @@ export interface ProjectVisualSpec
   changelogUrl: string
   quickstartInstall: CodeSnippetSpec
   quickstartCode: CodeSnippetSpec
+  exampleCode: CodeSnippetSpec
   tutorialSnippets: readonly CodeSnippetSpec[]
 
 REACT_TUTORIAL: CodeSnippetSpec :=
@@ -92,6 +94,10 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           end
         end
       """
+    exampleCode:
+      caption: "app.rb"
+      language: "ruby"
+      code: ROAD_SHOP_EXAMPLE
     tutorialSnippets: [
       {
         caption: "Terminal"
@@ -240,6 +246,10 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           .limit(10)
           .all
       """
+    exampleCode:
+      caption: "db.rb"
+      language: "ruby"
+      code: SPINOFF_SHOP_EXAMPLE
     tutorialSnippets: [
       {
         caption: "Terminal"

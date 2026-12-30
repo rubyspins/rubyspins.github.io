@@ -19,7 +19,7 @@ describe "highlightRuby", =>
     expect(roadTokens.some (t) => t.kind is "string" and t.text.includes "/orders").toBe yes
 
     spinoffTokens = highlightRuby SPINOFF_HERO_EXAMPLE.trim()
-    expect(spinoffTokens.some (t) => t.kind is "constant" and t.text is "SpinSpan").toBe yes
+    expect(spinoffTokens.some (t) => t.kind is "constant" and t.text is "Order").toBe yes
     expect(spinoffTokens.some (t) => t.kind is "symbol" and t.text is ":orders").toBe yes
     expect(spinoffTokens.some (t) => t.kind is "method" and t.text is "where").toBe yes
     expect(spinoffTokens.some (t) => t.kind is "number" and t.text is "100").toBe yes

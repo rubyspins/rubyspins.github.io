@@ -43,6 +43,8 @@ export PAGES_EN :=
       originBody: "It began as an attempt to compile a Roda app with Spinel. Roda itself didn't compile, so we rebuilt the parts we loved. When you go off the Rails, you end up on the Road. Then the gems got their spin- prefix, and Road became Spin Road: by pure chance, also the name of a 1992 G1 Autobot, a Turbomaster whose motto fits a little too well: \"Don't blink, I was that blur on the horizon.\""
       quickstartTitle: "30-second Quick Start"
       quickstartLead: "A live chat API in one file. Develop on CRuby with live reload; build a standalone native binary when you ship."
+      exampleTitle: "A small bookshop"
+      exampleLead: "List the orders, take a payment, and tell every open page about it."
       featuresTitle: "What's built in"
       features: [
         {
@@ -195,6 +197,8 @@ export PAGES_EN :=
       originBody: "Spinoff grew out of Spin Road when porting Sequel to Spinel proved impractical. Its migrator preserves Sequel's schema_info table so an existing SQLite database migrated with Sequel can carry on right where it left off."
       quickstartTitle: "30-second Quick Start"
       quickstartLead: "One table, two ways to ask: ActiveRecord-style models give you objects, Sequel-style datasets give you rows. Values are always bound, and statements stay prepared."
+      exampleTitle: "Joins and totals"
+      exampleLead: "The bookshop's queries, one in each style."
       featuresTitle: "What's built in"
       features: [
         {
