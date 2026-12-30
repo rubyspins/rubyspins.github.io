@@ -116,6 +116,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-totp"
+        name: "spin-totp"
+        repo: repo "spin-totp"
+        text:
+          en: "Two-factor TOTP codes (RFC 6238) on CRuby and Spinel: secrets, constant-time verification that returns the matched step to prevent reuse, and otpauth:// URIs."
+          ja: "CRuby と Spinel 向けの二要素認証 TOTP（RFC 6238）。シークレット生成、再利用を防ぐため一致したステップを返す定数時間検証、otpauth:// URI の作成に対応。"
+        needs: null
+      }
+      {
         gem: "spin-cord"
         name: "spin-cord"
         repo: repo "spin-cord"
