@@ -33,6 +33,7 @@ KEYWORDS := new Set [
   "true"
   "false"
   "nil"
+  "self"
   "and"
   "or"
   "not"
@@ -49,6 +50,11 @@ DSL_METHODS := new Set [
   "halt"
   "before"
   "after"
+  "on"
+  "events"
+  "status"
+  "rate_limit"
+  "not_found"
 ]
 
 function pushToken(out: RubyToken[], kind: RubyTokenKind, text: string): void

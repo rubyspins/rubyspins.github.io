@@ -23,3 +23,11 @@ describe "highlightRuby", =>
     expect(spinoffTokens.some (t) => t.kind is "symbol" and t.text is ":items").toBe yes
     expect(spinoffTokens.some (t) => t.kind is "method" and t.text is "where").toBe yes
     expect(spinoffTokens.some (t) => t.kind is "number" and t.text is "120").toBe yes
+
+  it "colours self and Road's helpers, but not hash keys with the same names", =>
+    tokens = highlightRuby 'def self.pay = not_found { rate_limit "pay"; { status: 1 } }'
+    kindOf = (text: string) => tokens.find((t) => t.text is text)?.kind
+    expect(kindOf "self").toBe "keyword"
+    expect(kindOf "not_found").toBe "method"
+    expect(kindOf "rate_limit").toBe "method"
+    expect(kindOf "status:").toBe "symbol"
