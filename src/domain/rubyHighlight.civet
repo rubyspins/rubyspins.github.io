@@ -55,6 +55,7 @@ DSL_METHODS := new Set [
   "status"
   "rate_limit"
   "not_found"
+  "not_found!"
 ]
 
 function pushToken(out: RubyToken[], kind: RubyTokenKind, text: string): void
@@ -126,6 +127,12 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
         pushToken out, "operator", "|"
         i = close + 1
         continue
+
+    # Namespace separator: Spinoff::Model
+    if ch is ":" and src[i + 1] is ":"
+      pushToken out, "plain", "::"
+      i += 2
+      continue
 
     # Symbol literal :foo
     if ch is ":" and i + 1 < n and /[a-zA-Z_]/.test src[i + 1]!

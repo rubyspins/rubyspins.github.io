@@ -32,7 +32,11 @@ describe "highlightRuby", =>
     expect(kindOf "rate_limit").toBe "method"
     expect(kindOf "status:").toBe "symbol"
 
+  it "colours the constant after ::, not a symbol", =>
+    tokens = highlightRuby "class Book < Spinoff::Model"
+    expect(tokens.find((t) => t.text is "Model")?.kind).toBe "constant"
+
   it "keeps homepage code narrow enough to read on desktop without scrolling", =>
     for sample of [ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE]
       longest = Math.max ...sample.split("\n").map(&.length)
-      expect(longest).toBeLessThanOrEqual 57
+      expect(longest).toBeLessThanOrEqual 52
