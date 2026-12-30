@@ -271,7 +271,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "spinoff-migrations", title: "マイグレーション", summary: "リテラル定義、実行前バックアップ、ロールバック、Sequel schema_info 互換。" }
             { docKey: "spinoff-models", title: "型付きモデルと ModelEmitter", summary: "Spinoff::Model のカラム定義、ActiveRecord 風の joins と関連、バリデーションヘルパー、コミット後フック、dependent: :destroy、スキーマ差分検出。" }
-            { docKey: "spinoff-queries", title: "再利用できるクエリ", summary: "よく使うデータセットやモデルのクエリを一度だけ組み立て、値や任意の長さのリストを渡してどの接続でも実行できます。結果をデータベースが書く JSON として受け取ることもできます。" }
+            { docKey: "spinoff-queries", title: "クエリ", summary: "長い一覧をページに分けて表示できます。よく使うデータセットやモデルのクエリを一度だけ組み立て、値や任意の長さのリストを渡してどの接続でも実行できます。結果をデータベースが書く JSON として受け取ることもできます。" }
           ]
         }
         {

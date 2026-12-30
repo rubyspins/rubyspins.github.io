@@ -96,8 +96,8 @@
   },
   "spin-profiler": {
     "repo": "spin-profiler",
-    "version": "0.4.1",
-    "tag": "v0.4.1"
+    "version": "0.5.0",
+    "tag": "v0.5.0"
   },
   "spin-react": {
     "repo": "spin-react",
