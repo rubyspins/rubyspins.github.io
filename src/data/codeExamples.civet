@@ -1,32 +1,66 @@
-# Connected homepage excerpts (identical across locales).
+# Connected homepage excerpts (identical across locales). db.rb loads a models.rb the page
+# doesn't show; scripts/verify_snippets.mjs writes one and runs all three files.
 
 export ROAD_HERO_EXAMPLE := """
-  # app.rb — Spin Road web app
+  # app.rb — Spin Road: JSON, limits, live updates
   require "road"
+  require "road/events"
+  require "road/rate_limit"
 
   class App < Road
-    get "/hello/:name" do |name|
-      text "Hello, #{name}!"
+    on "/orders" do
+      get do
+        Order.recent_books("DK").all.map(&:to_h)
+      end
+
+      get "live" do
+        events { |stream| stream.subscribe "orders" }
+      end
+
+      post ":id(int)/pay" do |id|
+        rate_limit "pay", to: 10, within: 60
+        order = Order[id] or not_found!
+        order.update(status: "paid")
+
+        Road.broadcast "orders", id.to_s, event: "paid"
+        { id: id, status: order.status }
+      end
     end
 
-    get "/items/:id(int)" do |id|
-      item = DB[:items].where(id: id).first
-      halt 404, { error: "not_found" } unless item
-      { id: item["id"], name: item["name"] }
-    end
+    get("/top-countries") { TOP_COUNTRIES.all }
+    not_found { { error: "not_found" } }
   end
 """
 
 export SPINOFF_HERO_EXAMPLE := """
-  # db.rb — Spinoff (SQLite)
-  require "spinoff"
+  # db.rb — Spinoff: two styles, one database
+  require "spin_span"
+  require "spinoff/sql"
+  require_relative "models"
 
-  DB = Spinoff.sqlite("app.sqlite3")
+  # Like ActiveRecord
+  class Order
+    extend SpinSpan
 
-  items = DB[:items]
-  items.insert(name: "Ruby", price: 120)
-  items
-    .where("price > ?", 100)
-    .order(Spinoff.desc(:price))
-    .all
+    def self.recent_books(country)
+      joins(:customer, line_items: :product)
+        .where(status: "paid")
+        .where(placed_at: about(90).days.ago..)
+        .where(customers: { country: country })
+        .where(products: { category: "Books" })
+        .distinct
+        .order(placed_at: :desc)
+        .limit(10)
+    end
+  end
+
+  # Like Sequel
+  TOP_COUNTRIES = DB[:orders]
+    .join(:customers, id: :customer_id)
+    .where(SQL[:total] >= 100)
+    .group(:country)
+    .select(:country,
+            SQL.function(:sum, :total).as(:revenue))
+    .order(SQL.desc(:revenue))
+    .limit(5)
 """
