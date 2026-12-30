@@ -322,6 +322,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           ja: "gem や Spin Road アプリがこのマシンでビルドできない理由と、その対処方法を示します。Spinel と C コンパイラ、ローダーファイル、バージョン、不足している gem を確認し、プロジェクトのコードは実行しません。開発用で、CRuby で動きます。"
         needs: null
       }
+      {
+        gem: "spin-transform"
+        name: "spin-transform"
+        repo: repo "spin-transform"
+        text:
+          en: "Analyzes Rails apps with Prism without running them, converts supported routes to Spin Road and Spinoff, and writes categorized gem migration reports with a separate testing and development section. Development only, on CRuby."
+          ja: "Rails アプリを実行せずに Prism で解析し、対応するルートを Spin Road と Spinoff に変換します。カテゴリ別の gem 移行レポートと、テスト・開発用 gem の専用セクションも出力します。開発用で、CRuby で動きます。"
+        needs: null
+      }
     ]
   }
   {
