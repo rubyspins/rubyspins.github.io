@@ -51,8 +51,8 @@
   },
   "spin-jobs": {
     "repo": "spin-jobs",
-    "version": "0.4.1",
-    "tag": "v0.4.1"
+    "version": "0.4.2",
+    "tag": "v0.4.2"
   },
   "spin-kick": {
     "repo": "spin-kick",
