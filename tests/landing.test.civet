@@ -1,5 +1,5 @@
 { describe, expect, it, afterEach } from vitest
-{ cleanup, render } from @solidjs/testing-library
+{ cleanup, fireEvent, render } from @solidjs/testing-library
 { App } from ../src/app/App.civet
 
 afterEach =>
@@ -75,3 +75,26 @@ describe "Bilingual minimalist landing page", =>
     expect(queryByTestId "snippet-caption").toBeNull()
     expect(container.querySelector "#complete-example").toBeNull()
     expect(container.textContent).not.toMatch /WebAssembly|グラフィックス|shogi-dojo/i
+
+  it "switches the performance section to Clockwork Bloom in EN and JA", async =>
+    { getByRole, getByText, container } = render => <App locale="en">
+    enRadio = getByRole "radio", { name: "Clockwork Bloom (game loop)" }
+    fireEvent.change enRadio
+    await Promise.resolve()
+    expect(getByText "One Ruby bullet hell replay. Five runtimes. CRuby, YJIT, ZJIT and Spinel.").toBeInTheDocument()
+    rows = container.querySelectorAll "#performance li"
+    expect(rows).toHaveLength 5
+    expect(rows[0]).toHaveTextContent "Spinel"
+    expect(rows[0]).toHaveTextContent "matz/spinel"
+    expect(rows[2]).toHaveTextContent "Ruby 4.1 ZJIT"
+    expect(rows[4]).toHaveTextContent "Ruby 4.1 JIT off"
+    expect(getByRole "link", { name: "Benchmark code and replay" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-top/blob/main/bench/README.md"
+    cleanup()
+
+    ja = render => <App locale="ja">
+    jaRadio = ja.getByRole "radio", { name: "Clockwork Bloom（ゲームループ）" }
+    fireEvent.change jaRadio
+    await Promise.resolve()
+    expect(ja.getByText "1 本の Ruby 弾幕リプレイ。5 つのランタイム。CRuby、YJIT、ZJIT、Spinel。").toBeInTheDocument()
+    expect(ja.container.querySelectorAll "#performance li").toHaveLength 5
+    expect(ja.getByRole "link", { name: "ベンチマークのコードとリプレイ" }).toHaveAttribute "href", "https://github.com/rubyspins/spin-top/blob/main/bench/README.md"

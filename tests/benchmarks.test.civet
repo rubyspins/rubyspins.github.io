@@ -1,6 +1,6 @@
 { afterEach, describe, expect, it } from vitest
 { cleanup, render } from @solidjs/testing-library
-{ BENCHMARK, lessIsBetter, METRICS, ranked } from ../src/data/benchmarks.civet
+{ BENCHMARK, CLOCKWORK_BENCHMARK, lessIsBetter, METRICS, ranked, rankedClockwork } from ../src/data/benchmarks.civet
 { LanguageLogo } from ../src/features/landing/LanguageLogo.civet
 
 afterEach =>
@@ -37,3 +37,12 @@ describe "benchmark data and language logos", =>
     cBadge = container.querySelector '[data-language="c"]'
     expect(cBadge).toHaveAttribute "title", "C"
     expect(cBadge?.querySelector "svg").toHaveAttribute "aria-hidden", "true"
+
+  it "ranks the five Clockwork Bloom Ruby runtimes by median FPS descending", =>
+    expect(CLOCKWORK_BENCHMARK.rows).toHaveLength 5
+    rows = rankedClockwork()
+    fps = rows.map .fps
+    expect(fps.every (value) => value > 0).toBe yes
+    expect(fps).toEqual [...fps].sort (a, b) => b - a
+    expect(rows.filter(&.kind is "spinel")).toHaveLength 2
+    expect(rows.map .runtime).toEqual ["upstream", "fork", "zjit", "yjit", "off"]

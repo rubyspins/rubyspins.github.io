@@ -3,9 +3,12 @@
 # round of both passes. Never edit a number or mix two runs. `live` is null where 100 separate
 # people could not be signed in or kept connected.
 
+export type BenchmarkSuite = "campfire" | "clockwork"
 export type BenchmarkLanguage = "ruby" | "rust" | "c"
 export type BenchmarkRuntime = "native" | "cruby"
 export type BenchmarkMetric = "room" | "post" | "live" | "memory" | "code"
+
+export SUITES: BenchmarkSuite[] := ["campfire", "clockwork"]
 
 export interface BenchmarkRow
   name: string
@@ -44,3 +47,27 @@ export function ranked(metric: BenchmarkMetric): { row: BenchmarkRow, value: num
     value = row[metric]
     value is null ? [] : [{ row, value }]
   found.sort (a, b) => lessIsBetter(metric) ? a.value - b.value : b.value - a.value
+
+# Clockwork Bloom, a deterministic 4,196-frame SpinTop bullet hell boss fight replay.
+# One local run on 2026-12-30 (Apple M1 Max, macOS 15.8.1, Ruby 4.1.0, rubyspins/spinel d0ddee02ac,
+# matz/spinel 3789bc7b0d): median headless FPS across 5 full replays after 1 warmup replay.
+export type ClockworkRuntimeKey = "upstream" | "fork" | "zjit" | "yjit" | "off"
+
+export interface ClockworkRow
+  name: string
+  runtime: ClockworkRuntimeKey
+  language: BenchmarkLanguage
+  kind: "spinel" | "other"
+  fps: number
+
+export CLOCKWORK_BENCHMARK: { rows: ClockworkRow[] } :=
+  rows: [
+    { name: "Spinel", runtime: "upstream", language: "ruby", kind: "spinel", fps: 161858 }
+    { name: "Spinel", runtime: "fork", language: "ruby", kind: "spinel", fps: 160890 }
+    { name: "CRuby", runtime: "zjit", language: "ruby", kind: "other", fps: 62750 }
+    { name: "CRuby", runtime: "yjit", language: "ruby", kind: "other", fps: 36220 }
+    { name: "CRuby", runtime: "off", language: "ruby", kind: "other", fps: 5476 }
+  ]
+
+export function rankedClockwork(): ClockworkRow[]
+  [...CLOCKWORK_BENCHMARK.rows].sort (a, b) => b.fps - a.fps
