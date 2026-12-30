@@ -194,6 +194,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-zip"
+        name: "spin-zip"
+        repo: repo "spin-zip"
+        text:
+          en: "Read and write ZIP archives with built-in zip-slip, symlink, and zip-bomb protection — a CRuby and Spinel replacement for rubyzip and zip_kit."
+          ja: "パストラバーサル、シンボリックリンク、ZIP ボムへの保護を標準で備えた ZIP 読み書き gem。CRuby と Spinel で動く rubyzip・zip_kit 代替。"
+        needs: null
+      }
+      {
         gem: "spin-memo"
         name: "spin-memo"
         repo: repo "spin-memo"
