@@ -285,8 +285,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-profiler"
         repo: repo "spin-profiler"
         text:
-          en: "Summarizes endpoint latency and query counts, enforces per-route query budgets and N+1 checks, diffs captures to catch CI regressions, and measures native build size and compile time."
-          ja: "エンドポイントごとのレイテンシとクエリ数を集計し、ルート単位のクエリ上限や N+1 検出、キャプチャ比較による CI でのリグレッション防止に対応。ネイティブビルドのサイズとコンパイル時間も計測できます。"
+          en: "Summarizes endpoint latency and query counts, enforces per-route budgets, N+1 and query-growth assertions, diffs captures with regression explanations and required-route coverage in CI, and measures native build size and compile time."
+          ja: "エンドポイントごとのレイテンシとクエリ数を集計し、ルート単位の上限・N+1・データ量に応じたクエリ増加アサーションに対応。キャプチャ比較でリグレッションの原因説明と必須ルート網羅を CI で検証でき、ネイティブビルドのサイズとコンパイル時間も計測できます。"
         needs: null
       }
     ]
