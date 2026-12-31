@@ -58,7 +58,7 @@ export JA: SiteCopy :=
       description: "小型 Web フレームワーク：ルーティング、型付きパラメータ、セッション、事前コンパイル ERB。Rack でも、単一のネイティブバイナリでも動きます。"
     spinoff:
       name: "Spinoff"
-      description: "Sequel 風のデータセット、モデル、マイグレーション。Spin Road と組み合わせても単体でも使えます。"
+      description: "ActiveRecord 風にも Sequel 風にも書けるクエリと、組み込みのマイグレーション。Spin Road と組み合わせても単体でも使えます。"
   performance:
     title: "数字が語る強さ。"
     lead: "1 つのチャットアプリ。10 通りの実装。Ruby、Rust、C。"

@@ -33,6 +33,7 @@ KEYWORDS := new Set [
   "true"
   "false"
   "nil"
+  "self"
   "and"
   "or"
   "not"
@@ -49,6 +50,12 @@ DSL_METHODS := new Set [
   "halt"
   "before"
   "after"
+  "on"
+  "events"
+  "status"
+  "rate_limit"
+  "not_found"
+  "not_found!"
 ]
 
 function pushToken(out: RubyToken[], kind: RubyTokenKind, text: string): void
@@ -121,6 +128,12 @@ function tokenizeSegment(src: string, out: RubyToken[]): void
         i = close + 1
         continue
 
+    # Namespace separator: Spinoff::Model
+    if ch is ":" and src[i + 1] is ":"
+      pushToken out, "plain", "::"
+      i += 2
+      continue
+
     # Symbol literal :foo
     if ch is ":" and i + 1 < n and /[a-zA-Z_]/.test src[i + 1]!
       m = /^:[a-zA-Z_][a-zA-Z0-9_]*[?!]?/.exec src.slice i
@@ -183,3 +196,24 @@ export function highlightRuby(source: string): RubyToken[]
   tokens = [] as RubyToken[]
   tokenizeSegment source, tokens
   tokens
+
+export interface CodeLine
+  # Columns the line starts with, so a wrapped line can hang below its own indent.
+  indent: number
+  tokens: RubyToken[]
+
+# The text's lines, each with its newline. No lookbehind: Safari 15 can't parse it.
+export function textLines(text: string): string[]
+  text.match(/[^\n]*\n|[^\n]+/g) ?? []
+
+# Splits tokens into lines. Each line but the last keeps its newline, so the text stays the same.
+export function splitLines(tokens: RubyToken[]): CodeLine[]
+  lines = [[]] as RubyToken[][]
+  for token of tokens
+    for piece of textLines token.text
+      lines[lines.length - 1]!.push { kind: token.kind, text: piece }
+      lines.push [] if piece.endsWith "\n"
+  lines.pop() if lines[lines.length - 1]!.length is 0
+  lines.map (line) =>
+    text = line.map(&.text).join ""
+    { indent: text.search(/\S|\n|$/), tokens: line }
