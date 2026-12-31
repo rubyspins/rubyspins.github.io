@@ -179,8 +179,8 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
-          # Test both runtimes, then build with gem signatures when available
-          bundle exec road test
+          # Check the app and test both runtimes, then build with gem signatures when available
+          bundle exec road verify
           bundle exec road build server.rb -o build/bookstore
           build/bookstore migrate && PORT=8080 build/bookstore serve
         """

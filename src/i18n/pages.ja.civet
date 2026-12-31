@@ -106,7 +106,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認し、road build で単一実行ファイルを生成します。初回は Spinel もインストールされます。ビルド時には gem に含まれる RBS 型定義を自動で使います。自動読み込みを省くには --no-rbs を指定します。bcrypt のような C コードを含む gem も、spin.toml に書けば一緒にビルドされます。"
+          body: "road test で CRuby とネイティブの一致を確認します。road verify なら、マイグレーション・モデル・ビューもまとめて確認できます。その後、road build で単一実行ファイルを生成します。初回は Spinel もインストールされます。ビルド時には gem に含まれる RBS 型定義を自動で使います。自動読み込みを省くには --no-rbs を指定します。bcrypt のような C コードを含む gem も、spin.toml に書けば一緒にビルドされます。"
         }
         {
           id: "session-renewal"
@@ -136,7 +136,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "小さな書店アプリを作ります。ルート、本の一覧ページ、テスト、そしてサーバーにコピーするだけのネイティブプログラムまで。" }
             { docKey: "road-guide", title: "予約アプリを作る", summary: "テーブル、ページ、アクセス制限、そして最後の 1 席を 2 人が同時に予約しようとしたときの対処。" }
-            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / test / build の使い方。" }
+            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / test / verify / build の使い方。" }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Sinatra・Roda からの移行", summary: "同じように書ける点、設計上異なる点、Rack ミドルウェアの置き換え方。" }
           ]
         }
