@@ -230,6 +230,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-zone"
+        name: "spin-zone"
+        repo: repo "spin-zone"
+        text:
+          en: "IANA time zones from system TZif zoneinfo and POSIX TZ rules: UTC/local conversion, DST gaps and folds, and local day bounds — a CRuby and Spinel replacement for tzinfo."
+          ja: "システムの TZif zoneinfo と POSIX TZ ルールによる IANA タイムゾーン。UTC・ローカル変換、夏時間の欠損・重複時刻、ローカル日付境界に対応した CRuby・Spinel 向け tzinfo 代替。"
+        needs: null
+      }
+      {
         gem: "spin-yarn"
         name: "spin-yarn"
         repo: repo "spin-yarn"
