@@ -44,6 +44,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-weave"
+        name: "spin-weave"
+        repo: repo "spin-weave"
+        text:
+          en: "Haml and Slim views in Spin Road apps, beside ERB. Works at build time, so the native binary needs nothing more."
+          ja: "Spin Road アプリのビューを ERB に加えて Haml と Slim でも書ける gem。ビルド時だけ動くので、ネイティブバイナリには何も追加されません。"
+        needs: { en: "Needs spin-road 0.20", ja: "spin-road 0.20 が必要" }
+      }
+      {
         gem: "spin-turbo"
         name: "spin-turbo"
         repo: repo "spin-turbo"
