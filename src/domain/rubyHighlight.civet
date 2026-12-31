@@ -202,12 +202,15 @@ export interface CodeLine
   indent: number
   tokens: RubyToken[]
 
+# The text's lines, each with its newline. No lookbehind: Safari 15 can't parse it.
+export function textLines(text: string): string[]
+  text.match(/[^\n]*\n|[^\n]+/g) ?? []
+
 # Splits tokens into lines. Each line but the last keeps its newline, so the text stays the same.
 export function splitLines(tokens: RubyToken[]): CodeLine[]
   lines = [[]] as RubyToken[][]
   for token of tokens
-    for piece of token.text.split /(?<=\n)/
-      continue if piece is ""
+    for piece of textLines token.text
       lines[lines.length - 1]!.push { kind: token.kind, text: piece }
       lines.push [] if piece.endsWith "\n"
   lines.pop() if lines[lines.length - 1]!.length is 0
