@@ -171,6 +171,7 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
           bundle exec road generate authentication
           # Optional: "Forgot your password?" by email
           bundle exec road generate password-reset
+          bundle exec road generate email-confirmation
           bundle install
           bundle exec road db migrate
         """
