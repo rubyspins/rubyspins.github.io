@@ -96,12 +96,12 @@ export PAGES_EN :=
         {
           id: "views"
           title: "Add HTML pages"
-          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds. Use static with a / prefix to serve public files at the root URL."
+          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds. road routes lists every route, and road db seed adds sample data while you develop. Use static with a / prefix to serve public files at the root URL."
         }
         {
           id: "accounts"
           title: "Add accounts and sign-in"
-          body: "road generate authentication writes sign-up, sign-in and password pages into your app. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
+          body: "road generate authentication writes sign-up, sign-in and password pages into your app. road generate password-reset adds a \"Forgot your password?\" page that emails a link. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
         }
         {
           id: "native-build"
