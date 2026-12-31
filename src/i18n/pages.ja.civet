@@ -57,7 +57,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
-          body: "署名クッキー／SQLite セッション、用途別署名トークン、JWT、CSRF トークン、他サイトからのフォーム送信を拒否するチェック、CORS、Content-Security-Policy、プロセス内レート制限、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
+          body: "署名クッキー／SQLite セッション、用途別署名トークン、JWT、CSRF トークン、他サイトからのフォーム送信を拒否するチェック、CORS、全レスポンスへの安全なヘッダー、Content-Security-Policy、プロセス内レート制限、Argon2id パスワード、User-Agent 解析、PUT・PATCH・DELETE を送れるフォーム、フラッシュ、i18n、事前コンパイル ERB、描画済みの断片を再利用し、データ更新で自動的に空になる gzip 対応ページキャッシュ。"
         }
         {
           title: "ストリーミング・SSE・スレッドプール"
@@ -81,7 +81,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "dev-server"
           title: "開発サーバーを起動する"
-          body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。"
+          body: "road spin-up はバンドル確認、未適用マイグレーション実行、自動リロード付き CRuby 開発サーバー起動を一括で行います。--check-native を付けると、CRuby でリクエストを処理しながらバックグラウンドでネイティブビルドを確認できます。ネイティブビルドの検索パスを追加するには --gem NAME や -I DIR を使います。"
         }
         {
           id: "resource"
@@ -96,12 +96,12 @@ export PAGES_JA: PagesCopy :=
         {
           id: "views"
           title: "HTML ページを追加する"
-          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
+          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。road routes はルートの一覧を表示し、road db seed は開発用のデータベースにサンプルデータを入れます。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
         }
         {
           id: "accounts"
           title: "アカウントとログインを追加する"
-          body: "road generate authentication で、登録・ログイン・パスワード変更のページをアプリに生成します。ほかのページは、app.rb でログインを必須にするまで公開されたままです。クッキーには HTTPS（または localhost）が必要です。Rails から移行する場合は、road/bcrypt で従来のパスワードのままログインできます。"
+          body: "road generate authentication で、登録・ログイン・パスワード変更のページをアプリに生成します。road generate password-reset を使うと、メールのリンクでパスワードを再設定するページも追加できます。ほかのページは、app.rb でログインを必須にするまで公開されたままです。クッキーには HTTPS（または localhost）が必要です。Rails から移行する場合は、road/bcrypt で従来のパスワードのままログインできます。"
         }
         {
           id: "native-build"
