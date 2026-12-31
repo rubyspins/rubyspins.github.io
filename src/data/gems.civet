@@ -290,6 +290,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
       }
       {
+        gem: "spin-dial"
+        name: "spin-dial"
+        repo: repo "spin-dial"
+        text:
+          en: "Feature flags you can turn up slowly from 0.01% to 100%, allow for specific people, or shut off for everyone — a CRuby and Spinel replacement for flipper."
+          ja: "0.01% から 100% まで段階的に展開でき、個別許可や即時停止もできる機能フラグ。CRuby と Spinel で動く flipper 代替。"
+        needs: null
+      }
+      {
         gem: "spin-dle"
         name: "spin-dle"
         repo: repo "spin-dle"
@@ -357,6 +366,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           en: "Fake HTTP responses in tests, and block real requests. A CRuby and Spinel replacement for webmock over Net::HTTP."
           ja: "テストで HTTP レスポンスを差し替え、実際の通信を遮断する gem。CRuby と Spinel で Net::HTTP に対応する webmock 代替。"
         needs: null
+      }
+      {
+        gem: "spin-reel"
+        name: "spin-reel"
+        repo: repo "spin-reel"
+        text:
+          en: "Record HTTP responses to JSON cassettes and replay them in tests over spin-trap — a CRuby and Spinel replacement for vcr."
+          ja: "HTTP レスポンスを JSON カセットに記録し、spin-trap 上で再生する gem。CRuby と Spinel で動く vcr 代替。"
+        needs: { en: "Needs spin-trap", ja: "spin-trap が必要" }
       }
       {
         gem: "spin-mill"
