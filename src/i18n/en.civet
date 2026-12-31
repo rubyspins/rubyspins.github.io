@@ -57,7 +57,7 @@ export EN :=
       description: "Minimal web framework: routes, typed params, sessions and precompiled ERB. Runs on Rack, or as one native binary."
     spinoff:
       name: "Spinoff"
-      description: "Sequel-like datasets, models and migrations. Use it with Spin Road or on its own."
+      description: "Query like ActiveRecord or like Sequel, with migrations built in. Use it with Spin Road or on its own."
   performance:
     title: "Strength in numbers."
     lead: "One chat app. Ten versions. Ruby, Rust and C."

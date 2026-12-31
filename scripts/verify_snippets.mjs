@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Extracts the actual rendered app.rb and db.rb snippets + displayed gem versions from
 // dist/index.html (EN) and dist/ja/index.html (JA), verifies they are byte-for-byte identical,
-// and executes them together against a fresh SQLite fixture on CRuby and pinned Spinel.
+// and serves them together from a fresh SQLite fixture on CRuby and pinned Spinel, with the same
+// HTTP checks for both.
 import { execFileSync, spawn } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import net from "node:net"
@@ -99,10 +100,14 @@ const spinoffTag = spinoffTagMatch[1]
 
 console.log(`Extracted identical EN/JA hero snippets (Spin Road ${roadTag}, Spinoff ${spinoffTag}).`)
 
+const projectSnippets = {}
 const projectRubySnippets = [
   { enFile: "spin-road/index.html", jaFile: "ja/spin-road/index.html", id: "road-quickstart" },
+  { enFile: "spin-road/index.html", jaFile: "ja/spin-road/index.html", id: "road-example" },
   { enFile: "spin-road/start/index.html", jaFile: "ja/spin-road/start/index.html", id: "road-routes" },
   { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-quickstart" },
+  { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-example" },
+  { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-example-models" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-migrations" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-datasets" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-transactions" },
@@ -119,6 +124,7 @@ for (const item of projectRubySnippets) {
     input: `${enSnip.code}\n`,
     stdio: ["pipe", "ignore", "pipe"],
   })
+  projectSnippets[item.id] = enSnip.code
 }
 console.log(`Verified EN/JA parity and Ruby syntax (ruby -c) for ${projectRubySnippets.length} project page snippets.`)
 
@@ -145,8 +151,179 @@ if (!isRepoReachable(roadGitUrl) || !isRepoReachable(spinoffGitUrl)) {
   process.exit(0)
 }
 
+const spinSpan = JSON.parse(readFileSync(join(ROOT, "src/data/releases.json"), "utf8"))["spin-span"]
+
+// Order 1 is a recent paid Danish book order. Order 2 becomes one when it is paid. The others each
+// miss one condition: country, age, category.
+const PREPARE_DB_RB = `require "fileutils"
+FileUtils.rm_f(Dir["app.sqlite3*"])
+require_relative "models"
+
+dk = Customer.create(country: "DK")
+jp = Customer.create(country: "JP")
+book = Product.create(category: "Books")
+pen = Product.create(category: "Pens")
+[
+  [dk, "paid", 120, 10, book],
+  [dk, "pending", 80, 5, book],
+  [jp, "paid", 300, 5, book],
+  [dk, "paid", 50, 200, book],
+  [dk, "paid", 40, 5, pen]
+].each do |customer, status, total, days, product|
+  order = Order.create(customer_id: customer.id, status: status, total: total, placed_at: Time.now - days * 86_400)
+  LineItem.create(order_id: order.id, product_id: product.id)
+end
+`
+
+const SERVER_RB = `require_relative "app"
+require "road/server"
+
+Road::Server.from_env(App.handler).run
+`
+
+const CHAT_SERVER_RB = `require_relative "road_quickstart"
+require "road/server"
+
+Road::Server.from_env(Chat.handler).run
+`
+
+// Both queries of the Quick Start must find the book it creates, and its rule must refuse a free one.
+const CHECK_SPINOFF_QUICKSTART_RB = `rows = eval(File.read("spinoff_quickstart.rb"), TOPLEVEL_BINDING, "spinoff_quickstart.rb")
+expected = [{"id" => 1, "title" => "Botchan", "price" => 120}]
+raise "Dataset query answered #{rows.inspect}" unless rows == expected
+models = Book.where(price: 100..).order(price: :desc).limit(10).all.map { |book| book.to_h.transform_keys(&:to_s) }
+raise "Model query answered #{models.inspect}" unless models == expected
+begin
+  Book.create(title: "Free", price: 0)
+  raise "A price of 0 was accepted"
+rescue Spinoff::ValidationFailed
+  puts "Spinoff Quick Start OK: model query, dataset query, validation"
+end
+`
+
+// Reads the event stream until it holds the text, or fails after 5 seconds.
+async function readUntil(reader, text) {
+  const decoder = new TextDecoder()
+  const deadline = new Promise((_, reject) => {
+    setTimeout(() => reject(new Error(`No "${text}" on the event stream within 5 s`)), 5000).unref()
+  })
+  let seen = ""
+  while (!seen.includes(text)) {
+    const { done, value } = await Promise.race([reader.read(), deadline])
+    assert(!done, `Event stream ended before "${text}": ${seen}`)
+    seen += decoder.decode(value, { stream: true })
+  }
+  return seen
+}
+
+// Runs each half of the homepage's db.rb and compares the ids it finds.
+const CHECK_HERO_DB_RB = `setup, active_record, sequel = File.read("db.rb").split(/^# Like .*$/)
+eval(setup, TOPLEVEL_BINDING, File.expand_path("db.rb"))
+ids = eval(active_record, TOPLEVEL_BINDING).map(&:id)
+raise "ActiveRecord style found #{ids.inspect}" unless ids.sort == [1, 2, 4, 5] && ids.last == 4
+ids = eval(sequel, TOPLEVEL_BINDING).map { |row| row["id"] }
+raise "Sequel style found #{ids.inspect}" unless ids == [3, 1]
+puts "CRuby homepage db.rb OK: both queries"
+`
+
+async function call(base, method, path) {
+  const res = await fetch(`${base}${path}`, { method })
+  const body = await res.text()
+  return { status: res.status, body, json: body ? JSON.parse(body) : null }
+}
+
+// Pays for order 2 while listening to /orders/live, as both app.rb files allow.
+async function checkLivePayment(name, base) {
+  const abort = new AbortController()
+  const live = await fetch(`${base}/orders/live`, { signal: abort.signal })
+  assert(live.headers.get("content-type")?.startsWith("text/event-stream"), `${name} /orders/live is not an event stream`)
+  const paid = await call(base, "POST", "/orders/2/pay")
+  assert(paid.status === 200 && paid.body === '{"id":2,"status":"paid"}', `${name} pay: ${paid.status} ${paid.body}`)
+  const events = await readUntil(live.body.getReader(), "data: 2")
+  assert(events.includes("event: paid"), `${name} live event: ${events}`)
+  abort.abort()
+}
+
+async function checkHero(name, base) {
+  await checkLivePayment(name, base)
+  const missing = await fetch(`${base}/orders/999/pay`, { method: "POST" })
+  assert(missing.status === 404, `${name} missing order: ${missing.status}`)
+  console.log(`${name} homepage app.rb + db.rb OK: payment, live event, 404`)
+}
+
+async function checkShop(name, base) {
+  const orderIds = async () => {
+    const res = await call(base, "GET", "/orders")
+    assert(res.status === 200, `${name} GET /orders: ${res.status} ${res.body}`)
+    return res.json.map((order) => order.id).join()
+  }
+
+  assert((await orderIds()) === "1", `${name} GET /orders should list only order 1`)
+
+  const top = await call(base, "GET", "/top-countries")
+  const expectedTop = '[{"country":"JP","revenue":300},{"country":"DK","revenue":120}]'
+  assert(top.status === 200 && top.body === expectedTop, `${name} GET /top-countries: ${top.status} ${top.body}`)
+
+  await checkLivePayment(name, base)
+  assert((await orderIds()) === "2,1", `${name} GET /orders should list the newly paid order first`)
+
+  const missing = await call(base, "POST", "/orders/999/pay")
+  assert(missing.status === 404 && missing.json.error === "not_found", `${name} missing order: ${missing.status} ${missing.body}`)
+  for (let i = 0; i < 8; i++) assert((await call(base, "POST", "/orders/2/pay")).status === 200, `${name} pay ${i + 3} of 10 was refused`)
+  const limited = await fetch(`${base}/orders/2/pay`, { method: "POST" })
+  assert(limited.status === 429 && limited.headers.has("retry-after"), `${name} 11th pay: ${limited.status}`)
+
+  console.log(`${name} bookshop example OK: queries, payment, live event, 404, rate limit`)
+}
+
+async function checkChat(name, base) {
+  const say = (message) =>
+    fetch(`${base}/rooms/7/messages`, { method: "POST", body: new URLSearchParams({ message }) })
+
+  const abort = new AbortController()
+  const live = await fetch(`${base}/rooms/7/live`, { signal: abort.signal })
+  const sent = await say("Hi")
+  const body = await sent.text()
+  assert(sent.status === 201 && body === '{"room":7,"message":"Hi"}', `${name} message: ${sent.status} ${body}`)
+  const events = await readUntil(live.body.getReader(), "data: Hi")
+  assert(events.includes("event: chat"), `${name} live message: ${events}`)
+  abort.abort()
+  const empty = await say(" ")
+  assert(empty.status === 422, `${name} empty message: ${empty.status}`)
+
+  console.log(`${name} Road Quick Start OK: message, live event, empty message refused`)
+}
+
 const workDir = mkdtempSync(join(tmpdir(), "rubyspins-snippets-"))
-let nativeProc = null
+let server = null
+
+function runRuby(file) {
+  execFileSync("bundle", ["exec", "ruby", file], { cwd: workDir, stdio: "inherit" })
+}
+
+// Starts a server, waits until it answers, checks it and stops it.
+async function serveAndCheck(name, command, args, check) {
+  const port = await findFreePort()
+  const base = `http://127.0.0.1:${port}`
+  server = spawn(command, args, {
+    cwd: workDir,
+    env: { ...process.env, BIND: "127.0.0.1", PORT: String(port), WORKERS: "1" },
+    stdio: ["ignore", "ignore", "pipe"],
+  })
+  let stderr = ""
+  server.stderr.on("data", (chunk) => {
+    stderr += chunk.toString()
+  })
+  try {
+    await waitForHttp(`${base}/`)
+    await check(name, base)
+  } catch (error) {
+    throw new Error(`${error.message}\n${stderr}`, { cause: error })
+  } finally {
+    server.kill("SIGTERM")
+    server = null
+  }
+}
 
 try {
   const gemfile = [
@@ -158,74 +335,49 @@ try {
     process.env.SPINOFF_REF
       ? `gem "spin-off", git: "${spinoffGitUrl}", ref: "${process.env.SPINOFF_REF}", require: "spinoff"`
       : `gem "spin-off", git: "${spinoffGitUrl}", tag: "${spinoffTag}", require: "spinoff"`,
-    'gem "rack", "~> 3.2"',
+    `gem "spin-span", "${spinSpan.version}", require: "spin_span"`,
   ].join("\n")
   writeFileSync(join(workDir, "Gemfile"), `${gemfile}\n`)
-  writeFileSync(join(workDir, "db.rb"), `${enDb.code}\n`)
-  writeFileSync(join(workDir, "app.rb"), `${enApp.code}\n`)
 
   console.log(`Installing displayed gem tags in temporary fixture ${workDir}...`)
   execFileSync("bundle", ["install", "--quiet"], { cwd: workDir, stdio: "inherit" })
 
-  // Helper script to create a fresh SQLite database with the expected items schema
-  writeFileSync(
-    join(workDir, "prepare_db.rb"),
-    [
-      'require "spinoff"',
-      'File.delete("app.sqlite3") if File.exist?("app.sqlite3")',
-      'db = Spinoff.sqlite("app.sqlite3")',
-      'db.run("CREATE TABLE items (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, price INTEGER NOT NULL)")',
-      "db.close if db.respond_to?(:close)",
-    ].join("\n") + "\n",
-  )
+  writeFileSync(join(workDir, "models.rb"), `${projectSnippets["spinoff-example-models"]}\n`)
+  writeFileSync(join(workDir, "prepare_db.rb"), PREPARE_DB_RB)
+  writeFileSync(join(workDir, "check_hero_db.rb"), CHECK_HERO_DB_RB)
+  writeFileSync(join(workDir, "server.rb"), SERVER_RB)
 
-  // 1. CRuby verification: fresh schema -> run extracted db.rb & app.rb via literal requires
-  writeFileSync(
-    join(workDir, "cruby_query_check.rb"),
-    [
-      'require "json"',
-      'rows = eval(File.read("db.rb"), TOPLEVEL_BINDING, "db.rb")',
-      'expected = [{"id" => 1, "name" => "Ruby", "price" => 120}]',
-      'raise "Expected db.rb query result #{expected.inspect}, got #{rows.inspect}" unless rows == expected',
-      'puts "CRuby db.rb query result OK: #{JSON.generate(rows)}"',
-    ].join("\n") + "\n",
-  )
+  // Each pair is saved under the names its page shows, so app.rb loads the db.rb beside it.
+  const examples = [
+    { name: "homepage", app: enApp.code, db: enDb.code, check: checkHero },
+    { name: "bookshop", app: projectSnippets["road-example"], db: projectSnippets["spinoff-example"], check: checkShop },
+  ]
+  const useExample = ({ app, db }) => {
+    writeFileSync(join(workDir, "app.rb"), `${app}\n`)
+    writeFileSync(join(workDir, "db.rb"), `${db}\n`)
+    runRuby("prepare_db.rb")
+  }
 
-  execFileSync("bundle", ["exec", "ruby", "prepare_db.rb"], { cwd: workDir, stdio: "inherit" })
-  execFileSync("bundle", ["exec", "ruby", "cruby_query_check.rb"], { cwd: workDir, stdio: "inherit" })
+  useExample(examples[0])
+  runRuby("check_hero_db.rb")
+  for (const example of examples) {
+    useExample(example)
+    await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"], example.check)
+  }
 
-  // Now fresh schema again -> literal require_relative "db" then literal require_relative "app"
-  writeFileSync(
-    join(workDir, "cruby_app_check.rb"),
-    [
-      'require "json"',
-      'require "rack/mock"',
-      'require_relative "db"',
-      'require_relative "app"',
-      "",
-      "req = Rack::MockRequest.new(App)",
-      'hello = req.get("/hello/Ruby")',
-      'raise "hello failed: #{hello.status} #{hello.body}" unless hello.status == 200 && hello.body == "Hello, Ruby!"',
-      "",
-      'found = req.get("/items/1")',
-      'found_json = JSON.parse(found.body)',
-      'raise "items/1 failed: #{found.status} #{found.body}" unless found.status == 200 && found_json == {"id" => 1, "name" => "Ruby"}',
-      "",
-      'missing = req.get("/items/999")',
-      'missing_json = JSON.parse(missing.body)',
-      'raise "items/999 failed: #{missing.status} #{missing.body}" unless missing.status == 404 && missing_json == {"error" => "not_found"}',
-      "",
-      'puts "CRuby literal-require app.rb + db.rb OK: /hello/Ruby 200, /items/1 200, /items/999 404"',
-    ].join("\n") + "\n",
-  )
+  writeFileSync(join(workDir, "road_quickstart.rb"), `${projectSnippets["road-quickstart"]}\n`)
+  writeFileSync(join(workDir, "chat_server.rb"), CHAT_SERVER_RB)
+  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "chat_server.rb"], checkChat)
 
-  execFileSync("bundle", ["exec", "ruby", "prepare_db.rb"], { cwd: workDir, stdio: "inherit" })
-  execFileSync("bundle", ["exec", "ruby", "cruby_app_check.rb"], { cwd: workDir, stdio: "inherit" })
+  rmSync(join(workDir, "app.sqlite3"))
+  writeFileSync(join(workDir, "spinoff_quickstart.rb"), `${projectSnippets["spinoff-quickstart"]}\n`)
+  writeFileSync(join(workDir, "check_spinoff_quickstart.rb"), CHECK_SPINOFF_QUICKSTART_RB)
+  runRuby("check_spinoff_quickstart.rb")
 
-  // 2. Pinned Spinel verification: literal require_relative "db" + "app" compiled via road-build
+  // The same two servers, compiled with the Spinel that Road pins
   let spinelRoot = process.env.SPINEL_ROOT || ""
   if (!spinelRoot) {
-    const roadSpinel = execFileSync("bundle", ["exec", "ruby", "-rroad", "-e", "print Road::SPINEL"], {
+    const roadSpinel = execFileSync("bundle", ["exec", "ruby", "-e", 'require "road"; print Road::SPINEL'], {
       cwd: workDir,
       encoding: "utf8",
     }).trim()
@@ -235,63 +387,17 @@ try {
   }
 
   if (spinelRoot && existsSync(spinelRoot)) {
-    writeFileSync(
-      join(workDir, "native_harness.rb"),
-      [
-        'require_relative "db"',
-        'require_relative "app"',
-        'require "road/server"',
-        "",
-        'rows = DB[:items].where("price > ?", 100).order(Spinoff.desc(:price)).all',
-        'raise "Unexpected native rows: #{rows.inspect}" unless rows.length == 1 && rows[0]["id"] == 1 && rows[0]["name"] == "Ruby" && rows[0]["price"] == 120',
-        "",
-        "Road::Server.from_env(App.handler).run",
-      ].join("\n") + "\n",
-    )
-
-    console.log(`Building native Spinel binary using SPINEL_ROOT=${spinelRoot}...`)
-    execFileSync("bundle", ["exec", "road-build", "native_harness.rb", "-o", "build/snippet_app"], {
-      cwd: workDir,
-      env: { ...process.env, SPINEL_ROOT: spinelRoot },
-      stdio: "inherit",
-    })
-
-    // Fresh SQLite file with schema before launching the compiled native binary
-    execFileSync("bundle", ["exec", "ruby", "prepare_db.rb"], { cwd: workDir, stdio: "inherit" })
-
-    const port = await findFreePort()
-    const base = `http://127.0.0.1:${port}`
-    nativeProc = spawn(join(workDir, "build/snippet_app"), [], {
-      cwd: workDir,
-      env: { ...process.env, BIND: "127.0.0.1", PORT: String(port), WORKERS: "1" },
-      stdio: ["ignore", "pipe", "pipe"],
-    })
-    let stderr = ""
-    nativeProc.stderr.on("data", (chunk) => {
-      stderr += chunk.toString()
-    })
-
-    await waitForHttp(`${base}/hello/Ruby`)
-
-    const helloRes = await fetch(`${base}/hello/Ruby`)
-    const helloBody = await helloRes.text()
-    assert(helloRes.status === 200 && helloBody === "Hello, Ruby!", `Native /hello/Ruby failed: ${helloRes.status} ${helloBody} (${stderr})`)
-
-    const foundRes = await fetch(`${base}/items/1`)
-    const foundJson = await foundRes.json()
-    assert(
-      foundRes.status === 200 && foundJson.id === 1 && foundJson.name === "Ruby" && Object.keys(foundJson).length === 2,
-      `Native /items/1 failed: ${foundRes.status} ${JSON.stringify(foundJson)}`,
-    )
-
-    const missingRes = await fetch(`${base}/items/999`)
-    const missingJson = await missingRes.json()
-    assert(
-      missingRes.status === 404 && missingJson.error === "not_found",
-      `Native /items/999 failed: ${missingRes.status} ${JSON.stringify(missingJson)}`,
-    )
-
-    console.log("Spinel native literal-require app.rb + db.rb OK: query 1 row, /hello/Ruby 200, /items/1 200, /items/999 404")
+    for (const example of examples) {
+      useExample(example)
+      const binary = `build/${example.name}`
+      console.log(`Building the ${example.name} example natively using SPINEL_ROOT=${spinelRoot}...`)
+      execFileSync("bundle", ["exec", "road-build", "server.rb", "--gem", "spin-span", "-o", binary], {
+        cwd: workDir,
+        env: { ...process.env, SPINEL_ROOT: spinelRoot },
+        stdio: "inherit",
+      })
+      await serveAndCheck("Spinel native", join(workDir, binary), [], example.check)
+    }
   } else {
     if (process.env.REQUIRE_SPINEL === "1") {
       throw new Error("REQUIRE_SPINEL=1 was set, but SPINEL_ROOT was not found.")
@@ -301,6 +407,6 @@ try {
 
   console.log("ALL SNIPPET VERIFICATION CHECKS PASSED.")
 } finally {
-  if (nativeProc) nativeProc.kill("SIGTERM")
+  server?.kill("SIGTERM")
   rmSync(workDir, { recursive: true, force: true })
 }

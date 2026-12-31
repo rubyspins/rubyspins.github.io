@@ -5,4 +5,4 @@ PORT="${PORT:-4173}"
 if [ ! -f dist/index.html ]; then
   pnpm run build
 fi
-exec ruby -run -e httpd dist -p "$PORT"
+exec bundle exec ruby -run -e httpd dist -p "$PORT"

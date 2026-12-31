@@ -44,6 +44,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-weave"
+        name: "spin-weave"
+        repo: repo "spin-weave"
+        text:
+          en: "Haml and Slim views in Spin Road apps, beside ERB. Works at build time, so the native binary needs nothing more."
+          ja: "Spin Road アプリのビューを ERB に加えて Haml と Slim でも書ける gem。ビルド時だけ動くので、ネイティブバイナリには何も追加されません。"
+        needs: { en: "Needs spin-road 0.20", ja: "spin-road 0.20 が必要" }
+      }
+      {
         gem: "spin-turbo"
         name: "spin-turbo"
         repo: repo "spin-turbo"
@@ -216,8 +225,17 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-span"
         repo: repo "spin-span"
         text:
-          en: "Readable time spans such as about(90).days.ago, with no monkey patches."
-          ja: "about(90).days.ago のように読みやすく書ける時間の長さ。モンキーパッチは使いません。"
+          en: "Readable time spans such as about(90).days.ago, and the words for them, such as 3 hours. No monkey patches."
+          ja: "about(90).days.ago のように読みやすく書ける時間の長さ。「3 hours」のような英語の表記にもできます。モンキーパッチは使いません。"
+        needs: null
+      }
+      {
+        gem: "spin-yarn"
+        name: "spin-yarn"
+        repo: repo "spin-yarn"
+        text:
+          en: "Shorten, wrap, pluralize and slug text. Emoji stay whole, and slugs keep every alphabet."
+          ja: "テキストの省略、折り返し、複数形、スラッグ作成。絵文字を途中で切らず、スラッグには日本語などの文字もそのまま残します。"
         needs: null
       }
     ]
@@ -356,6 +374,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         text:
           en: "Generate deterministic synthetic test data (names, emails, URLs, text, UUIDs, numbers, and dates) — a CRuby and Spinel replacement for faker."
           ja: "名前・メール・URL・文章・UUID・数値・日付の決定的なテストデータを生成。CRuby と Spinel で動く faker 代替。"
+        needs: null
+      }
+      {
+        gem: "spin-mock"
+        name: "spin-mock"
+        repo: repo "spin-mock"
+        text:
+          en: "Explicit test doubles, spies, argument matchers, and expectations without monkey-patching — a CRuby and Spinel replacement for mocha and minitest-mock."
+          ja: "モンキーパッチなしで使える明示的なテストダブル、スパイ、引数マッチャー、期待値検証。CRuby と Spinel で動く mocha / minitest-mock 代替。"
         needs: null
       }
       {
