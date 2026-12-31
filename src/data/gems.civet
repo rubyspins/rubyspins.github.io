@@ -116,6 +116,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-totp"
+        name: "spin-totp"
+        repo: repo "spin-totp"
+        text:
+          en: "Two-factor TOTP codes (RFC 6238) on CRuby and Spinel: secrets, constant-time verification that returns the matched step to prevent reuse, and otpauth:// URIs."
+          ja: "CRuby と Spinel 向けの二要素認証 TOTP（RFC 6238）。シークレット生成、再利用を防ぐため一致したステップを返す定数時間検証、otpauth:// URI の作成に対応。"
+        needs: null
+      }
+      {
         gem: "spin-cord"
         name: "spin-cord"
         repo: repo "spin-cord"
@@ -182,6 +191,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         text:
           en: "Streamed file storage on disk or S3, Rails' Active Storage tables and files, plus MIME sniffing, size helpers, and opt-in libvips media and video/PDF previews."
           ja: "ローカルディスクまたは S3 互換ストレージへのストリーミング保存、Rails の Active Storage のテーブルとファイルの読み書きに加え、MIME 判定、サイズ変換、オプトインの libvips 画像処理・動画／PDF プレビューを提供。"
+        needs: null
+      }
+      {
+        gem: "spin-zip"
+        name: "spin-zip"
+        repo: repo "spin-zip"
+        text:
+          en: "Read and write ZIP archives with built-in zip-slip, symlink, and zip-bomb protection — a CRuby and Spinel replacement for rubyzip and zip_kit."
+          ja: "パストラバーサル、シンボリックリンク、ZIP ボムへの保護を標準で備えた ZIP 読み書き gem。CRuby と Spinel で動く rubyzip・zip_kit 代替。"
         needs: null
       }
       {
@@ -305,6 +323,33 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-trap"
+        name: "spin-trap"
+        repo: repo "spin-trap"
+        text:
+          en: "Fake HTTP responses in tests, and block real requests. A CRuby and Spinel replacement for webmock over Net::HTTP."
+          ja: "テストで HTTP レスポンスを差し替え、実際の通信を遮断する gem。CRuby と Spinel で Net::HTTP に対応する webmock 代替。"
+        needs: null
+      }
+      {
+        gem: "spin-mill"
+        name: "spin-mill"
+        repo: repo "spin-mill"
+        text:
+          en: "Build test records with explicit factories, sequences, traits, and associations — a CRuby and Spinel replacement for factory_bot."
+          ja: "明示的なファクトリ、シーケンス、トレイト、関連でテスト用レコードを生成。CRuby と Spinel で動く factory_bot 代替。"
+        needs: null
+      }
+      {
+        gem: "spin-fake"
+        name: "spin-fake"
+        repo: repo "spin-fake"
+        text:
+          en: "Generate deterministic synthetic test data (names, emails, URLs, text, UUIDs, numbers, and dates) — a CRuby and Spinel replacement for faker."
+          ja: "名前・メール・URL・文章・UUID・数値・日付の決定的なテストデータを生成。CRuby と Spinel で動く faker 代替。"
+        needs: null
+      }
+      {
         gem: "spin-lint"
         name: "spin-lint"
         repo: repo "spin-lint"
@@ -326,8 +371,17 @@ export GEM_GROUPS: readonly GemGroup[] := [
   }
   {
     id: "games"
-    title: { en: "Games", ja: "ゲーム" }
+    title: { en: "Apps and games", ja: "アプリとゲーム" }
     gems: [
+      {
+        gem: "spin-frame"
+        name: "spin-frame"
+        repo: repo "spin-frame"
+        text:
+          en: "Desktop apps for Linux: windows, widgets and drawing with GTK 4, with optional bars and docks for Wayland. Runs on CRuby and as a native binary."
+          ja: "Linux 向けデスクトップアプリ。GTK 4 によるウィンドウ、部品、描画に加え、Wayland 用のバーやドックも作れます。CRuby でもネイティブバイナリでも動きます。"
+        needs: null
+      }
       {
         gem: "spin-top"
         name: "SpinTop"
