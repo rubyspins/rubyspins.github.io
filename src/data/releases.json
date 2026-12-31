@@ -49,6 +49,11 @@
     "version": "0.1.0",
     "tag": "v0.1.0"
   },
+  "spin-frame": {
+    "repo": "spin-frame",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-frontend": {
     "repo": "spin-frontend",
     "version": "0.1.1",
@@ -116,9 +121,9 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.18.0",
-    "tag": "v0.18.0",
-    "spinel": "d0ddee02acedd7c8eaea8c92972eb08f9f7025d0"
+    "version": "0.18.1",
+    "tag": "v0.18.1",
+    "spinel": "05ddecd7601d3a8b3b90a15c12aaad872901b725"
   },
   "spin-sanitize": {
     "repo": "spin-sanitize",
@@ -179,5 +184,10 @@
     "repo": "spin-webpush",
     "version": "0.1.2",
     "tag": "v0.1.2"
+  },
+  "spin-zip": {
+    "repo": "spin-zip",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
   }
 }

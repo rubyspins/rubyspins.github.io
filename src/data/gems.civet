@@ -194,6 +194,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-zip"
+        name: "spin-zip"
+        repo: repo "spin-zip"
+        text:
+          en: "Read and write ZIP archives with built-in zip-slip, symlink, and zip-bomb protection — a CRuby and Spinel replacement for rubyzip and zip_kit."
+          ja: "パストラバーサル、シンボリックリンク、ZIP ボムへの保護を標準で備えた ZIP 読み書き gem。CRuby と Spinel で動く rubyzip・zip_kit 代替。"
+        needs: null
+      }
+      {
         gem: "spin-memo"
         name: "spin-memo"
         repo: repo "spin-memo"
@@ -362,8 +371,17 @@ export GEM_GROUPS: readonly GemGroup[] := [
   }
   {
     id: "games"
-    title: { en: "Games", ja: "ゲーム" }
+    title: { en: "Apps and games", ja: "アプリとゲーム" }
     gems: [
+      {
+        gem: "spin-frame"
+        name: "spin-frame"
+        repo: repo "spin-frame"
+        text:
+          en: "Desktop apps for Linux: windows, widgets and drawing with GTK 4, with optional bars and docks for Wayland. Runs on CRuby and as a native binary."
+          ja: "Linux 向けデスクトップアプリ。GTK 4 によるウィンドウ、部品、描画に加え、Wayland 用のバーやドックも作れます。CRuby でもネイティブバイナリでも動きます。"
+        needs: null
+      }
       {
         gem: "spin-top"
         name: "SpinTop"
