@@ -368,6 +368,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-mock"
+        name: "spin-mock"
+        repo: repo "spin-mock"
+        text:
+          en: "Explicit test doubles, spies, argument matchers, and expectations without monkey-patching — a CRuby and Spinel replacement for mocha and minitest-mock."
+          ja: "モンキーパッチなしで使える明示的なテストダブル、スパイ、引数マッチャー、期待値検証。CRuby と Spinel で動く mocha / minitest-mock 代替。"
+        needs: null
+      }
+      {
         gem: "spin-lint"
         name: "spin-lint"
         repo: repo "spin-lint"
