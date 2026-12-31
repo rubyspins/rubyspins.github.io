@@ -172,8 +172,8 @@
   },
   "spin-trap": {
     "repo": "spin-trap",
-    "version": "0.1.1",
-    "tag": "v0.1.1"
+    "version": "0.1.2",
+    "tag": "v0.1.2"
   },
   "spin-turbo": {
     "repo": "spin-turbo",
@@ -204,5 +204,10 @@
     "repo": "spin-zip",
     "version": "0.1.1",
     "tag": "v0.1.1"
+  },
+  "spin-zone": {
+    "repo": "spin-zone",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
   }
 }
