@@ -26,8 +26,8 @@
   },
   "spin-dash": {
     "repo": "spin-dash",
-    "version": "0.1.1",
-    "tag": "v0.1.1"
+    "version": "0.1.2",
+    "tag": "v0.1.2"
   },
   "spin-dle": {
     "repo": "spin-dle",
@@ -36,8 +36,8 @@
   },
   "spin-doctor": {
     "repo": "spin-doctor",
-    "version": "0.1.0",
-    "tag": "v0.1.0"
+    "version": "0.1.1",
+    "tag": "v0.1.1"
   },
   "spin-esp32": {
     "repo": "spin-esp32",
@@ -51,8 +51,8 @@
   },
   "spin-frame": {
     "repo": "spin-frame",
-    "version": "0.1.0",
-    "tag": "v0.1.0"
+    "version": "0.1.1",
+    "tag": "v0.1.1"
   },
   "spin-frontend": {
     "repo": "spin-frontend",
@@ -76,8 +76,8 @@
   },
   "spin-lint": {
     "repo": "spin-lint",
-    "version": "0.3.0",
-    "tag": "v0.3.0"
+    "version": "0.3.1",
+    "tag": "v0.3.1"
   },
   "spin-mail": {
     "repo": "spin-mail",
@@ -184,6 +184,11 @@
     "repo": "spin-webpush",
     "version": "0.1.2",
     "tag": "v0.1.2"
+  },
+  "spin-yarn": {
+    "repo": "spin-yarn",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
   },
   "spin-zip": {
     "repo": "spin-zip",
