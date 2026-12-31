@@ -196,3 +196,21 @@ export function highlightRuby(source: string): RubyToken[]
   tokens = [] as RubyToken[]
   tokenizeSegment source, tokens
   tokens
+
+export interface CodeLine
+  # Columns the line starts with, so a wrapped line can hang below its own indent.
+  indent: number
+  tokens: RubyToken[]
+
+# Splits tokens into lines. Each line but the last keeps its newline, so the text stays the same.
+export function splitLines(tokens: RubyToken[]): CodeLine[]
+  lines = [[]] as RubyToken[][]
+  for token of tokens
+    for piece of token.text.split /(?<=\n)/
+      continue if piece is ""
+      lines[lines.length - 1]!.push { kind: token.kind, text: piece }
+      lines.push [] if piece.endsWith "\n"
+  lines.pop() if lines[lines.length - 1]!.length is 0
+  lines.map (line) =>
+    text = line.map(&.text).join ""
+    { indent: text.search(/\S|\n|$/), tokens: line }
