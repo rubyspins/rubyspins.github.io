@@ -230,6 +230,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-zone"
+        name: "spin-zone"
+        repo: repo "spin-zone"
+        text:
+          en: "Time zones from the system's own zone files: UTC to local and back, clock changes, and when a local day starts and ends — a CRuby and Spinel replacement for tzinfo."
+          ja: "システムのタイムゾーン情報を使い、UTC と現地時刻の相互変換、夏時間の切り替え、現地の一日の始まりと終わりを扱う gem。CRuby と Spinel で動く tzinfo 代替。"
+        needs: { en: "Needs tzdata on the system", ja: "システムの tzdata が必要" }
+      }
+      {
         gem: "spin-yarn"
         name: "spin-yarn"
         repo: repo "spin-yarn"
