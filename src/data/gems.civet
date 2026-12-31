@@ -332,6 +332,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-reel"
+        name: "spin-reel"
+        repo: repo "spin-reel"
+        text:
+          en: "Record HTTP responses to JSON cassettes and replay them in tests over spin-trap — a CRuby and Spinel replacement for vcr."
+          ja: "HTTP レスポンスを JSON カセットに記録し、spin-trap 上で再生する gem。CRuby と Spinel で動く vcr 代替。"
+        needs: { en: "Needs spin-trap", ja: "spin-trap が必要" }
+      }
+      {
         gem: "spin-mill"
         name: "spin-mill"
         repo: repo "spin-mill"
