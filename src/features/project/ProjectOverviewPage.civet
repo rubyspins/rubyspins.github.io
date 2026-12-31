@@ -1,3 +1,4 @@
+{ Show } from solid-js
 ArrowRight from lucide-solid/icons/arrow-right
 BookOpen from lucide-solid/icons/book-open
 ExternalLink from lucide-solid/icons/external-link
@@ -109,6 +110,19 @@ export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
             snippetId=`${props.slug}-example`
             copy=props.copy
           >
+          <Show when=spec().exampleModels>
+            {(models) =>
+              <details .{s.bandModels}>
+                <summary>{models().caption}
+                <CodeBlock
+                  code=models().code
+                  caption=models().caption
+                  language=models().language
+                  badge=project().name
+                  snippetId=`${props.slug}-example-models`
+                  copy=props.copy
+                >
+            }
 
     <section #features .{s.band}>
       <div .container>

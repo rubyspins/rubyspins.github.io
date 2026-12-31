@@ -198,7 +198,7 @@ export PAGES_EN :=
       quickstartTitle: "30-second Quick Start"
       quickstartLead: "One table, two ways to ask: ActiveRecord-style models give you objects, Sequel-style datasets give you rows. Values are always bound, and statements stay prepared."
       exampleTitle: "Joins and totals"
-      exampleLead: "The bookshop's queries, one in each style."
+      exampleLead: "The bookshop's queries, one in each style. Its tables and models are in models.rb below."
       featuresTitle: "What's built in"
       features: [
         {

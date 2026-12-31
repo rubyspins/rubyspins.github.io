@@ -198,7 +198,7 @@ export PAGES_JA: PagesCopy :=
       quickstartTitle: "30 秒クイックスタート"
       quickstartLead: "同じテーブルに 2 通りの書き方。ActiveRecord 風のモデルはオブジェクトを、Sequel 風のデータセットは行を返します。値は必ずバインドされ、プリペアドステートメントは再利用されます。"
       exampleTitle: "結合と集計"
-      exampleLead: "同じ書店のクエリを、それぞれのスタイルで 1 つずつ。"
+      exampleLead: "同じ書店のクエリを、それぞれのスタイルで 1 つずつ。テーブルとモデルは下の models.rb にあります。"
       featuresTitle: "主な機能"
       features: [
         {

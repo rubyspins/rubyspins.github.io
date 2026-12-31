@@ -107,6 +107,7 @@ const projectRubySnippets = [
   { enFile: "spin-road/start/index.html", jaFile: "ja/spin-road/start/index.html", id: "road-routes" },
   { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-quickstart" },
   { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-example" },
+  { enFile: "spinoff/index.html", jaFile: "ja/spinoff/index.html", id: "spinoff-example-models" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-migrations" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-datasets" },
   { enFile: "spinoff/start/index.html", jaFile: "ja/spinoff/start/index.html", id: "spinoff-transactions" },
@@ -152,64 +153,11 @@ if (!isRepoReachable(roadGitUrl) || !isRepoReachable(spinoffGitUrl)) {
 
 const spinSpan = JSON.parse(readFileSync(join(ROOT, "src/data/releases.json"), "utf8"))["spin-span"]
 
-// The site leaves this file out: both db.rb files load it with require_relative "models".
-const MODELS_RB = `require "spinoff/model"
-
-DB = Spinoff.sqlite("app.sqlite3")
-
-class Record < Spinoff::Model
-  def self.db = DB
-end
-
-class Customer < Record
-  table :customers
-  column :id, :integer
-  column :country, :string, null: false
-end
-
-class Product < Record
-  table :products
-  column :id, :integer
-  column :category, :string, null: false
-end
-
-class Order < Record
-  table :orders
-  column :id, :integer
-  column :customer_id, :integer, null: false
-  column :status, :string, null: false
-  column :total, :integer, null: false
-  column :placed_at, :datetime, null: false
-  belongs_to :customer
-  has_many :line_items
-end
-
-class LineItem < Record
-  table :line_items
-  column :id, :integer
-  column :order_id, :integer, null: false
-  column :product_id, :integer, null: false
-  belongs_to :order
-  belongs_to :product
-end
-`
-
 // Order 1 is a recent paid Danish book order. Order 2 becomes one when it is paid. The others each
 // miss one condition: country, age, category.
 const PREPARE_DB_RB = `require "fileutils"
 FileUtils.rm_f(Dir["app.sqlite3*"])
 require_relative "models"
-
-DB.create_table(:customers) { |t| t.primary_key :id; t.string :country }
-DB.create_table(:products) { |t| t.primary_key :id; t.string :category }
-DB.create_table(:orders) do |t|
-  t.primary_key :id
-  t.integer :customer_id
-  t.string :status
-  t.integer :total
-  t.datetime :placed_at
-end
-DB.create_table(:line_items) { |t| t.primary_key :id; t.integer :order_id; t.integer :product_id }
 
 dk = Customer.create(country: "DK")
 jp = Customer.create(country: "JP")
@@ -227,8 +175,7 @@ pen = Product.create(category: "Pens")
 end
 `
 
-const serverRb = (db, app) => `require_relative "${db}"
-require_relative "${app}"
+const SERVER_RB = `require_relative "app"
 require "road/server"
 
 Road::Server.from_env(App.handler).run
@@ -391,25 +338,32 @@ try {
     `gem "spin-span", "${spinSpan.version}", require: "spin_span"`,
   ].join("\n")
   writeFileSync(join(workDir, "Gemfile"), `${gemfile}\n`)
-  writeFileSync(join(workDir, "db.rb"), `${enDb.code}\n`)
-  writeFileSync(join(workDir, "app.rb"), `${enApp.code}\n`)
 
   console.log(`Installing displayed gem tags in temporary fixture ${workDir}...`)
   execFileSync("bundle", ["install", "--quiet"], { cwd: workDir, stdio: "inherit" })
 
-  writeFileSync(join(workDir, "models.rb"), MODELS_RB)
+  writeFileSync(join(workDir, "models.rb"), `${projectSnippets["spinoff-example-models"]}\n`)
   writeFileSync(join(workDir, "prepare_db.rb"), PREPARE_DB_RB)
   writeFileSync(join(workDir, "check_hero_db.rb"), CHECK_HERO_DB_RB)
-  writeFileSync(join(workDir, "shop_db.rb"), `${projectSnippets["spinoff-example"]}\n`)
-  writeFileSync(join(workDir, "shop_app.rb"), `${projectSnippets["road-example"]}\n`)
-  writeFileSync(join(workDir, "server.rb"), serverRb("db", "app"))
-  writeFileSync(join(workDir, "shop_server.rb"), serverRb("shop_db", "shop_app"))
+  writeFileSync(join(workDir, "server.rb"), SERVER_RB)
 
-  runRuby("prepare_db.rb")
+  // Each pair is saved under the names its page shows, so app.rb loads the db.rb beside it.
+  const examples = [
+    { name: "homepage", app: enApp.code, db: enDb.code, check: checkHero },
+    { name: "bookshop", app: projectSnippets["road-example"], db: projectSnippets["spinoff-example"], check: checkShop },
+  ]
+  const useExample = ({ app, db }) => {
+    writeFileSync(join(workDir, "app.rb"), `${app}\n`)
+    writeFileSync(join(workDir, "db.rb"), `${db}\n`)
+    runRuby("prepare_db.rb")
+  }
+
+  useExample(examples[0])
   runRuby("check_hero_db.rb")
-  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"], checkHero)
-  runRuby("prepare_db.rb")
-  await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "shop_server.rb"], checkShop)
+  for (const example of examples) {
+    useExample(example)
+    await serveAndCheck("CRuby", "bundle", ["exec", "ruby", "server.rb"], example.check)
+  }
 
   writeFileSync(join(workDir, "road_quickstart.rb"), `${projectSnippets["road-quickstart"]}\n`)
   writeFileSync(join(workDir, "chat_server.rb"), CHAT_SERVER_RB)
@@ -423,7 +377,7 @@ try {
   // The same two servers, compiled with the Spinel that Road pins
   let spinelRoot = process.env.SPINEL_ROOT || ""
   if (!spinelRoot) {
-    const roadSpinel = execFileSync("bundle", ["exec", "ruby", "-rroad", "-e", "print Road::SPINEL"], {
+    const roadSpinel = execFileSync("bundle", ["exec", "ruby", "-e", 'require "road"; print Road::SPINEL'], {
       cwd: workDir,
       encoding: "utf8",
     }).trim()
@@ -433,15 +387,16 @@ try {
   }
 
   if (spinelRoot && existsSync(spinelRoot)) {
-    for (const [entry, check] of [["server", checkHero], ["shop_server", checkShop]]) {
-      console.log(`Building ${entry}.rb natively using SPINEL_ROOT=${spinelRoot}...`)
-      execFileSync("bundle", ["exec", "road-build", `${entry}.rb`, "--gem", "spin-span", "-o", `build/${entry}`], {
+    for (const example of examples) {
+      useExample(example)
+      const binary = `build/${example.name}`
+      console.log(`Building the ${example.name} example natively using SPINEL_ROOT=${spinelRoot}...`)
+      execFileSync("bundle", ["exec", "road-build", "server.rb", "--gem", "spin-span", "-o", binary], {
         cwd: workDir,
         env: { ...process.env, SPINEL_ROOT: spinelRoot },
         stdio: "inherit",
       })
-      runRuby("prepare_db.rb")
-      await serveAndCheck("Spinel native", join(workDir, `build/${entry}`), [], check)
+      await serveAndCheck("Spinel native", join(workDir, binary), [], example.check)
     }
   } else {
     if (process.env.REQUIRE_SPINEL === "1") {

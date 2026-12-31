@@ -1,6 +1,6 @@
 # Shared visual assets, code snippets, and doc link targets for Spin Road and Spinoff pages.
 { LINKS, REPO_ORG } from ./links.civet
-{ ROAD_SHOP_EXAMPLE, SPINOFF_SHOP_EXAMPLE } from ./codeExamples.civet
+{ ROAD_SHOP_EXAMPLE, SHOP_MODELS_EXAMPLE, SPINOFF_SHOP_EXAMPLE } from ./codeExamples.civet
 { VERSIONS, gemReleased } from ./versions.civet
 type { ProjectSlug } from ../domain/routes.civet
 
@@ -24,6 +24,8 @@ export interface ProjectVisualSpec
   quickstartInstall: CodeSnippetSpec
   quickstartCode: CodeSnippetSpec
   exampleCode: CodeSnippetSpec
+  # A file the example loads, folded away below it.
+  exampleModels?: CodeSnippetSpec
   tutorialSnippets: readonly CodeSnippetSpec[]
 
 REACT_TUTORIAL: CodeSnippetSpec :=
@@ -250,6 +252,10 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
       caption: "db.rb"
       language: "ruby"
       code: SPINOFF_SHOP_EXAMPLE
+    exampleModels:
+      caption: "models.rb"
+      language: "ruby"
+      code: SHOP_MODELS_EXAMPLE
     tutorialSnippets: [
       {
         caption: "Terminal"
