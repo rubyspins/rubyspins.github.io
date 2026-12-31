@@ -330,8 +330,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-notify"
         repo: repo "spin-notify"
         text:
-          en: "Renders a notification once from app-supplied templates and sends it by email (Resend) or Telegram, directly or through a durable SpinJobs queue."
-          ja: "アプリ提供のテンプレートから通知を一度レンダリングし、メール（Resend）または Telegram へ直接送信、あるいは SpinJobs キュー経由で永続配信します。"
+          en: "Write a notification once and send it by email, Telegram or any channel you add, now or from a durable queue. Email goes through any mail server or Resend."
+          ja: "通知を一度書けば、メール、Telegram、自分で追加したチャネルへ、すぐに、または永続キューから送れます。メールは任意のメールサーバーか Resend で送信します。"
         needs: { en: "Optional spin-jobs and spin-off for queued delivery", ja: "キュー配信には spin-jobs と spin-off を追加" }
       }
       {
