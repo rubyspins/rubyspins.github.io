@@ -371,8 +371,17 @@ export GEM_GROUPS: readonly GemGroup[] := [
   }
   {
     id: "games"
-    title: { en: "Games", ja: "ゲーム" }
+    title: { en: "Apps and games", ja: "アプリとゲーム" }
     gems: [
+      {
+        gem: "spin-frame"
+        name: "spin-frame"
+        repo: repo "spin-frame"
+        text:
+          en: "Desktop apps for Linux: windows, widgets and drawing with GTK 4, with optional bars and docks for Wayland. Runs on CRuby and as a native binary."
+          ja: "Linux 向けデスクトップアプリ。GTK 4 によるウィンドウ、部品、描画に加え、Wayland 用のバーやドックも作れます。CRuby でもネイティブバイナリでも動きます。"
+        needs: null
+      }
       {
         gem: "spin-top"
         name: "SpinTop"
