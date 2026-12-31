@@ -86,7 +86,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "resource"
           title: "リソースを生成する"
-          body: "コマンド一つで、マイグレーション、モデル、JSON のルート、テストを生成します。生成されたルートは誰でも使えるので、公開する前にアクセス制限を追加してください。"
+          body: "コマンド一つで、マイグレーション、モデル、JSON のルート、テストを生成します。生成されたルートは誰でも使えるので、公開する前にアクセス制限を追加してください。新しいアプリには AGENTS.md が付いていて、実行するコマンドと読むべきガイドをコーディングエージェントに伝えます。ガイドは gem に入っています。"
         }
         {
           id: "routes"
@@ -101,7 +101,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "accounts"
           title: "アカウントとログインを追加する"
-          body: "road generate authentication で、登録・ログイン・パスワード変更のページをアプリに生成します。road generate password-reset を使うと、メールのリンクでパスワードを再設定するページも追加できます。road generate email-confirmation は、登録したメールアドレスが本人のものかを確認します。road generate two-factor は、パスワードの後に認証アプリのコードを求める 2 段階認証を追加します。road generate resource に --access owner を付けると、作成した本人だけが見られるレコードになります。ほかのページは、app.rb でログインを必須にするまで公開されたままです。クッキーには HTTPS（または localhost）が必要です。Rails から移行する場合は、road/bcrypt で従来のパスワードのままログインできます。"
+          body: "road generate authentication で、登録・ログイン・パスワード変更のページをアプリに生成します。road generate password-reset を使うと、メールのリンクでパスワードを再設定するページも追加できます。road generate email-confirmation は、登録したメールアドレスが本人のものかを確認します。road emails を使うと、送信せずにメールの内容を見られます。road generate two-factor は、パスワードの後に認証アプリのコードを求める 2 段階認証を追加します。road generate resource に --access owner を付けると、作成した本人だけが見られるレコードになります。ほかのページは、app.rb でログインを必須にするまで公開されたままです。クッキーには HTTPS（または localhost）が必要です。Rails から移行する場合は、road/bcrypt で従来のパスワードのままログインできます。"
         }
         {
           id: "native-build"
@@ -136,7 +136,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "小さな書店アプリを作ります。ルート、本の一覧ページ、テスト、そしてサーバーにコピーするだけのネイティブプログラムまで。" }
             { docKey: "road-guide", title: "予約アプリを作る", summary: "テーブル、ページ、アクセス制限、そして最後の 1 席を 2 人が同時に予約しようとしたときの対処。" }
-            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / test / verify / build の使い方。" }
+            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / emails / test / verify / build の使い方。" }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Sinatra・Roda からの移行", summary: "同じように書ける点、設計上異なる点、Rack ミドルウェアの置き換え方。" }
           ]
         }
