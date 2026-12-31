@@ -86,7 +86,7 @@ export PAGES_EN :=
         {
           id: "resource"
           title: "Generate a resource"
-          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem."
+          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. With --filter and --sort, people can narrow and order the list by the fields you name. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem."
         }
         {
           id: "routes"
