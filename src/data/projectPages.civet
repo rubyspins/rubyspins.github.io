@@ -1,5 +1,6 @@
 # Shared visual assets, code snippets, and doc link targets for Spin Road and Spinoff pages.
 { LINKS, REPO_ORG } from ./links.civet
+{ ROAD_SHOP_EXAMPLE, SHOP_MODELS_EXAMPLE, SPINOFF_SHOP_EXAMPLE } from ./codeExamples.civet
 { VERSIONS, gemReleased } from ./versions.civet
 type { ProjectSlug } from ../domain/routes.civet
 
@@ -22,6 +23,9 @@ export interface ProjectVisualSpec
   changelogUrl: string
   quickstartInstall: CodeSnippetSpec
   quickstartCode: CodeSnippetSpec
+  exampleCode: CodeSnippetSpec
+  # A file the example loads, folded away below it.
+  exampleModels?: CodeSnippetSpec
   tutorialSnippets: readonly CodeSnippetSpec[]
 
 REACT_TUTORIAL: CodeSnippetSpec :=
@@ -69,21 +73,33 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
       language: "ruby"
       code: """
         require "road"
+        require "road/events"
+        require "road/rate_limit"
 
-        class App < Road
-          default_headers "x-frame-options" => "DENY"
+        class Chat < Road
           log_requests
 
-          get "/hello/:name" do |name|
-            text "Hello, #{name}!"
-          end
+          on "/rooms/:id(int)" do
+            get "live" do |id|
+              events { |stream| stream.subscribe "room:#{id}" }
+            end
 
-          get "/books/:id(int)" do |id|
-            halt 404, { error: "not_found" } unless id == 1
-            { id: id, title: "Spin Road Guide" }
+            post "messages" do |id|
+              rate_limit "chat", to: 10, within: 60
+              message = params["message"].to_s.strip
+              halt 422, { error: "Say hello" } if message.empty?
+
+              Road.broadcast "room:#{id}", message, event: "chat"
+              status 201
+              { room: id, message: message }
+            end
           end
         end
       """
+    exampleCode:
+      caption: "app.rb"
+      language: "ruby"
+      code: ROAD_SHOP_EXAMPLE
     tutorialSnippets: [
       {
         caption: "Terminal"
@@ -197,19 +213,49 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
       caption: "db.rb"
       language: "ruby"
       code: """
-        require "spinoff"
+        require "spinoff/model"
+        require "spinoff/sql"
 
         DB = Spinoff.sqlite("app.sqlite3")
-        items = DB[:items]
+        DB.create_table?(:books) do |t|
+          t.primary_key :id
+          t.string :title, null: false
+          t.integer :price, null: false
+        end
 
-        id = items.insert(name: "Pen", price: 120, status: "active")
-        items
-          .where(status: "active")
-          .where("price > ?", 100)
-          .order(Spinoff.desc(:price))
+        class Book < Spinoff::Model
+          def self.db = DB
+
+          table :books
+          column :id, :integer
+          column :title, :string, null: false
+          column :price, :integer, null: false
+
+          def validate
+            validates_numericality :price, greater_than: 0
+          end
+        end
+
+        Book.create(title: "Botchan", price: 120)
+
+        # Models, if you like ActiveRecord
+        Book.where(price: 100..).order(price: :desc).limit(10).all
+
+        # Datasets, if you like Sequel
+        DB[:books]
+          .where(SQL[:price] >= 100)
+          .order(SQL.desc(:price))
           .limit(10)
           .all
       """
+    exampleCode:
+      caption: "db.rb"
+      language: "ruby"
+      code: SPINOFF_SHOP_EXAMPLE
+    exampleModels:
+      caption: "models.rb"
+      language: "ruby"
+      code: SHOP_MODELS_EXAMPLE
     tutorialSnippets: [
       {
         caption: "Terminal"

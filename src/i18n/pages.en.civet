@@ -42,7 +42,9 @@ export PAGES_EN :=
       originTitle: "Why \"Spin Road\"?"
       originBody: "It began as an attempt to compile a Roda app with Spinel. Roda itself didn't compile, so we rebuilt the parts we loved. When you go off the Rails, you end up on the Road. Then the gems got their spin- prefix, and Road became Spin Road: by pure chance, also the name of a 1992 G1 Autobot, a Turbomaster whose motto fits a little too well: \"Don't blink, I was that blur on the horizon.\""
       quickstartTitle: "30-second Quick Start"
-      quickstartLead: "Develop on CRuby with live reload; build a standalone native binary when you ship."
+      quickstartLead: "A live chat API in one file. Develop on CRuby with live reload; build a standalone native binary when you ship."
+      exampleTitle: "A small bookshop"
+      exampleLead: "List the orders, take a payment, and tell every open page about it."
       featuresTitle: "What's built in"
       features: [
         {
@@ -180,7 +182,7 @@ export PAGES_EN :=
   spinoff:
     name: "Spinoff"
     meta:
-      overviewTitle: "Spinoff — Sequel-like datasets for CRuby and Spinel"
+      overviewTitle: "Spinoff — ActiveRecord-style models and Sequel-style datasets for Ruby"
       overviewDesc: "Immutable chainable datasets on SQLite and PostgreSQL, prepared ? bindings, compiled-in migrations, and typed models in plain Ruby for CRuby and native Spinel binaries."
       startTitle: "Start with Spinoff — Quick Start & Small Tutorial"
       startDesc: "Learn Spinoff step by step: install spin-off, run compiled-in migrations, build chainable datasets, use transactions, define models, and compile natively."
@@ -188,13 +190,15 @@ export PAGES_EN :=
       docsDesc: "Guides and reference for Spinoff: getting started, migrations, recovery, multi-process SQLite concurrency, PostgreSQL, coming from Sequel, and runtime contract."
     overview:
       eyebrow: "SQLite & PostgreSQL · CRuby & Spinel"
-      lead: "Sequel-like datasets, models and migrations in plain Ruby, for CRuby and native Spinel binaries."
+      lead: "Write queries like ActiveRecord or like Sequel, in plain Ruby. The same code runs on CRuby and in native Spinel binaries."
       aboutTitle: "About Spinoff"
       aboutBody: "Spinoff is not a fork of Sequel and shares no code with it. It keeps the ergonomic, chainable dataset API Ruby developers love while avoiding metaprogramming so the exact same database code runs on CRuby and compiles ahead of time with Spinel—with standalone use or alongside Spin Road."
       originTitle: "Built to continue Sequel's history"
       originBody: "Spinoff grew out of Spin Road when porting Sequel to Spinel proved impractical. Its migrator preserves Sequel's schema_info table so an existing SQLite database migrated with Sequel can carry on right where it left off."
       quickstartTitle: "30-second Quick Start"
-      quickstartLead: "Zero metaprogramming, prepared statements reused per SQL text (up to 256 per connection), and every value bound via ? placeholders."
+      quickstartLead: "One table, two ways to ask: ActiveRecord-style models give you objects, Sequel-style datasets give you rows. Values are always bound, and statements stay prepared."
+      exampleTitle: "Joins and totals"
+      exampleLead: "The bookshop's queries, one in each style. Its tables and models are in models.rb below."
       featuresTitle: "What's built in"
       features: [
         {

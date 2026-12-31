@@ -1,5 +1,5 @@
 { describe, expect, it } from vitest
-{ highlightRuby } from ../src/domain/rubyHighlight.civet
+{ highlightRuby, splitLines } from ../src/domain/rubyHighlight.civet
 { ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE } from ../src/data/codeExamples.civet
 
 describe "highlightRuby", =>
@@ -14,12 +14,35 @@ describe "highlightRuby", =>
     expect(roadTokens.some &.kind is "comment").toBe yes
     expect(roadTokens.some (t) => t.kind is "keyword" and t.text is "class").toBe yes
     expect(roadTokens.some (t) => t.kind is "constant" and t.text is "Road").toBe yes
-    expect(roadTokens.some (t) => t.kind is "method" and t.text is "get").toBe yes
-    expect(roadTokens.some (t) => t.kind is "param" and t.text is "name").toBe yes
-    expect(roadTokens.some (t) => t.kind is "string" and t.text.includes "Hello").toBe yes
+    expect(roadTokens.some (t) => t.kind is "method" and t.text is "post").toBe yes
+    expect(roadTokens.some (t) => t.kind is "param" and t.text is "stream").toBe yes
+    expect(roadTokens.some (t) => t.kind is "string" and t.text.includes "/orders").toBe yes
 
     spinoffTokens = highlightRuby SPINOFF_HERO_EXAMPLE.trim()
-    expect(spinoffTokens.some (t) => t.kind is "constant" and t.text is "Spinoff").toBe yes
-    expect(spinoffTokens.some (t) => t.kind is "symbol" and t.text is ":items").toBe yes
+    expect(spinoffTokens.some (t) => t.kind is "constant" and t.text is "Order").toBe yes
+    expect(spinoffTokens.some (t) => t.kind is "symbol" and t.text is ":orders").toBe yes
     expect(spinoffTokens.some (t) => t.kind is "method" and t.text is "where").toBe yes
-    expect(spinoffTokens.some (t) => t.kind is "number" and t.text is "120").toBe yes
+    expect(spinoffTokens.some (t) => t.kind is "number" and t.text is "100").toBe yes
+
+  it "colours self and Road's helpers, but not hash keys with the same names", =>
+    tokens = highlightRuby 'def self.pay = not_found { rate_limit "pay"; { status: 1 } }'
+    kindOf = (text: string) => tokens.find((t) => t.text is text)?.kind
+    expect(kindOf "self").toBe "keyword"
+    expect(kindOf "not_found").toBe "method"
+    expect(kindOf "rate_limit").toBe "method"
+    expect(kindOf "status:").toBe "symbol"
+
+  it "colours the constant after ::, not a symbol", =>
+    tokens = highlightRuby "class Book < Spinoff::Model"
+    expect(tokens.find((t) => t.text is "Model")?.kind).toBe "constant"
+
+  it "splits code into lines with their indent and loses no text", =>
+    sample = "class A\n  def b\n\n    1\n  end\nend"
+    lines = splitLines highlightRuby sample
+    expect(lines.map &.indent).toEqual [0, 2, 0, 4, 2, 0]
+    expect(lines.flatMap(&.tokens).map(&.text).join "").toBe sample
+
+  it "keeps homepage code narrow enough to read on desktop without scrolling", =>
+    for sample of [ROAD_HERO_EXAMPLE, SPINOFF_HERO_EXAMPLE]
+      longest = Math.max ...sample.split("\n").map(&.length)
+      expect(longest).toBeLessThanOrEqual 52

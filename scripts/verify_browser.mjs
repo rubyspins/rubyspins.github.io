@@ -280,7 +280,7 @@ try {
   await recPage.locator('[data-snippet="hero-app"] button').click()
   await recPage.locator('[data-snippet="hero-db"] button').click()
   const enCopied = await recPage.evaluate(() => window.__copied.slice())
-  assert(enCopied.length === 2 && enCopied[0].includes('require "road"') && enCopied[1].includes('require "spinoff"'), "EN Copy buttons did not copy expected Ruby snippets")
+  assert(enCopied.length === 2 && enCopied[0].includes('require "road"') && enCopied[1].includes('require "spinoff/sql"'), "EN Copy buttons did not copy expected Ruby snippets")
 
   // Switch to JA preserving #projects hash and verify identical Copy contents
   await recPage.goto(`${BASE}/#projects`, { waitUntil: "networkidle" })
