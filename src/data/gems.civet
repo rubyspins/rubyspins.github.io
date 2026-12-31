@@ -220,6 +220,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           ja: "about(90).days.ago のように読みやすく書ける時間の長さ。モンキーパッチは使いません。"
         needs: null
       }
+      {
+        gem: "spin-yarn"
+        name: "spin-yarn"
+        repo: repo "spin-yarn"
+        text:
+          en: "Shorten, wrap, pluralize and slug text. Emoji stay whole, and slugs keep every alphabet."
+          ja: "テキストの省略、折り返し、複数形、スラッグ作成。絵文字を途中で切らず、スラッグには日本語などの文字もそのまま残します。"
+        needs: null
+      }
     ]
   }
   {
