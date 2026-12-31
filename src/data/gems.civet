@@ -263,6 +263,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
       }
       {
+        gem: "spin-dial"
+        name: "spin-dial"
+        repo: repo "spin-dial"
+        text:
+          en: "Feature flags you can turn up slowly from 0.01% to 100%, allow for specific people, or shut off for everyone — a CRuby and Spinel replacement for flipper."
+          ja: "0.01% から 100% まで段階的に展開でき、個別許可や即時停止もできる機能フラグ。CRuby と Spinel で動く flipper 代替。"
+        needs: null
+      }
+      {
         gem: "spin-dle"
         name: "spin-dle"
         repo: repo "spin-dle"
