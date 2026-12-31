@@ -10,7 +10,7 @@ Built with **Civet**, **Solid 2.0**, **Kobalte**, **CSS Modules in indented Sass
 pnpm install        # install dependencies (pnpm 12+)
 bin/build           # production Vite build + static EN (/) and JA (/ja/) prerender -> dist/
 bin/test            # clint + typecheck + vitest + build + dist anchor/asset/hygiene verification
-bin/preview         # serve dist/ locally at http://127.0.0.1:4173 (supports / and /ja/)
+bin/preview         # serve dist/ locally at http://127.0.0.1:4173 (supports / and /ja/; needs `bundle install`)
 pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 ```
 
