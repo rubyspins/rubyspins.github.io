@@ -101,7 +101,7 @@ export PAGES_EN :=
         {
           id: "accounts"
           title: "Add accounts and sign-in"
-          body: "road generate authentication writes sign-up, sign-in and password pages into your app. road generate password-reset adds a \"Forgot your password?\" page that emails a link. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
+          body: "road generate authentication writes sign-up, sign-in and password pages into your app. road generate password-reset adds a \"Forgot your password?\" page that emails a link, and road generate email-confirmation checks that people own their address. road generate two-factor asks for a code from an authenticator app after the password. With --access owner, road generate resource writes records that only their owner sees. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
         }
         {
           id: "native-build"
