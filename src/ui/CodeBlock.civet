@@ -1,7 +1,7 @@
 { createSignal, Show } from solid-js
 Check from lucide-solid/icons/check
 Copy from lucide-solid/icons/copy
-{ highlightRuby, type RubyTokenKind } from ../domain/rubyHighlight.civet
+{ highlightRuby, splitLines, textLines, type RubyToken, type RubyTokenKind } from ../domain/rubyHighlight.civet
 type { SiteCopy } from ../i18n/index.civet
 s from ./CodeBlock.module.sass
 
@@ -26,11 +26,9 @@ tokenClass = (kind: RubyTokenKind): string | undefined =>
     when "operator" then s.tokOperator
     else undefined
 
-highlightShellLines = (source: string): Array<{ comment: boolean, text: string }> =>
-  lines = source.split "\n"
-  lines.map (line, idx) =>
-    suffix = idx < lines.length - 1 ? "\n" : ""
-    { comment: /^\s*#/.test(line), text: `${line}${suffix}` }
+shellTokens = (source: string): RubyToken[] =>
+  textLines(source).map (line) =>
+    { kind: /^\s*#/.test(line) ? "comment" : "plain", text: line }
 
 export CodeBlock = (props: CodeBlockProps) =>
   [copied, setCopied] = createSignal no
@@ -70,12 +68,12 @@ export CodeBlock = (props: CodeBlockProps) =>
           <span>{copied() ? props.copy.common.copied : props.copy.common.copy}
     <pre .{s.pre}>
       <code>
-        {lang() is "shell"
-          ? highlightShellLines(trimmed()).map (seg) =>
-              seg.comment ? <span class=s.tokComment>{seg.text}</span> : seg.text
-          : highlightRuby(trimmed()).map (tok) =>
+        {splitLines(lang() is "shell" ? shellTokens(trimmed()) : highlightRuby(trimmed())).map (line) =>
+          <span class=s.line style={{ "--hang": `${line.indent + 2}ch` }}>
+            {line.tokens.map (tok) =>
               cls = tokenClass tok.kind
               cls? ? <span class=cls>{tok.text}</span> : tok.text
+            }
         }
     <span .visually-hidden aria-live="polite" aria-atomic="true">
       {announcement()}

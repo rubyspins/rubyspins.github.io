@@ -1,3 +1,4 @@
+{ Show } from solid-js
 ArrowRight from lucide-solid/icons/arrow-right
 BookOpen from lucide-solid/icons/book-open
 ExternalLink from lucide-solid/icons/external-link
@@ -95,6 +96,33 @@ export ProjectOverviewPage = (props: ProjectOverviewPageProps) =>
             snippetId=`${props.slug}-quickstart`
             copy=props.copy
           >
+
+    <section #example .{s.band}>
+      <div .container>
+        <h2 .section-title>{project().overview.exampleTitle}
+        <p .section-lead>{project().overview.exampleLead}
+        <div .{s.bandExample}>
+          <CodeBlock
+            code=spec().exampleCode.code
+            caption=spec().exampleCode.caption
+            language=spec().exampleCode.language
+            badge=project().name
+            snippetId=`${props.slug}-example`
+            copy=props.copy
+          >
+          <Show when=spec().exampleModels>
+            {(models) =>
+              <details .{s.bandModels}>
+                <summary>{models().caption}
+                <CodeBlock
+                  code=models().code
+                  caption=models().caption
+                  language=models().language
+                  badge=project().name
+                  snippetId=`${props.slug}-example-models`
+                  copy=props.copy
+                >
+            }
 
     <section #features .{s.band}>
       <div .container>

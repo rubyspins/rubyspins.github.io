@@ -1,32 +1,170 @@
-# Connected homepage excerpts (identical across locales).
+# Ruby examples, identical across locales. app.rb loads db.rb, and db.rb loads models.rb, which
+# Spinoff's page shows. scripts/verify_snippets.mjs runs every file here.
 
+# The homepage: short, side by side.
 export ROAD_HERO_EXAMPLE := """
-  # app.rb — Spin Road web app
+  # app.rb — Spin Road, with live updates
   require "road"
+  require "road/events"
+  require_relative "db"
 
   class App < Road
-    get "/hello/:name" do |name|
-      text "Hello, #{name}!"
+    get "/orders/live" do
+      events { |stream| stream.subscribe "sales" }
     end
 
-    get "/items/:id(int)" do |id|
-      item = DB[:items].where(id: id).first
-      halt 404, { error: "not_found" } unless item
-      { id: item["id"], name: item["name"] }
+    post "/orders/:id(int)/pay" do |id|
+      order = Order[id] or not_found!
+      order.update(status: "paid")
+      Road.broadcast "sales", id.to_s, event: "paid"
+      { id: id, status: order.status }
     end
   end
 """
 
 export SPINOFF_HERO_EXAMPLE := """
-  # db.rb — Spinoff (SQLite)
-  require "spinoff"
+  # db.rb — Spinoff: two styles, one database
+  require "spinoff/sql"
+  require_relative "models" # rubyspins.org/spinoff
+
+  # Like ActiveRecord
+  Order.joins(:customer)
+    .where(customers: { country: "DK" })
+    .order(placed_at: :desc)
+    .limit(10).all
+
+  # Like Sequel
+  DB[:orders]
+    .where(SQL[:total] >= 100)
+    .order(SQL.desc(:total))
+    .limit(10).all
+"""
+
+# The gem pages: one bookshop, its routes on Road's page and its queries on Spinoff's.
+export ROAD_SHOP_EXAMPLE := """
+  require "road"
+  require "road/events"
+  require "road/rate_limit"
+  require_relative "db" # rubyspins.org/spinoff
+
+  class App < Road
+    on "/orders" do
+      get do
+        Order.recent_books("DK").all.map(&:to_h)
+      end
+
+      get "live" do
+        events { |stream| stream.subscribe "sales" }
+      end
+
+      post ":id(int)/pay" do |id|
+        rate_limit "pay", to: 10, within: 60
+        order = Order[id] or not_found!
+        order.update(status: "paid")
+
+        Road.broadcast "sales", id.to_s, event: "paid"
+        { id: id, status: order.status }
+      end
+    end
+
+    get("/top-countries") { TOP_COUNTRIES.all }
+    not_found { { error: "not_found" } }
+  end
+"""
+
+export SPINOFF_SHOP_EXAMPLE := """
+  require "spin_span"
+  require "spinoff/sql"
+  require_relative "models"
+
+  # Like ActiveRecord
+  class Order
+    extend SpinSpan
+
+    def self.recent_books(country)
+      joins(:customer, line_items: :product)
+        .where(status: "paid")
+        .where(placed_at: about(90).days.ago..)
+        .where(customers: { country: country })
+        .where(products: { category: "Books" })
+        .distinct
+        .order(placed_at: :desc)
+        .limit(10)
+    end
+  end
+
+  # Like Sequel
+  TOP_COUNTRIES = DB[:orders]
+    .join(:customers, id: :customer_id)
+    .where(SQL[:total] >= 100)
+    .group(:country)
+    .select(:country, SQL.function(:sum, :total).as(:revenue))
+    .order(SQL.desc(:revenue))
+    .limit(5)
+"""
+
+export SHOP_MODELS_EXAMPLE := """
+  require "spinoff/model"
 
   DB = Spinoff.sqlite("app.sqlite3")
 
-  items = DB[:items]
-  items.insert(name: "Ruby", price: 120)
-  items
-    .where("price > ?", 100)
-    .order(Spinoff.desc(:price))
-    .all
+  DB.create_table?(:customers) do |t|
+    t.primary_key :id
+    t.string :country, null: false
+  end
+
+  DB.create_table?(:products) do |t|
+    t.primary_key :id
+    t.string :category, null: false
+  end
+
+  DB.create_table?(:orders) do |t|
+    t.primary_key :id
+    t.integer :customer_id, null: false
+    t.string :status, null: false
+    t.integer :total, null: false
+    t.datetime :placed_at, null: false
+  end
+
+  DB.create_table?(:line_items) do |t|
+    t.primary_key :id
+    t.integer :order_id, null: false
+    t.integer :product_id, null: false
+  end
+
+  class Record < Spinoff::Model
+    def self.db = DB
+  end
+
+  class Customer < Record
+    table :customers
+    column :id, :integer
+    column :country, :string, null: false
+  end
+
+  class Product < Record
+    table :products
+    column :id, :integer
+    column :category, :string, null: false
+  end
+
+  class Order < Record
+    table :orders
+    column :id, :integer
+    column :customer_id, :integer, null: false
+    column :status, :string, null: false
+    column :total, :integer, null: false
+    column :placed_at, :datetime, null: false
+    belongs_to :customer
+    has_many :line_items
+  end
+
+  class LineItem < Record
+    table :line_items
+    column :id, :integer
+    column :order_id, :integer, null: false
+    column :product_id, :integer, null: false
+    belongs_to :order
+    belongs_to :product
+  end
 """
