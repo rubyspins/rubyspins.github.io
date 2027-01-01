@@ -86,7 +86,7 @@ export PAGES_EN :=
         {
           id: "resource"
           title: "Generate a resource"
-          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them."
+          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. With --filter and --sort, people can narrow and order the list by the fields you name. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem."
         }
         {
           id: "routes"
@@ -101,12 +101,12 @@ export PAGES_EN :=
         {
           id: "accounts"
           title: "Add accounts and sign-in"
-          body: "road generate authentication writes sign-up, sign-in and password pages into your app. road generate password-reset adds a \"Forgot your password?\" page that emails a link. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
+          body: "road generate authentication writes sign-up, sign-in and password pages into your app. road generate password-reset adds a \"Forgot your password?\" page that emails a link, and road generate email-confirmation checks that people own their address. road emails shows those emails without sending them. road generate two-factor asks for a code from an authenticator app after the password. With --access owner, road generate resource writes records that only their owner sees. Your other pages stay open until you ask for sign-in in app.rb. The cookie needs HTTPS, or localhost. Moving from Rails? With road/bcrypt, people sign in with their old password."
         }
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, then use road build to compile one executable. The first run installs Spinel. Builds use available gem signatures by default. Pass --no-rbs to skip automatic signatures. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
+          body: "Run road test to verify CRuby and native parity, or road verify to check the migrations, models and views too. Then use road build to compile one executable. The first run installs Spinel. Builds use available gem signatures by default. Pass --no-rbs to skip automatic signatures. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
         }
         {
           id: "session-renewal"
@@ -136,7 +136,7 @@ export PAGES_EN :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "Make a small bookstore: a route, a page of books, tests, and a native program you can copy to a server." }
             { docKey: "road-guide", title: "Build a Booking App", summary: "Tables, pages, access rules, and what to do when two people want the last seat." }
-            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road test, and road build." }
+            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road test, road verify, and road build." }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Coming from Sinatra or Roda", summary: "What works the same, what is different by design, and what to use instead of Rack middleware." }
           ]
         }
