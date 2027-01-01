@@ -96,7 +96,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "views"
           title: "HTML ページを追加する"
-          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。spin-weave gem を入れれば Haml と Slim も使えます。road routes はルートの一覧を表示し、road db seed は開発用のデータベースにサンプルデータを入れます。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
+          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。spin-weave gem を入れれば Haml と Slim も使えます。road routes はルートの一覧をファイル名と行番号付きで表示し、road db seed は開発用のデータベースにサンプルデータを入れます。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
         }
         {
           id: "accounts"
@@ -106,7 +106,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "native-build"
           title: "テストして単一ネイティブバイナリをビルドする"
-          body: "road test で CRuby とネイティブの一致を確認します。road verify なら、マイグレーション・モデル・ビューもまとめて確認できます。その後、road build で単一実行ファイルを生成します。初回は Spinel もインストールされます。ビルド時には gem に含まれる RBS 型定義を自動で使います。自動読み込みを省くには --no-rbs を指定します。bcrypt のような C コードを含む gem も、spin.toml に書けば一緒にビルドされます。"
+          body: "road test で CRuby とネイティブの一致を確認します。road verify なら、マイグレーション・モデル・ビュー・SQL 文もまとめて確認できます。road profile はアプリを起動し、停止したときに遅いルートと繰り返されているクエリを報告します。その後、road build で単一実行ファイルを生成します。road new に --ci と --docker を付けてアプリを作ると、road verify を実行する GitHub のワークフローと、ネイティブプログラムだけを入れたイメージ用の Dockerfile も用意されます。初回は Spinel もインストールされます。ビルド時には gem に含まれる RBS 型定義を自動で使います。自動読み込みを省くには --no-rbs を指定します。bcrypt のような C コードを含む gem も、spin.toml に書けば一緒にビルドされます。"
         }
         {
           id: "session-renewal"
@@ -136,7 +136,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "小さな書店アプリを作ります。ルート、本の一覧ページ、テスト、そしてサーバーにコピーするだけのネイティブプログラムまで。" }
             { docKey: "road-guide", title: "予約アプリを作る", summary: "テーブル、ページ、アクセス制限、そして最後の 1 席を 2 人が同時に予約しようとしたときの対処。" }
-            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / emails / test / verify / build の使い方。" }
+            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / emails / profile / test / verify / build の使い方。" }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Sinatra・Roda からの移行", summary: "同じように書ける点、設計上異なる点、Rack ミドルウェアの置き換え方。" }
           ]
         }

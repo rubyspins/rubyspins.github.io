@@ -96,7 +96,7 @@ export PAGES_EN :=
         {
           id: "views"
           title: "Add HTML pages"
-          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds, and Haml and Slim too with the spin-weave gem. road routes lists every route, and road db seed adds sample data while you develop. Use static with a / prefix to serve public files at the root URL."
+          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds, and Haml and Slim too with the spin-weave gem. road routes lists every route with its file and line, and road db seed adds sample data while you develop. Use static with a / prefix to serve public files at the root URL."
         }
         {
           id: "accounts"
@@ -106,7 +106,7 @@ export PAGES_EN :=
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, or road verify to check the migrations, models and views too. Then use road build to compile one executable. The first run installs Spinel. Builds use available gem signatures by default. Pass --no-rbs to skip automatic signatures. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
+          body: "Run road test to verify CRuby and native parity, or road verify to check the migrations, models, views and SQL text too. road profile runs the app and reports slow routes and repeated queries when you stop it. Then use road build to compile one executable. Start an app with road new --ci --docker to get a GitHub workflow that runs road verify, and a Dockerfile for an image with only the native program. The first run installs Spinel. Builds use available gem signatures by default. Pass --no-rbs to skip automatic signatures. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
         }
         {
           id: "session-renewal"
@@ -136,7 +136,7 @@ export PAGES_EN :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "Make a small bookstore: a route, a page of books, tests, and a native program you can copy to a server." }
             { docKey: "road-guide", title: "Build a Booking App", summary: "Tables, pages, access rules, and what to do when two people want the last seat." }
-            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road test, road verify, and road build." }
+            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road profile, road test, road verify, and road build." }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Coming from Sinatra or Roda", summary: "What works the same, what is different by design, and what to use instead of Rack middleware." }
           ]
         }
