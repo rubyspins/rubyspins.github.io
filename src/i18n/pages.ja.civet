@@ -96,7 +96,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "views"
           title: "HTML ページを追加する"
-          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。road routes はルートの一覧を表示し、road db seed は開発用のデータベースにサンプルデータを入れます。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
+          body: "--html を付けると、フォームとページも生成します。road views は ERB をネイティブビルド用の Ruby に変換します。spin-weave gem を入れれば Haml と Slim も使えます。road routes はルートの一覧を表示し、road db seed は開発用のデータベースにサンプルデータを入れます。static のプレフィックスに / を指定すると、公開ファイルをルート URL から配信できます。"
         }
         {
           id: "accounts"
