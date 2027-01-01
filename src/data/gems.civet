@@ -225,8 +225,8 @@ export GEM_GROUPS: readonly GemGroup[] := [
         name: "spin-span"
         repo: repo "spin-span"
         text:
-          en: "Readable time spans such as about(90).days.ago, and the words for them, such as 3 hours. No monkey patches."
-          ja: "about(90).days.ago のように読みやすく書ける時間の長さ。「3 hours」のような英語の表記にもできます。モンキーパッチは使いません。"
+          en: "Readable time spans such as about(90).days.ago, and relative time words in English, Japanese and Ukrainian (\"3 hours ago\", \"3時間前\"). No monkey patches."
+          ja: "about(90).days.ago のように読みやすく書ける時間の長さ。英語・日本語・ウクライナ語の相対時刻（「3 hours ago」「3時間前」など）も出せます。モンキーパッチは使いません。"
         needs: null
       }
       {
