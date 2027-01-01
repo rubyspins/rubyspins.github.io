@@ -86,7 +86,7 @@ export PAGES_JA: PagesCopy :=
         {
           id: "resource"
           title: "リソースを生成する"
-          body: "コマンド一つで、マイグレーション、モデル、JSON のルート、テストを生成します。生成されたルートは誰でも使えるので、公開する前にアクセス制限を追加してください。--filter と --sort で指定したフィールドを使って、一覧を絞り込んだり並べ替えたりできます。新しいアプリには AGENTS.md が付いていて、実行するコマンドと読むべきガイドをコーディングエージェントに伝えます。ガイドは gem に入っています。"
+          body: "コマンド一つで、マイグレーション、モデル、JSON のルート、テストを生成します。生成されたルートは誰でも使えるので、公開する前にアクセス制限を追加してください。--filter と --sort で指定したフィールドを使って、一覧を絞り込んだり並べ替えたりできます。新しいアプリには AGENTS.md が付いていて、実行するコマンドと読むべきガイドをコーディングエージェントに伝えます。ガイドは gem に入っています。Road を更新したら road agents を実行してください。自分で書いたルールはそのままで、Road の部分だけが新しくなります。"
         }
         {
           id: "routes"
@@ -136,7 +136,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "小さな書店アプリを作ります。ルート、本の一覧ページ、テスト、そしてサーバーにコピーするだけのネイティブプログラムまで。" }
             { docKey: "road-guide", title: "予約アプリを作る", summary: "テーブル、ページ、アクセス制限、そして最後の 1 席を 2 人が同時に予約しようとしたときの対処。" }
-            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / emails / profile / test / verify / build の使い方。" }
+            { docKey: "road-cli", title: "road コマンド一覧", summary: "road new / spin-up / server / generate / views / emails / profile / test / verify / agents / build の使い方。" }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Sinatra・Roda からの移行", summary: "同じように書ける点、設計上異なる点、Rack ミドルウェアの置き換え方。" }
           ]
         }
