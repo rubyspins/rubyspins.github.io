@@ -95,12 +95,12 @@ def reason(error) = error.message.strip
 
 ### 一つのプログラムだけに聞かないこと。
 
-今、22 の [spin gem](/ja/gems/) がこのチェックを使っています。小さな gem は簡単でした。[spin-dle](https://github.com/rubyspins/spin-dle) では、11 ファイルのうち 10 が strict です。テスト用に偽の HTTP 応答を返す [spin-trap](https://github.com/rubyspins/spin-trap) では、「理由付きの許可」が 62 か所必要でした。知らないままでいるより、数字が見えるほうがいいと思っています。
+今、23 の [spin gem](/ja/gems/) がこのチェックを使っています。小さな gem は簡単でした。[spin-dle](https://github.com/rubyspins/spin-dle) では、11 ファイルのうち 10 が strict です。テスト用に偽の HTTP 応答を返す [spin-trap](https://github.com/rubyspins/spin-trap) では、「理由付きの許可」が 62 か所必要でした。知らないままでいるより、数字が見えるほうがいいと思っています。
 
 いちばん勉強になったのは、Redis を使うジョブキュー、[spin-kick](https://github.com/rubyspins/spin-kick) です。
 
 ```big
-1 → 60
+0 → 60
 同じ gem で strict モードが見つけたエラーの数。ユニットテストだけのときと、ワーカープールを動かすプログラムを加えたとき。
 ```
 
@@ -155,8 +155,8 @@ RUBYOPT=--enable-frozen-string-literal ruby app.rb
 
 ```bars
 ほかに何もしないループの中の、一つのメソッド。短いほど速い。
-Integer と Float で共用: 1.43 秒
-* 型ごとに一つずつ: 0.78 秒
+Integer と Float で共用: 1.55 秒
+* 型ごとに一つずつ: 0.72 秒
 ```
 
 良い数字です。でも、皆さんのアプリはこうではありません。麻雀サーバーのいちばん忙しいコードで、動的な場所を直したところ、減った命令数は 0.4〜0.5% でした。本当に重いメソッドには、もう型が付いていたので、最初から問題がなかったのです。

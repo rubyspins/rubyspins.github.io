@@ -95,12 +95,12 @@ Without a reason it isn't accepted. This one is from [spin-mail](https://github.
 
 ### Ask more than one program.
 
-Twenty-two of our [spin gems](/gems/) run this check now. Small ones were easy: in [spin-dle](https://github.com/rubyspins/spin-dle), 10 of 11 files are strict. [spin-trap](https://github.com/rubyspins/spin-trap), which fakes HTTP answers for your tests, needed 62 allowances. I'd rather see that number than not know it.
+Twenty-three of our [spin gems](/gems/) run this check now. Small ones were easy: in [spin-dle](https://github.com/rubyspins/spin-dle), 10 of 11 files are strict. [spin-trap](https://github.com/rubyspins/spin-trap), which fakes HTTP answers for your tests, needed 62 allowances. I'd rather see that number than not know it.
 
 The best lesson came from [spin-kick](https://github.com/rubyspins/spin-kick), our job queue for Redis:
 
 ```big
-1 → 60
+0 → 60
 Errors that strict mode found in the same gem: with its unit test, and then with a second program that runs the worker pool.
 ```
 
@@ -155,8 +155,8 @@ I'd love to show you a big graph here. This is the best I have:
 
 ```bars
 One method in a loop that does nothing else. Shorter is better.
-Shared by Integer and Float: 1.43 s
-* One for each: 0.78 s
+Shared by Integer and Float: 1.55 s
+* One for each: 0.72 s
 ```
 
 Nice, and not your app. In our mahjong server we fixed the dynamic places in the busiest code, and it needed 0.4 to 0.5% fewer instructions. The really hot methods were fine already, because they had types.
