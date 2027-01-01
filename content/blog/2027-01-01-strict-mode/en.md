@@ -113,7 +113,7 @@ Nobody broke anything in between. The compiler only follows code that somebody c
 If I switched this on for everything at once, I'd switch it off again the same evening. So there is a todo file:
 
 ```sh
-bundle exec spin-strict --suggest test/sample_test.rb  # files that could be strict today
+bundle exec spin-strict --suggest test/sample_test.rb  # files that are ready
 bundle exec spin-strict --todo test/sample_test.rb     # accept the rest for now
 ```
 

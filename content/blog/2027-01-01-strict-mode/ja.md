@@ -129,7 +129,7 @@ bundle exec spin-strict --todo test/sample_test.rb     # 残りは、ひとま�
 
 わかっています。gem からマジックコメントを一つ消している最中なのに、今度は新しいコメントを勧めているのですから。
 
-消したのは `# frozen_string_literal: true` です。Spinel は、どのファイルの文字列リテラルも、いつも凍結します。同じことを各ファイルに書いても、意味はありません。どこかで書き忘れるまでは。書き忘れると、同じコードが、バイナリではエラーになり、Ruby ではならないのです。だから、プログラム全体に対して、Ruby に一度だけ伝えます。
+消しているのは `# frozen_string_literal: true` です。Spinel は、どのファイルの文字列リテラルも、いつも凍結します。同じことを各ファイルに書いても、意味はありません。どこかで書き忘れるまでは。書き忘れると、同じコードが、バイナリではエラーになり、Ruby ではならないのです。だから、プログラム全体に対して、Ruby に一度だけ伝えます。
 
 ```sh
 RUBYOPT=--enable-frozen-string-literal ruby app.rb
@@ -165,7 +165,7 @@ strict モードは、遅いコードを速くはしません。人とエージ�
 
 ## 試してみる
 
-strict モードは [spin-lint](https://github.com/rubyspins/spin-lint#strict-mode) に入っています。[Spinel](https://github.com/matz/spinel) に `PATH` が通っている必要があります。
+strict モードは [spin-lint](https://github.com/rubyspins/spin-lint#strict-mode) に入っています。[Spinel](https://github.com/matz/spinel) を `PATH` に入れておいてください。
 
 ```ruby
 # Gemfile
