@@ -86,7 +86,7 @@ export PAGES_EN :=
         {
           id: "resource"
           title: "Generate a resource"
-          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. With --filter and --sort, people can narrow and order the list by the fields you name. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem."
+          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. With --filter and --sort, people can narrow and order the list by the fields you name. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem. After an update, road agents brings that file up to date and leaves your own rules alone."
         }
         {
           id: "routes"
@@ -136,7 +136,7 @@ export PAGES_EN :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "Make a small bookstore: a route, a page of books, tests, and a native program you can copy to a server." }
             { docKey: "road-guide", title: "Build a Booking App", summary: "Tables, pages, access rules, and what to do when two people want the last seat." }
-            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road profile, road test, road verify, and road build." }
+            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road profile, road test, road verify, road agents, and road build." }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Coming from Sinatra or Roda", summary: "What works the same, what is different by design, and what to use instead of Rack middleware." }
           ]
         }
