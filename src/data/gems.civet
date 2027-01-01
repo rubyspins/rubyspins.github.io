@@ -44,6 +44,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-weave"
+        name: "spin-weave"
+        repo: repo "spin-weave"
+        text:
+          en: "Haml and Slim views in Spin Road apps, beside ERB. Works at build time, so the native binary needs nothing more."
+          ja: "Spin Road アプリのビューを ERB に加えて Haml と Slim でも書ける gem。ビルド時だけ動くので、ネイティブバイナリには何も追加されません。"
+        needs: { en: "Needs spin-road 0.20", ja: "spin-road 0.20 が必要" }
+      }
+      {
         gem: "spin-turbo"
         name: "spin-turbo"
         repo: repo "spin-turbo"
@@ -221,6 +230,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-zone"
+        name: "spin-zone"
+        repo: repo "spin-zone"
+        text:
+          en: "Time zones from the system's own zone files: UTC to local and back, clock changes, and when a local day starts and ends — a CRuby and Spinel replacement for tzinfo."
+          ja: "システムのタイムゾーン情報を使い、UTC と現地時刻の相互変換、夏時間の切り替え、現地の一日の始まりと終わりを扱う gem。CRuby と Spinel で動く tzinfo 代替。"
+        needs: { en: "Needs tzdata on the system", ja: "システムの tzdata が必要" }
+      }
+      {
         gem: "spin-yarn"
         name: "spin-yarn"
         repo: repo "spin-yarn"
@@ -270,6 +288,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
           en: "Mount a job dashboard for SpinJobs or Spin Kick behind your Road app’s login. Inspect queues and retry or dismiss failed jobs."
           ja: "Road アプリのログインで保護された SpinJobs・Spin Kick 用ダッシュボード。キューを確認し、失敗したジョブを再試行または終了できます。"
         needs: { en: "Needs spin-road and a job queue", ja: "spin-road とジョブキューが必要" }
+      }
+      {
+        gem: "spin-dial"
+        name: "spin-dial"
+        repo: repo "spin-dial"
+        text:
+          en: "Feature flags you can turn up slowly from 0.01% to 100%, allow for specific people, or shut off for everyone — a CRuby and Spinel replacement for flipper."
+          ja: "0.01% から 100% まで段階的に展開でき、個別許可や即時停止もできる機能フラグ。CRuby と Spinel で動く flipper 代替。"
+        needs: null
       }
       {
         gem: "spin-dle"
@@ -341,6 +368,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-reel"
+        name: "spin-reel"
+        repo: repo "spin-reel"
+        text:
+          en: "Record HTTP responses to JSON cassettes and replay them in tests over spin-trap — a CRuby and Spinel replacement for vcr."
+          ja: "HTTP レスポンスを JSON カセットに記録し、spin-trap 上で再生する gem。CRuby と Spinel で動く vcr 代替。"
+        needs: { en: "Needs spin-trap", ja: "spin-trap が必要" }
+      }
+      {
         gem: "spin-mill"
         name: "spin-mill"
         repo: repo "spin-mill"
@@ -356,6 +392,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         text:
           en: "Generate deterministic synthetic test data (names, emails, URLs, text, UUIDs, numbers, and dates) — a CRuby and Spinel replacement for faker."
           ja: "名前・メール・URL・文章・UUID・数値・日付の決定的なテストデータを生成。CRuby と Spinel で動く faker 代替。"
+        needs: null
+      }
+      {
+        gem: "spin-mock"
+        name: "spin-mock"
+        repo: repo "spin-mock"
+        text:
+          en: "Explicit test doubles, spies, argument matchers, and expectations without monkey-patching — a CRuby and Spinel replacement for mocha and minitest-mock."
+          ja: "モンキーパッチなしで使える明示的なテストダブル、スパイ、引数マッチャー、期待値検証。CRuby と Spinel で動く mocha / minitest-mock 代替。"
         needs: null
       }
       {
