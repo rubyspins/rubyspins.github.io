@@ -230,6 +230,15 @@ export GEM_GROUPS: readonly GemGroup[] := [
         needs: null
       }
       {
+        gem: "spin-i18n"
+        name: "spin-i18n"
+        repo: repo "spin-i18n"
+        text:
+          en: "Plural rules and phrases such as \"3 days ago\" for more than 200 languages, from Unicode's CLDR data, and translation lookup. A native binary holds only the languages you require."
+          ja: "Unicode の CLDR データを使い、200 を超える言語の複数形ルールと「3 日前」のような相対時刻の表現、翻訳の検索を提供。ネイティブバイナリに入るのは、読み込んだ言語だけです。"
+        needs: null
+      }
+      {
         gem: "spin-zone"
         name: "spin-zone"
         repo: repo "spin-zone"
