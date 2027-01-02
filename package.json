@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/build_api.civet && node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/prerender.civet",
-    "preview": "vite preview --port 4173 --strictPort",
+    "preview": "bin/preview",
     "test": "vitest run",
     "clint": "clint check --concurrency 2 src tests scripts",
     "typecheck": "node --enable-source-maps --import ./scripts/civet-register.cjs ./scripts/typecheck.civet",
@@ -40,6 +40,7 @@
     "sass-embedded": "1.108.2",
     "typescript": "6.0.3",
     "vite": "8.4.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
   }
 }

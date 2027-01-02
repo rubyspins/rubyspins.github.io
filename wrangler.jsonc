@@ -1,0 +1,15 @@
+// The site on Cloudflare Workers Static Assets: no Worker code, only the files in dist/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rubyspins-org",
+  "compatibility_date": "2026-12-31",
+  "send_metrics": false,
+  // rubyspins.org is attached in the dashboard, so the deploy token needs no access to the domain.
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // Drafts from bin/preview-deploy; they use the settings above.
+  "previews": {}
+}

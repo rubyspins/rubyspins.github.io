@@ -34,7 +34,7 @@ try
   { BLOG_COPY, feedXml, rssXml, listHtml, postHtml, readPosts } = await server.ssrLoadModule "/src/prerender/blog.civet"
   { renderGuide } = await server.ssrLoadModule "/src/prerender/markdown.civet"
   { API_GEMS } = await server.ssrLoadModule "/src/data/apiGems.civet"
-  { apiFilePath, renderApiPage } = await server.ssrLoadModule "/src/prerender/apiReference.civet"
+  { apiFilePath, apiPagePath, renderApiPage } = await server.ssrLoadModule "/src/prerender/apiReference.civet"
   { VERSIONS } = await server.ssrLoadModule "/src/data/versions.civet"
 
   metaForRoute = (locale: Locale, page: PageId): { title: string, description: string, jsonLd: object } =>
@@ -217,7 +217,7 @@ try
       mkdirSync dirname(dest), { recursive: yes }
       writeFileSync dest, html
       apiPaths.push path
-    search = index.map (item: { name: string, full_name: string, type: string, path: string }) => [item.name, item.full_name, item.type, item.path]
+    search = index.map (item: { name: string, full_name: string, type: string, path: string }) => [item.name, item.full_name, item.type, apiPagePath item.path]
     writeFileSync join(DIST, "api", entry.gem, "search.json"), JSON.stringify search
 
   # Blog posts, then the list and feed of those that are listed.

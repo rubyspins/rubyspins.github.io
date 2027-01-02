@@ -1,5 +1,7 @@
 allowBuilds:
   "@parcel/watcher": false
+  esbuild: false
+  workerd: false
 
 patchedDependencies:
   "@danielx/civet@0.11.17": patches/@danielx__civet@0.11.17.patch

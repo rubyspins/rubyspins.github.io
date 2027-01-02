@@ -36,9 +36,13 @@ plain = (html: string): string =>
     .replace(/\s+/g, " ")
     .trim()
 
-# "Spinoff/Dataset.html" -> "/api/spin-off/Spinoff/Dataset.html"
+# "Spinoff/Dataset.html#all" -> "Spinoff/Dataset#all". Cloudflare redirects addresses that end in .html.
+export apiPagePath = (file: string): string =>
+  file.replace(/\.html(?=#|$)/, "").replace /^index(?=#|$)/, ""
+
+# "Spinoff/Dataset.html" -> "/api/spin-off/Spinoff/Dataset"
 export apiFilePath = (gem: string, file: string): string =>
-  file is "index.html" ? `/api/${gem}/` : `/api/${gem}/${file}`
+  `/api/${gem}/${apiPagePath file}`
 
 export resolveApiLink = (source: Pick<ApiSource, "entry" | "file" | "files">, href: string): string =>
   return href if /^(?:[a-z]+:|#|\/)/i.test href
