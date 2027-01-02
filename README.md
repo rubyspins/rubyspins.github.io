@@ -10,7 +10,8 @@ Built with **Civet**, **Solid 2.0**, **Kobalte**, **CSS Modules in indented Sass
 pnpm install        # install dependencies (pnpm 12+)
 bin/build           # production Vite build + static EN (/) and JA (/ja/) prerender -> dist/
 bin/test            # clint + typecheck + vitest + build + dist anchor/asset/hygiene verification
-bin/preview         # serve dist/ locally at http://127.0.0.1:4173 (supports / and /ja/; needs `bundle install`)
+bin/preview         # serve dist/ at http://127.0.0.1:4173 the way Cloudflare does
+bin/preview-deploy my-draft  # build and put a draft online at its own link
 pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 ```
 
@@ -36,7 +37,7 @@ pnpm run dev        # live Vite dev server at http://127.0.0.1:4173
 - A `bars` code block draws a small graph: a caption, then lines like `Rust: 0.32 s`. Start a line with `* ` to make it stand out. A `big` block shows its first line large and explains it with the second. A Ruby block that starts with ` ```ruby line=3 ` marks its third line.
 - `contents: true` lists the `##` sections beside the text on wide windows.
 - `### ` right under `## ` is a subtitle. `> ` is a pull quote; a second paragraph in it names the speaker.
-- Posts are built by `bin/build`; see them with `bin/preview`, not `pnpm run dev`.
+- Posts are built by `bin/build`; see them with `bin/preview`, not `pnpm run dev`. To share a draft, run `bin/preview-deploy my-slug`.
 
 ## Regenerating the 3D Cut Ruby & Stills (Blender)
 
@@ -48,9 +49,9 @@ Generated assets are committed in `public/assets/`, so normal `bin/build` and CI
 pnpm run assets:ruby
 ```
 
-## Publishing & Domain Setup
+## Publishing
 
-See [docs/publishing.md](docs/publishing.md) for the GitHub Pages deployment guide, `rubyspins.org` domain verification, HTTPS, rollback steps, and the owner launch checklist. Merging to `main` deploys the site.
+Merging to `main` deploys the site to Cloudflare. See [docs/publishing.md](docs/publishing.md) for drafts, the domain and going back.
 
 ## License
 

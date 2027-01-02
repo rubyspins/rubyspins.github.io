@@ -78,6 +78,7 @@ jobs:
           PR: ${{ steps.pr.outputs.number }}
         # A red PR stays open until someone pushes the missing EN/JA copy; the next run merges it.
         run: bin/merge-sync "$PR"
+      # The merge itself deploys to Cloudflare (pages.yml). This keeps GitHub Pages in step.
       - name: Ship it on the deploy branch too
         if: steps.pr.outputs.number != ''
         env:

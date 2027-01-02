@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# bin/preview-deploy NAME: builds the site and puts it online at a link of its own.
+# The same NAME updates that link; other drafts and rubyspins.org are never touched.
+# Sign in once with `pnpm exec wrangler login`.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+name=${1:-}
+if ! [[ $name =~ ^[a-z][a-z0-9-]{0,39}$ ]]; then
+  echo "Usage: bin/preview-deploy NAME (lower case letters, digits and hyphens, 40 at most)" >&2
+  exit 1
+fi
+bin/build
+exec pnpm exec wrangler preview --name "$name"
