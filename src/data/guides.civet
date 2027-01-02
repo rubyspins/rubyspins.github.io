@@ -20,6 +20,8 @@ export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
     { docKey: "road-cli", slug: "cli", file: "docs/road-cli.md" }
     { docKey: "road-coming-from-sinatra-or-roda", slug: "coming-from-sinatra-or-roda", file: "docs/coming-from-sinatra-or-roda.md" }
     { docKey: "road-recipes", slug: "recipes", file: "docs/recipes.md" }
+    { docKey: "road-controllers", slug: "controllers", file: "docs/controllers.md" }
+    { docKey: "road-recipes-controllers", slug: "recipes-controllers", file: "docs/recipes-controllers.md" }
     { docKey: "road-routing", slug: "routing", file: "docs/routing.md" }
     { docKey: "road-requests-and-responses", slug: "requests-and-responses", file: "docs/requests-and-responses.md" }
     { docKey: "road-pagination", slug: "pagination", file: "docs/pagination.md" }
