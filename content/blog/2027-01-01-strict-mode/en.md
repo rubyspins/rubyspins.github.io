@@ -1,6 +1,9 @@
 ---
 title: One comment, one promise
 description: Compiled Ruby can be quietly slow. Strict mode is one comment that makes it say so, and the file is still ordinary Ruby.
+image: /assets/blog/strict-mode/og.jpg
+cover: /assets/blog/strict-mode/parcels.webp
+coverAlt: Ruby kneels on a snowy wooden station platform at sunrise, tying a blank cream tag with red string to an open cardboard parcel of tea tins
 author: Hiro
 contents: true
 unlisted: true

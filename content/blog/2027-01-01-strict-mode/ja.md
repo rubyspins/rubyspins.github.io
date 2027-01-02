@@ -1,6 +1,9 @@
 ---
 title: コメント一行の約束
 description: コンパイルした Ruby は、黙って遅くなることがあります。それを教えてくれるのが strict モードです。必要なのはコメント一行で、ファイルは普通の Ruby のままです。
+image: /assets/blog/strict-mode/og.jpg
+cover: /assets/blog/strict-mode/parcels.webp
+coverAlt: 朝日の差す雪の駅の木製ホームで、茶筒の入った段ボール箱に赤い紐で無地の荷札を結ぶルビー
 author: ヒロ
 contents: true
 unlisted: true
