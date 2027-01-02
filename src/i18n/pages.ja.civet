@@ -143,6 +143,7 @@ export PAGES_JA: PagesCopy :=
         {
           title: "Web フレームワーク基礎"
           items: [
+            { docKey: "road-recipes", title: "レシピ集", summary: "API 開発でよく使うコード集。ルート、JSON、クエリ、トランザクション、マイグレーション、CSV、テスト。" }
             { docKey: "road-routing", title: "ルーティング", summary: "HTTP メソッド、:id(int)、on/mount、フィルタ、エラー処理、CORS、リクエスト ID、レート制限、on: :loop、ボディ上限。" }
             { docKey: "road-requests-and-responses", title: "リクエストとレスポンス", summary: "params、JSON、型付き・ネストパラメータ、アップロード、クッキー、バイト範囲付きファイル配信、ストリーミング、フォーム、フラッシュ、i18n。" }
             { docKey: "road-caching", title: "キャッシュ", summary: "etag による 304 応答、メモリ上の静的ファイル配信、断片再利用つき gzip ページキャッシュ、イベントループ上の cached_get。" }
@@ -157,6 +158,8 @@ export PAGES_JA: PagesCopy :=
           title: "本番デプロイと運用"
           items: [
             { docKey: "road-deploy-many", title: "デプロイ", summary: "1 アプリにつき 1 バイナリ・1 systemd ユニット・1 ポート・1 SQLite ファイルで小さく運用。" }
+            { docKey: "road-launch", title: "公開前のチェック", summary: "誰が何を開けるか、設定、HTTPS、バックアップ、そして外から試しておくこと。" }
+            { docKey: "road-containers", title: "コンテナで動かす", summary: "ネイティブプログラムだけを入れたイメージの作り方、データの置き場所、前の版への戻し方。" }
             { docKey: "road-operations", title: "サーバー運用ガイド", summary: "ヘルスチェック、SIGTERM グレースフル停止、ワーカー監視、オープンファイル数の上限、CRuby での nio4r、nginx の SSE バッファ設定。" }
             { docKey: "road-workers-and-commands", title: "ワーカーとバイナリのコマンド", summary: "Server#every による定期ジョブ、独立した Road::Worker ループ、コンパイル済みバイナリ用の Road::CLI。" }
             { docKey: "road-outbox", title: "トランザクション Outbox", summary: "データ更新と同じ SQLite トランザクションに非同期ジョブを記録し、リトライ付きで配送。" }

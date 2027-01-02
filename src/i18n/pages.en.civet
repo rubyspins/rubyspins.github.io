@@ -143,6 +143,7 @@ export PAGES_EN :=
         {
           title: "Web Framework Core"
           items: [
+            { docKey: "road-recipes", title: "Recipes", summary: "Working code for everyday API work: routes, JSON, queries, transactions, migrations, CSV and tests." }
             { docKey: "road-routing", title: "Routing", summary: "Verbs, :id(int) segments, on/mount scopes, filters, errors, CORS, request IDs, rate limits, on: :loop, and body limits." }
             { docKey: "road-requests-and-responses", title: "Requests & Responses", summary: "Params, JSON, typed and nested fields, uploads, cookies, files with byte ranges, streaming, forms, flash, and i18n." }
             { docKey: "road-caching", title: "Caching", summary: "Conditional 304 responses with etag, in-memory static files, gzipped HTML page cache with fragments, and event-loop cached_get." }
@@ -157,6 +158,8 @@ export PAGES_EN :=
           title: "Production & Operations"
           items: [
             { docKey: "road-deploy-many", title: "Deploying", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
+            { docKey: "road-launch", title: "Before You Launch", summary: "Who may open what, settings, HTTPS, backups, and what to try from outside." }
+            { docKey: "road-containers", title: "Run It in a Container", summary: "An image with only the native program, where your data goes, and how to go back." }
             { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, open-file limits, nio4r on CRuby, nginx SSE buffering, and jobs." }
             { docKey: "road-workers-and-commands", title: "Workers & Commands", summary: "Periodic jobs with Server#every, standalone Road::Worker loops, and a CLI for your compiled binary." }
             { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
