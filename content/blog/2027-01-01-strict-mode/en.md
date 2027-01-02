@@ -6,7 +6,6 @@ cover: /assets/blog/strict-mode/parcels.webp
 coverAlt: Ruby kneels on a snowy wooden station platform at sunrise, tying a blank cream tag with red string to an open cardboard parcel of tea tins
 author: Hiro
 contents: true
-unlisted: true
 ---
 
 In the [last post](/blog/beautiful-sql-without-the-tax/) I said you can have both: Ruby that is kind to people, and programs that are fast and small. I left out some small print.
