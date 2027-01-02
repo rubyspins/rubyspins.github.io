@@ -1,19 +1,24 @@
 { describe, expect, it } from vitest
 { API_GEMS, parseApiPath } from ../src/data/apiGems.civet
 { searchApi, type ApiSearchItem } from ../src/domain/apiSearch.civet
-{ renderApiPage, resolveApiImage, resolveApiLink } from ../src/prerender/apiReference.civet
+{ apiPagePath, renderApiPage, resolveApiImage, resolveApiLink } from ../src/prerender/apiReference.civet
 
 entry = API_GEMS.find(&.gem is "spin-off")!
 source = { entry, file: "Spinoff/Dataset.html", files: new Set(["index.html", "Spinoff.html", "Spinoff/Dataset.html"]) }
 
 describe "API reference", =>
   it "keeps links on the site, or sends them to the tagged file", =>
-    expect(resolveApiLink source, "../Spinoff.html#method-c-open").toBe "/api/spin-off/Spinoff.html#method-c-open"
+    expect(resolveApiLink source, "../Spinoff.html#method-c-open").toBe "/api/spin-off/Spinoff#method-c-open"
     expect(resolveApiLink source, "../index.html").toBe "/api/spin-off/"
     index = { ...source, file: "index.html" }
     expect(resolveApiLink index, "docs/migrations_md.html").toBe "/spinoff/docs/migrations/"
     expect(resolveApiLink index, "CHANGELOG_md.html").toBe `${entry.repo}/blob/${entry.tag}/CHANGELOG.md`
     expect(resolveApiLink index, "https://example.com/").toBe "https://example.com/"
+
+  it "leaves .html out of page addresses", =>
+    expect(apiPagePath "Spinoff/Dataset.html#method-i-all").toBe "Spinoff/Dataset#method-i-all"
+    expect(apiPagePath "index.html#label").toBe "#label"
+    expect(apiPagePath "docs/a_html.html").toBe "docs/a_html"
 
   it "shows a class with the site's colours and the source below the description", =>
     page = renderApiPage
@@ -36,7 +41,7 @@ describe "API reference", =>
     expect(page.body).not.toContain "ruby-"
     expect(page.body.indexOf "Every row.").toBeLessThan page.body.indexOf("<summary>Source")
     expect(page.nav).toContain 'href="#method-i-all"'
-    expect(page.nav).toContain 'href="/api/spin-off/Spinoff/Dataset.html" aria-current="page"'
+    expect(page.nav).toContain 'href="/api/spin-off/Spinoff/Dataset" aria-current="page"'
 
   it "resolves relative API images locally when copied, or falls back to raw GitHub", =>
     index = { ...source, file: "index.html", files: new Set [...source.files, "docs/assets/spinoff-banner.png"] }
@@ -52,7 +57,7 @@ describe "API reference", =>
     expect(page.body).toContain 'src="/api/spin-off/docs/assets/spinoff-banner.png"'
 
   it "finds the gem of an API path", =>
-    expect(parseApiPath("/api/spin-off/Spinoff/Dataset.html")?.gem).toBe "spin-off"
+    expect(parseApiPath("/api/spin-off/Spinoff/Dataset")?.gem).toBe "spin-off"
     expect(parseApiPath "/api/unknown/").toBeNull()
     expect(parseApiPath "/gems/").toBeNull()
 
