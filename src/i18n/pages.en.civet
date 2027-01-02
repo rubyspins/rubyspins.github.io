@@ -146,6 +146,8 @@ export PAGES_EN :=
             { docKey: "road-recipes", title: "Recipes", summary: "Working code for everyday API work: routes, JSON, queries, transactions, migrations, CSV and tests." }
             { docKey: "road-routing", title: "Routing", summary: "Verbs, :id(int) segments, on/mount scopes, filters, errors, CORS, request IDs, rate limits, on: :loop, and body limits." }
             { docKey: "road-requests-and-responses", title: "Requests & Responses", summary: "Params, JSON, typed and nested fields, uploads, cookies, files with byte ranges, streaming, forms, flash, and i18n." }
+            { docKey: "road-pagination", title: "Lists in Pages", summary: "Numbered pages, long feeds, and links that keep the search." }
+            { docKey: "road-time-and-text", title: "Time Zones and Text", summary: "Local times, \"3 hours ago\", and text that is shortened or wrapped." }
             { docKey: "road-caching", title: "Caching", summary: "Conditional 304 responses with etag, in-memory static files, gzipped HTML page cache with fragments, and event-loop cached_get." }
             { docKey: "road-live-pages", title: "Live Pages", summary: "Server-Sent Events, WebSockets, cross-worker broadcasts, and Action Cable." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }

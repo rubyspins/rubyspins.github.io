@@ -22,6 +22,8 @@ export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
     { docKey: "road-recipes", slug: "recipes", file: "docs/recipes.md" }
     { docKey: "road-routing", slug: "routing", file: "docs/routing.md" }
     { docKey: "road-requests-and-responses", slug: "requests-and-responses", file: "docs/requests-and-responses.md" }
+    { docKey: "road-pagination", slug: "pagination", file: "docs/pagination.md" }
+    { docKey: "road-time-and-text", slug: "time-and-text", file: "docs/time-and-text.md" }
     { docKey: "road-caching", slug: "caching", file: "docs/caching.md" }
     { docKey: "road-live-pages", slug: "live-pages", file: "docs/live-pages.md" }
     { docKey: "road-sessions", slug: "sessions", file: "docs/sessions.md" }

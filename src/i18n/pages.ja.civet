@@ -146,6 +146,8 @@ export PAGES_JA: PagesCopy :=
             { docKey: "road-recipes", title: "レシピ集", summary: "API 開発でよく使うコード集。ルート、JSON、クエリ、トランザクション、マイグレーション、CSV、テスト。" }
             { docKey: "road-routing", title: "ルーティング", summary: "HTTP メソッド、:id(int)、on/mount、フィルタ、エラー処理、CORS、リクエスト ID、レート制限、on: :loop、ボディ上限。" }
             { docKey: "road-requests-and-responses", title: "リクエストとレスポンス", summary: "params、JSON、型付き・ネストパラメータ、アップロード、クッキー、バイト範囲付きファイル配信、ストリーミング、フォーム、フラッシュ、i18n。" }
+            { docKey: "road-pagination", title: "一覧をページに分ける", summary: "ページ番号付きの一覧、長いフィード、検索条件を保つリンク。" }
+            { docKey: "road-time-and-text", title: "タイムゾーンとテキスト", summary: "現地時刻、「3 時間前」のような表示、テキストの省略と折り返し。" }
             { docKey: "road-caching", title: "キャッシュ", summary: "etag による 304 応答、メモリ上の静的ファイル配信、断片再利用つき gzip ページキャッシュ、イベントループ上の cached_get。" }
             { docKey: "road-live-pages", title: "リアルタイム通信", summary: "Server-Sent Events、WebSocket、ワーカー間ブロードキャスト、Action Cable。" }
             { docKey: "road-sessions", title: "セッションとセキュリティ", summary: "署名付きクッキーの更新と旧形式の受け入れ期限、固定有効期限付きの SQLite セッション、ログイン時のローテーション、失効、CSRF 対策。" }
