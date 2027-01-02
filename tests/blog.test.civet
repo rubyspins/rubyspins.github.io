@@ -62,6 +62,7 @@ describe "blog", =>
     xml = feedXml [parsePost "2026-12-25-hi", "en", SOURCE], "en", "https://rubyspins.org"
     expect(xml).toContain "<id>https://rubyspins.org/blog/hi/</id>"
     expect(xml).toContain "https://rubyspins.org/spin-road/"
+    expect(xml).toContain '<media:thumbnail url="https://rubyspins.org/assets/og-card.png" />'
 
   it "has the same post in RSS, dated and escaped", =>
     xml = rssXml [parsePost "2026-12-25-hi", "ja", SOURCE], "ja", "https://rubyspins.org"
