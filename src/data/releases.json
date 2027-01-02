@@ -64,6 +64,11 @@
     "version": "0.1.2",
     "tag": "v0.1.2"
   },
+  "spin-i18n": {
+    "repo": "spin-i18n",
+    "version": "0.1.0",
+    "tag": "v0.1.0"
+  },
   "spin-jobs": {
     "repo": "spin-jobs",
     "version": "0.4.3",
@@ -136,8 +141,8 @@
   },
   "spin-road": {
     "repo": "spin-road",
-    "version": "0.20.1",
-    "tag": "v0.20.1",
+    "version": "0.20.2",
+    "tag": "v0.20.2",
     "spinel": "05ddecd7601d3a8b3b90a15c12aaad872901b725"
   },
   "spin-sanitize": {
@@ -157,8 +162,8 @@
   },
   "spin-span": {
     "repo": "spin-span",
-    "version": "0.2.1",
-    "tag": "v0.2.1"
+    "version": "0.3.0",
+    "tag": "v0.3.0"
   },
   "spin-spec": {
     "repo": "spin-spec",
