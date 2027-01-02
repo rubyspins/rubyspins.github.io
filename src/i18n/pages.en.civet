@@ -86,7 +86,7 @@ export PAGES_EN :=
         {
           id: "resource"
           title: "Generate a resource"
-          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. With --filter and --sort, people can narrow and order the list by the fields you name. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem."
+          body: "One command writes the migration, model, JSON routes and tests. The generated routes are open to everyone, so add a check before you publish them. With --filter and --sort, people can narrow and order the list by the fields you name. A new app comes with an AGENTS.md that tells coding agents which command to run and which guide to read. The guides are in the gem. After an update, road agents brings that file up to date and leaves your own rules alone."
         }
         {
           id: "routes"
@@ -96,7 +96,7 @@ export PAGES_EN :=
         {
           id: "views"
           title: "Add HTML pages"
-          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds, and Haml and Slim too with the spin-weave gem. road routes lists every route, and road db seed adds sample data while you develop. Use static with a / prefix to serve public files at the root URL."
+          body: "With --html, a resource gets forms and pages. road views compiles ERB into Ruby for native builds, and Haml and Slim too with the spin-weave gem. road routes lists every route with its file and line, and road db seed adds sample data while you develop. Use static with a / prefix to serve public files at the root URL."
         }
         {
           id: "accounts"
@@ -106,7 +106,7 @@ export PAGES_EN :=
         {
           id: "native-build"
           title: "Test and ship a single native binary"
-          body: "Run road test to verify CRuby and native parity, or road verify to check the migrations, models and views too. Then use road build to compile one executable. The first run installs Spinel. Builds use available gem signatures by default. Pass --no-rbs to skip automatic signatures. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
+          body: "Run road test to verify CRuby and native parity, or road verify to check the migrations, models, views and SQL text too. road profile runs the app and reports slow routes and repeated queries when you stop it. Then use road build to compile one executable. Start an app with road new --ci --docker to get a GitHub workflow that runs road verify, and a Dockerfile for an image with only the native program. The first run installs Spinel. Builds use available gem signatures by default. Pass --no-rbs to skip automatic signatures. Gems that bring C code, such as bcrypt, are named in spin.toml and built in too."
         }
         {
           id: "session-renewal"
@@ -136,15 +136,18 @@ export PAGES_EN :=
           items: [
             { docKey: "road-getting-started", title: "Getting Started", summary: "Make a small bookstore: a route, a page of books, tests, and a native program you can copy to a server." }
             { docKey: "road-guide", title: "Build a Booking App", summary: "Tables, pages, access rules, and what to do when two people want the last seat." }
-            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road test, road verify, and road build." }
+            { docKey: "road-cli", title: "The road Command", summary: "Reference for road new, road spin-up, road server, road generate, road views, road emails, road profile, road test, road verify, road agents, and road build." }
             { docKey: "road-coming-from-sinatra-or-roda", title: "Coming from Sinatra or Roda", summary: "What works the same, what is different by design, and what to use instead of Rack middleware." }
           ]
         }
         {
           title: "Web Framework Core"
           items: [
+            { docKey: "road-recipes", title: "Recipes", summary: "Working code for everyday API work: routes, JSON, queries, transactions, migrations, CSV and tests." }
             { docKey: "road-routing", title: "Routing", summary: "Verbs, :id(int) segments, on/mount scopes, filters, errors, CORS, request IDs, rate limits, on: :loop, and body limits." }
             { docKey: "road-requests-and-responses", title: "Requests & Responses", summary: "Params, JSON, typed and nested fields, uploads, cookies, files with byte ranges, streaming, forms, flash, and i18n." }
+            { docKey: "road-pagination", title: "Lists in Pages", summary: "Numbered pages, long feeds, and links that keep the search." }
+            { docKey: "road-time-and-text", title: "Time Zones and Text", summary: "Local times, \"3 hours ago\", and text that is shortened or wrapped." }
             { docKey: "road-caching", title: "Caching", summary: "Conditional 304 responses with etag, in-memory static files, gzipped HTML page cache with fragments, and event-loop cached_get." }
             { docKey: "road-live-pages", title: "Live Pages", summary: "Server-Sent Events, WebSockets, cross-worker broadcasts, and Action Cable." }
             { docKey: "road-sessions", title: "Sessions & Security", summary: "Signed cookie renewal and legacy cookie cutoffs, SQLite sessions with fixed expiry, login rotation, revocation, and CSRF." }
@@ -157,6 +160,8 @@ export PAGES_EN :=
           title: "Production & Operations"
           items: [
             { docKey: "road-deploy-many", title: "Deploying", summary: "One native binary, systemd unit, port, and SQLite file per app on a modest VPS." }
+            { docKey: "road-launch", title: "Before You Launch", summary: "Who may open what, settings, HTTPS, backups, and what to try from outside." }
+            { docKey: "road-containers", title: "Run It in a Container", summary: "An image with only the native program, where your data goes, and how to go back." }
             { docKey: "road-operations", title: "Running the Server", summary: "Readiness checks, graceful SIGTERM shutdown, worker supervision, open-file limits, nio4r on CRuby, nginx SSE buffering, and jobs." }
             { docKey: "road-workers-and-commands", title: "Workers & Commands", summary: "Periodic jobs with Server#every, standalone Road::Worker loops, and a CLI for your compiled binary." }
             { docKey: "road-outbox", title: "Transactional Outbox", summary: "Record background work in the same SQLite transaction as your data and deliver with retries." }
