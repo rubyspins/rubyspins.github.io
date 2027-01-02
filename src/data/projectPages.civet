@@ -184,6 +184,9 @@ export PROJECT_SPECS: Record<ProjectSlug, ProjectVisualSpec> :=
         caption: "Terminal"
         language: "shell"
         code: """
+          # Find slow routes and repeated queries while you use the app (needs the spin-profiler gem)
+          bundle exec road profile
+
           # Check the app and test both runtimes, then build with gem signatures when available
           bundle exec road verify
           bundle exec road build server.rb -o build/bookstore

@@ -6,7 +6,6 @@ cover: /assets/blog/strict-mode/parcels.webp
 coverAlt: 朝日の差す雪の駅の木製ホームで、茶筒の入った段ボール箱に赤い紐で無地の荷札を結ぶルビー
 author: ヒロ
 contents: true
-unlisted: true
 ---
 
 [前回の記事](/ja/blog/beautiful-sql-without-the-tax/)で、「両方、手に入ります」と書きました。人に優しい Ruby と、速くて小さなプログラムの両方です。でも、小さな字で書くべき注意書きを省いていました。

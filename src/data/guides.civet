@@ -19,8 +19,11 @@ export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
     { docKey: "road-guide", slug: "guide", file: "docs/guide.md" }
     { docKey: "road-cli", slug: "cli", file: "docs/road-cli.md" }
     { docKey: "road-coming-from-sinatra-or-roda", slug: "coming-from-sinatra-or-roda", file: "docs/coming-from-sinatra-or-roda.md" }
+    { docKey: "road-recipes", slug: "recipes", file: "docs/recipes.md" }
     { docKey: "road-routing", slug: "routing", file: "docs/routing.md" }
     { docKey: "road-requests-and-responses", slug: "requests-and-responses", file: "docs/requests-and-responses.md" }
+    { docKey: "road-pagination", slug: "pagination", file: "docs/pagination.md" }
+    { docKey: "road-time-and-text", slug: "time-and-text", file: "docs/time-and-text.md" }
     { docKey: "road-caching", slug: "caching", file: "docs/caching.md" }
     { docKey: "road-live-pages", slug: "live-pages", file: "docs/live-pages.md" }
     { docKey: "road-sessions", slug: "sessions", file: "docs/sessions.md" }
@@ -29,6 +32,8 @@ export GUIDES: Record<ProjectSlug, readonly GuideSource[]> :=
     { docKey: "road-workers-and-commands", slug: "workers-and-commands", file: "docs/workers-and-commands.md" }
     { docKey: "road-api", slug: "app-api", file: "docs/road-api.md" }
     { docKey: "road-deploy-many", slug: "deploy", file: "docs/deploy-many-apps.md" }
+    { docKey: "road-launch", slug: "launch", file: "docs/launch.md" }
+    { docKey: "road-containers", slug: "containers", file: "docs/containers.md" }
     { docKey: "road-operations", slug: "operations", file: "docs/operations.md" }
     { docKey: "road-outbox", slug: "outbox", file: "examples/outbox/README.md" }
     { docKey: "road-benchmarks", slug: "benchmarks", file: "docs/benchmarks.md" }
