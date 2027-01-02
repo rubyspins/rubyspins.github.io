@@ -106,7 +106,7 @@ export listHtml = (posts: Post[], locale: Locale): string =>
 feedHtml = (post: Post, origin: string): string =>
   escapeHtml post.html.replace /(src|href)="\//g, (_, attr) => `${attr}="${origin}/`
 
-# Atom, at feed.xml.
+# Atom, at feed.xml. rubyspins/spin-letter mails new posts from it, picture included.
 export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
   home = `${origin}${blogPath locale}`
   entries = posts.map (post) =>
@@ -119,12 +119,13 @@ export feedXml = (posts: Post[], locale: Locale, origin: string): string =>
       `    <updated>${post.date}T00:00:00Z</updated>`
       `    <author><name>${escapeHtml post.author}</name></author>`
       `    <summary>${escapeHtml post.description}</summary>`
+      `    <media:thumbnail url="${escapeHtml origin + post.image}" />`
       `    <content type="html">${feedHtml post, origin}</content>`
       "  </entry>"
     ].join "\n"
   [
     '<?xml version="1.0" encoding="UTF-8"?>'
-    `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${locale}">`
+    `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xml:lang="${locale}">`
     `  <title>Ruby Spins: ${BLOG_COPY[locale].title}</title>`
     `  <link href="${home}" />`
     `  <link rel="self" href="${home}feed.xml" />`
