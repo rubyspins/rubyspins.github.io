@@ -53,7 +53,7 @@ export PAGES_JA: PagesCopy :=
         }
         {
           title: "型付きルートと明確な API"
-          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、名前付きルートから生成する Paths ヘルパー、フィルタ、リクエスト単位のメモ化、JSON 自動返却。"
+          body: "セグメント木ルーターによる :id(int) 型付きパラメータ、on/mount スコープ、名前付きルートから生成する Paths ヘルパー、フィルタ、リクエスト単位のメモ化、JSON 自動返却。resources や before_action を使う Rails 風のコントローラーでも書けます。"
         }
         {
           title: "必要な分だけ選ぶ Web 機能"
@@ -145,6 +145,7 @@ export PAGES_JA: PagesCopy :=
           items: [
             { docKey: "road-recipes", title: "レシピ集", summary: "API 開発でよく使うコード集。ルート、JSON、クエリ、トランザクション、マイグレーション、CSV、テスト。" }
             { docKey: "road-routing", title: "ルーティング", summary: "HTTP メソッド、:id(int)、on/mount、フィルタ、エラー処理、CORS、リクエスト ID、レート制限、on: :loop、ボディ上限。" }
+            { docKey: "road-controllers", title: "コントローラー", summary: "ブロックのルートと併用できる Rails 風のコントローラー。resources、before_action、params.expect、render、rescue_from。" }
             { docKey: "road-requests-and-responses", title: "リクエストとレスポンス", summary: "params、JSON、型付き・ネストパラメータ、アップロード、クッキー、バイト範囲付きファイル配信、ストリーミング、フォーム、フラッシュ、i18n。" }
             { docKey: "road-pagination", title: "一覧をページに分ける", summary: "ページ番号付きの一覧、長いフィード、検索条件を保つリンク。" }
             { docKey: "road-time-and-text", title: "タイムゾーンとテキスト", summary: "現地時刻、「3 時間前」のような表示、テキストの省略と折り返し。" }
